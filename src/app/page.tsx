@@ -1,66 +1,839 @@
+"use client";
+
 import Image from "next/image";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { streamText } from "ai";
+import { webLLM, doesBrowserSupportWebLLM } from "@built-in-ai/web-llm";
+import { MODEL_PRESETS, ModelPreset, buildDomainSystemPrompt } from "@/lib/ai/models";
 import styles from "./page.module.css";
 
-export default function Home() {
+type ChatMessage = {
+  role: "user" | "assistant" | "tool";
+  content: string;
+};
+
+const quickPrompts = [
+  "Summarize the latest chat into a one-slide update.",
+  "Draft a 3-step launch plan with owners and deadlines.",
+  "Give me 5 edgy taglines for a futuristic AI product.",
+  "Pretend you are my cofounder:challenge the idea in 3 points.",
+];
+
+const navSections = [
+  { id: "guide", label: "User guide" },
+  { id: "chat", label: "Chat (text)" },
+  { id: "vision", label: "Vision" },
+  { id: "structured", label: "Structured JSON" },
+  { id: "embeddings", label: "Embeddings" },
+  { id: "transcription", label: "Transcription" },
+];
+
+function Panel({
+  title,
+  caption,
+  actionSlot,
+  children,
+}: {
+  title: string;
+  caption?: string;
+  actionSlot?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <section className={styles.panel}>
+      <div className={styles.panelHeader}>
+        <div>
+          {caption && <p className={styles.panelCaption}>{caption}</p>}
+          <h3 className={styles.panelTitle}>{title}</h3>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        {actionSlot}
+      </div>
+      <div className={styles.panelBody}>{children}</div>
+    </section>
+  );
+}
+
+export default function Home() {
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [activeSection, setActiveSection] = useState<string>("chat");
+  const [modelId, setModelId] = useState<string>(
+    MODEL_PRESETS.find((p) => p.kind === "text")?.id ?? MODEL_PRESETS[0].id,
+  );
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState("");
+  const [pending, setPending] = useState(false);
+  const [streamController, setStreamController] = useState<AbortController | null>(null);
+  const [modelLoading, setModelLoading] = useState(false);
+  const [modelProgress, setModelProgress] = useState(0);
+  const [webLLMSupported, setWebLLMSupported] = useState<boolean | null>(null);
+  const [webLLMStatus, setWebLLMStatus] = useState<string>("");
+  const [structuredPrompt, setStructuredPrompt] = useState(
+    "Generate a 3-step launch plan for a small product.",
+  );
+  const [structuredResult, setStructuredResult] = useState<string>("");
+  const [structuredError, setStructuredError] = useState<string>("");
+  const [embedText, setEmbedText] = useState("First line\nSecond line");
+  const [embedResult, setEmbedResult] = useState<number[] | null>(null);
+  const [transcript, setTranscript] = useState<string>("");
+  const [transcriptError, setTranscriptError] = useState<string>("");
+  const [transcriptStatus, setTranscriptStatus] = useState<string>("");
+  const [recording, setRecording] = useState(false);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const [systemInput, setSystemInput] = useState<string>("");
+  const [appliedSystemPrompt, setAppliedSystemPrompt] = useState<string>("");
+  const [visionImage, setVisionImage] = useState<string | null>(null);
+  const webLLMWorkerRef = useRef<Worker | null>(null);
+
+  useEffect(() => {
+    // When switching sections, keep model aligned with section kind
+    if (activeSection === "vision") {
+      const visionPreset = MODEL_PRESETS.find((p) => p.kind === "vision");
+      if (visionPreset && visionPreset.id !== modelId) {
+        setModelId(visionPreset.id);
+      }
+    }
+  }, [activeSection, modelId]);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    setTheme(media.matches ? "dark" : "light");
+    const listener = (event: MediaQueryListEvent) => setTheme(event.matches ? "dark" : "light");
+    media.addEventListener("change", listener);
+    return () => media.removeEventListener("change", listener);
+  }, []);
+
+  useEffect(() => {
+    const supported = doesBrowserSupportWebLLM();
+    setWebLLMSupported(supported);
+    if (supported && !webLLMWorkerRef.current) {
+      const worker = new Worker(new URL("./web-llm-worker.ts", import.meta.url), { type: "module" });
+      webLLMWorkerRef.current = worker;
+    }
+    return () => {
+      webLLMWorkerRef.current?.terminate();
+      webLLMWorkerRef.current = null;
+    };
+  }, []);
+
+  const selectedPreset: ModelPreset = useMemo(
+    () => MODEL_PRESETS.find((p) => p.id === modelId) ?? MODEL_PRESETS[0],
+    [modelId],
+  );
+
+  const systemPrompt = useMemo(
+    () => buildDomainSystemPrompt(selectedPreset.domain, selectedPreset.isVision),
+    [selectedPreset],
+  );
+
+  const defaultSystemPrompt =
+    systemPrompt ??
+    "You are Solo-Start, a concise local-first copilot. Be clear, structured, and brief.";
+
+  useEffect(() => {
+    setAppliedSystemPrompt(systemPrompt ?? "");
+    setSystemInput(systemPrompt ?? "");
+  }, [systemPrompt]);
+
+  const effectiveSystemPrompt = appliedSystemPrompt || defaultSystemPrompt;
+
+  async function ensureModelReady(signal?: AbortSignal) {
+    setModelLoading(true);
+    setModelProgress(1);
+    const res = await fetch("/api/model/progress", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ modelId }),
+      signal,
+    });
+    if (!res.ok || !res.body) {
+      setModelLoading(false);
+      throw new Error(`Model load failed (${res.status})`);
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value, { stream: true });
+      const parts = chunk.trim().split("\n");
+      parts.forEach((line) => {
+        const pct = Number(line);
+        if (!Number.isNaN(pct)) {
+          setModelProgress(Math.max(1, Math.min(100, pct)));
+        }
+      });
+    }
+    setModelLoading(false);
+  }
+
+  async function sendChat(
+    promptOverride?: string,
+    options: { preserveInput?: boolean } = { preserveInput: false },
+  ) {
+    const content = promptOverride ?? input;
+    const trimmed = content.trim();
+    if (!trimmed) return;
+    if (activeSection === "vision" && !visionImage) {
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: "Please add an image to use the vision model." },
+      ]);
+      return;
+    }
+    setPending(true);
+    setTranscriptStatus("");
+
+    const userMessage: ChatMessage = { role: "user", content: trimmed };
+
+    const payload = [...messages, userMessage];
+    setMessages(payload);
+    if (options.preserveInput) {
+      setInput(trimmed);
+    } else {
+      setInput("");
+    }
+
+    const controller = new AbortController();
+    setStreamController(controller);
+
+    try {
+      const presetKind = selectedPreset.kind;
+      if (presetKind === "webllm") {
+        await runWebLLMChat(payload, controller);
+      } else {
+        await ensureModelReady(controller.signal);
+        await runServerChat(payload, controller);
+      }
+    } catch (err) {
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: `Error: ${(err as Error).message}` },
+      ]);
+    } finally {
+      setPending(false);
+      setStreamController(null);
+    }
+  }
+
+  async function runWebLLMChat(newMessages: ChatMessage[], controller: AbortController) {
+    if (!webLLMSupported) {
+      throw new Error("WebGPU/WebLLM not supported in this browser");
+    }
+    setWebLLMStatus("Preparing model…");
+    const model = webLLM(selectedPreset.modelId, {
+      worker: webLLMWorkerRef.current ?? undefined,
+    });
+
+    const availability = await model.availability();
+    if (availability !== "available") {
+      await model.createSessionWithProgress?.((progress) => {
+        const pct = Math.round(progress.progress * 100);
+        setModelProgress(Math.max(1, Math.min(100, pct)));
+        setModelLoading(true);
+      });
+      setModelLoading(false);
+    }
+
+    setWebLLMStatus("Generating…");
+    // Adapt messages to ModelMessage format (text only for WebLLM)
+    const modelMessages = newMessages.map((m) => ({
+      role: m.role === "tool" ? "assistant" : m.role,
+      content: m.content,
+    }));
+
+    const result = streamText({ model, messages: modelMessages, abortSignal: controller.signal });
+
+    let acc = "";
+    for await (const delta of result.textStream) {
+      acc += delta;
+      setMessages((prev) => [...newMessages, { role: "assistant", content: acc }]);
+    }
+    setWebLLMStatus("");
+  }
+
+  async function runServerChat(newMessages: ChatMessage[], controller: AbortController) {
+    const transformedMessages =
+      activeSection === "vision" && visionImage
+        ? newMessages.map((m) =>
+            m.role === "user"
+              ? {
+                  ...m,
+                  content: [
+                    { type: "text", text: m.content },
+                    { type: "image", image: visionImage },
+                  ],
+                }
+              : m,
+          )
+        : newMessages;
+
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messages: transformedMessages,
+        modelId,
+        systemPrompt: effectiveSystemPrompt,
+      }),
+      signal: controller.signal,
+    });
+
+    if (!res.ok || !res.body) {
+      throw new Error(`Server error: ${res.status}`);
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let acc = "";
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        acc += decoder.decode(value, { stream: true });
+        setMessages((prev) => [
+          ...newMessages,
+          { role: "assistant", content: acc },
+        ]);
+      }
+    } catch (error) {
+      if ((error as Error).name !== "AbortError") {
+        throw error;
+      }
+    }
+  }
+
+  async function runStructured() {
+    setStructuredError("");
+    try {
+      const res = await fetch("/api/structured", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: structuredPrompt, modelId, systemPrompt: effectiveSystemPrompt }),
+      });
+
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || `Server error ${res.status}`);
+      }
+
+      const json = await res.json();
+      setStructuredResult(JSON.stringify(json, null, 2));
+    } catch (error) {
+      setStructuredResult("");
+      setStructuredError((error as Error).message || "Failed to generate JSON");
+    }
+  }
+
+  async function runEmbeddings() {
+    const lines = embedText
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const res = await fetch("/api/embed", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ texts: lines }),
+    });
+    const json = await res.json();
+    const first = json.embeddings?.[0] as number[] | undefined;
+    setEmbedResult(first ? first.slice(0, 8) : null);
+  }
+
+  async function sendTranscriptionBase64(base64: string) {
+    setTranscriptError("");
+    setTranscriptStatus("Processing...");
+    const res = await fetch("/api/transcribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ audioBase64: base64 }),
+    });
+
+    if (!res.ok) {
+      const text = await res.text();
+      setTranscriptStatus("");
+      setTranscriptError(text || "Transcription failed");
+      return;
+    }
+
+    const json = await res.json();
+    setTranscriptStatus("");
+    setTranscript(json.text ?? "No transcript");
+  }
+
+  async function runTranscription(file: File | null) {
+    if (!file) return;
+    const buffer = await file.arrayBuffer();
+    const base64 = arrayBufferToBase64(buffer);
+    await sendTranscriptionBase64(base64);
+  }
+
+  function arrayBufferToBase64(buffer: ArrayBuffer) {
+    const bytes = new Uint8Array(buffer);
+    let binary = "";
+    for (let i = 0; i < bytes.byteLength; i += 1) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary);
+  }
+
+  function handleQuickPrompt(prompt: string) {
+    setActiveSection("chat");
+    setInput(prompt);
+    void sendChat(prompt, { preserveInput: true });
+  }
+
+  function handleVisionFile(file: File | null) {
+    if (!file) {
+      setVisionImage(null);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = reader.result as string;
+      setVisionImage(result);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function startRecording() {
+    if (recording) return;
+    setTranscriptError("");
+    setTranscriptStatus("Listening...");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      chunksRef.current = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          chunksRef.current.push(event.data);
+        }
+      };
+      recorder.onstop = async () => {
+        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
+        const buffer = await blob.arrayBuffer();
+        const base64 = arrayBufferToBase64(buffer);
+        await sendTranscriptionBase64(base64);
+        stream.getTracks().forEach((t) => t.stop());
+      };
+      recorder.start();
+      recorderRef.current = recorder;
+      setRecording(true);
+    } catch (error) {
+      setTranscriptStatus("");
+      setTranscriptError((error as Error).message || "Microphone permission denied");
+    }
+  }
+
+  function stopRecording() {
+    const recorder = recorderRef.current;
+    if (!recorder) return;
+    recorder.stop();
+    setRecording(false);
+  }
+
+  function renderMessages() {
+    if (messages.length === 0) {
+      return <div className={styles.placeholder}>No messages yet. Try a quick prompt to start.</div>;
+    }
+    return messages.map((m, i) => (
+      <div key={`${m.role}-${i}`} className={styles.messageRow}>
+        <span className={styles.messageRole}>{m.role}</span>
+        <p className={styles.messageText}>{m.content}</p>
+      </div>
+    ));
+  }
+
+  return (
+    <div className={`${styles.page} ${styles[theme]}`}>
+      <div className={styles.shell}>
+        <aside className={styles.sidebar}>
+          <div className={styles.brandRow}>
+            <div className={styles.brandMark}>
+              <Image src="/logo.jpg" alt="Solo-Start logo" width={44} height={44} className={styles.brandLogo} />
+            </div>
+            <div>
+              <p className={styles.brandEyebrow}>Local-first cockpit</p>
+              <h1 className={styles.brandTitle}>Solo-Start</h1>
+              <p className={styles.brandTagline}>Launch smarter, faster.</p>
+            </div>
+          </div>
+
+          <div className={styles.sidebarControls}>
+            <div className={styles.controlGroup}>
+              <label className={styles.label}>Theme</label>
+              <button
+                type="button"
+                className={styles.toggle}
+                onClick={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
+              >
+                {theme === "dark" ? "🌙 Dark" : "☀️ Light"}
+              </button>
+            </div>
+            <div className={styles.controlGroup}>
+              <label className={styles.label}>Model</label>
+              <select
+                className={styles.select}
+                value={modelId}
+                onChange={(e) => setModelId(e.target.value)}
+              >
+                {MODEL_PRESETS.filter((p) =>
+                  activeSection === "vision" ? p.kind === "vision" : p.kind === "text" || p.kind === "webllm",
+                ).map((preset) => (
+                  <option key={preset.id} value={preset.id}>
+                    {preset.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className={styles.navWrapper}>
+            <p className={styles.label}>Sections</p>
+            <nav className={styles.navList}>
+              {navSections.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`${styles.navItem} ${
+                    activeSection === item.id ? styles.navItemActive : ""
+                  }`}
+                  onClick={() => setActiveSection(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+            <div className={styles.mobileSwitch}>
+              <label className={styles.label} htmlFor="section-switch">
+                Quick switch
+              </label>
+              <select
+                id="section-switch"
+                className={styles.select}
+                value={activeSection}
+                onChange={(e) => setActiveSection(e.target.value)}
+              >
+                {navSections.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+              <div className={styles.sidebarHint}>
+                <p className={styles.hintTitle}>Pilot notes</p>
+                <p className={styles.hintBody}>
+                  Choose a section to focus. Chat supports tools and vision; JSON panel is for
+                  structure; embeddings and transcription sit beside for quick prototyping.
+                </p>
+                {modelLoading && (
+                  <div className={styles.progressWrap}>
+                    <div className={styles.progressBar} style={{ width: `${Math.round(modelProgress)}%` }} />
+                    <span className={styles.progressText}>Loading model… {Math.round(modelProgress)}%</span>
+                  </div>
+                )}
+              </div>
+        </aside>
+
+        <main className={styles.content}>
+          <div className={styles.hero}>
+            <div>
+              <p className={styles.heroKicker}>Transformers.js • Local-first</p>
+              <h2 className={styles.heroTitle}>Solo-Start Control Deck</h2>
+              <p className={styles.heroSubtitle}>
+                A futuristic workspace for chat, planning, embeddings, and transcription with zero
+                cloud keys.
+              </p>
+                <div className={styles.heroBadges}>
+                  <span className={styles.pill}>{selectedPreset.label}</span>
+                  {modelLoading && (
+                    <span className={styles.badgeMuted}>
+                      Downloading… {Math.round(modelProgress)}%
+                    </span>
+                  )}
+                </div>
+            </div>
+            <div className={styles.heroSystem}>
+                <p className={styles.label}>Active system prompt</p>
+                <textarea
+                  className={styles.systemInput}
+                  value={systemInput}
+                  onChange={(e) => setSystemInput(e.target.value)}
+                />
+                <div className={styles.systemActions}>
+                  <button
+                    type="button"
+                    className={styles.primaryButton}
+                    onClick={() => setAppliedSystemPrompt(systemInput || "")}
+                  >
+                    Apply prompt
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.secondaryButton}
+                    onClick={() => {
+                      setSystemInput(systemPrompt ?? "");
+                      setAppliedSystemPrompt(systemPrompt ?? "");
+                    }}
+                  >
+                    Reset to preset
+                  </button>
+                  <span className={styles.statusText}>In use: {appliedSystemPrompt.length} chars</span>
+                </div>
+            </div>
+          </div>
+
+          {activeSection === "guide" && (
+            <Panel
+              title="User guide"
+              caption="Onboarding in 60 seconds"
+              actionSlot={<span className={styles.pill}>Solo-Start</span>}
+            >
+              <div className={styles.guideGrid}>
+                <div className={styles.guideCard}>
+                  <p className={styles.guideTitle}>1. Pick your model</p>
+                  <p className={styles.guideText}>
+                    Use the selector on the left to swap between text and vision presets. The
+                    system prompt preview updates instantly. Adjust the system prompt if you need a
+                    different persona or constraints.
+                  </p>
+                </div>
+                <div className={styles.guideCard}>
+                  <p className={styles.guideTitle}>2. Start chatting</p>
+                  <p className={styles.guideText}>
+                    Jump into Chat & vision. Use quick prompt bubbles or type your own; messages
+                    stream back live. Stop the stream anytime with the stop button.
+                  </p>
+                </div>
+                <div className={styles.guideCard}>
+                  <p className={styles.guideTitle}>3. Prototype structured</p>
+                  <p className={styles.guideText}>
+                    Structured JSON turns a prompt into a predictable object—use it for plans or
+                    specs. Embeddings show a vector preview. Transcription accepts uploads or
+                    microphone recording.
+                  </p>
+                </div>
+              </div>
+            </Panel>
+          )}
+
+              {activeSection === "chat" && (
+            <Panel
+              title="Chat"
+              caption="Tool-calling friendly text chat"
+              actionSlot={
+                <span className={styles.badgeMuted}>{pending ? "Responding..." : "Ready"}</span>
+              }
+            >
+              <div className={styles.quickPrompts}>
+                {quickPrompts.map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    className={styles.promptChip}
+                    onClick={() => handleQuickPrompt(prompt)}
+                    disabled={pending}
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+              <div className={styles.chatFeed}>{renderMessages()}</div>
+              <div className={styles.inputRow}>
+                <input
+                  className={styles.textInput}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Type a message or pick a quick prompt..."
+                  disabled={pending}
+                />
+                <button
+                  type="button"
+                  className={styles.primaryButton}
+                  onClick={() => sendChat()}
+                  disabled={pending || !input.trim()}
+                >
+                  {pending ? "Streaming..." : "Send"}
+                </button>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() => {
+                    if (streamController) {
+                      streamController.abort();
+                    }
+                    setPending(false);
+                  }}
+                  disabled={!pending}
+                >
+                  Stop
+                </button>
+              </div>
+            </Panel>
+          )}
+
+          {activeSection === "vision" && (
+            <Panel
+              title="Vision"
+              caption="Upload an image + prompt"
+              actionSlot={
+                <span className={styles.badgeMuted}>{pending ? "Responding..." : "Ready"}</span>
+              }
+            >
+              <div className={styles.inputRow}>
+                <label className={styles.fileInput}>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleVisionFile(e.target.files?.[0] ?? null)}
+                  />
+                  <span>Upload image</span>
+                </label>
+                {visionImage && (
+                  <div className={styles.imagePreview}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={visionImage} alt="Uploaded" />
+                    <button
+                      type="button"
+                      className={styles.secondaryButton}
+                      onClick={() => setVisionImage(null)}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div className={styles.chatFeed}>{renderMessages()}</div>
+              <div className={styles.inputRow}>
+                <input
+                  className={styles.textInput}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Describe what you want from the image..."
+                  disabled={pending}
+                />
+                <button
+                  type="button"
+                  className={styles.primaryButton}
+                  onClick={() => sendChat()}
+                  disabled={pending || !input.trim()}
+                >
+                  {pending ? "Streaming..." : "Send"}
+                </button>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() => {
+                    if (streamController) {
+                      streamController.abort();
+                    }
+                    setPending(false);
+                  }}
+                  disabled={!pending}
+                >
+                  Stop
+                </button>
+              </div>
+            </Panel>
+          )}
+
+          {activeSection === "structured" && (
+            <Panel
+              title="Structured JSON"
+              caption="generateObject playground"
+              actionSlot={<span className={styles.badgeMuted}>{selectedPreset.label}</span>}
+            >
+              <p className={styles.panelHelper}>
+                Describe the JSON you want. The model returns a typed object (title, summary, steps)
+                using your current system prompt.
+              </p>
+              <textarea
+                className={styles.textArea}
+                value={structuredPrompt}
+                onChange={(e) => setStructuredPrompt(e.target.value)}
+              />
+              <div className={styles.inputRow}>
+                <button type="button" className={styles.primaryButton} onClick={runStructured}>
+                  Generate JSON
+                </button>
+                {structuredResult && <span className={styles.badge}>Ready</span>}
+                {structuredError && <span className={styles.badgeMuted}>Error</span>}
+              </div>
+              {structuredError && <p className={styles.errorText}>{structuredError}</p>}
+              {structuredResult && <pre className={styles.codeBlock}>{structuredResult}</pre>}
+            </Panel>
+          )}
+
+          {activeSection === "embeddings" && (
+            <Panel
+              title="Embeddings"
+              caption="gte-small vector preview"
+              actionSlot={<span className={styles.badgeMuted}>Prototype</span>}
+            >
+              <p className={styles.panelHelper}>
+                Paste multiple lines; each line is embedded. Preview shows the first 8 dimensions of
+                the first vector.
+              </p>
+              <textarea
+                className={styles.textArea}
+                value={embedText}
+                onChange={(e) => setEmbedText(e.target.value)}
+              />
+              <div className={styles.inputRow}>
+                <button type="button" className={styles.primaryButton} onClick={runEmbeddings}>
+                  Embed
+                </button>
+                {embedResult && (
+                  <span className={styles.badge}>
+                    First dims: {embedResult.map((v) => v.toFixed(3)).join(", ")}...
+                  </span>
+                )}
+              </div>
+            </Panel>
+          )}
+
+          {activeSection === "transcription" && (
+            <Panel
+              title="Transcription"
+              caption="whisper-base demo"
+              actionSlot={<span className={styles.badgeMuted}>Audio → text</span>}
+            >
+              <p className={styles.panelHelper}>
+                Upload audio or record with your mic. Output uses the current system prompt context.
+              </p>
+              <label className={styles.fileInput}>
+                <input
+                  type="file"
+                  accept="audio/*"
+                  onChange={(e) => runTranscription(e.target.files?.[0] ?? null)}
+                />
+                <span>Upload audio</span>
+              </label>
+              <div className={styles.inputRow}>
+                {!recording ? (
+                  <button type="button" className={styles.primaryButton} onClick={startRecording}>
+                    🎙️ Start mic
+                  </button>
+                ) : (
+                  <button type="button" className={styles.secondaryButton} onClick={stopRecording}>
+                    ⏹ Stop & transcribe
+                  </button>
+                )}
+                <span className={styles.statusText}>{transcriptStatus}</span>
+              </div>
+              {transcript && (
+                <p className={styles.transcript}>
+                  <strong>Transcript:</strong> {transcript}
+                </p>
+              )}
+              {transcriptError && <p className={styles.errorText}>{transcriptError}</p>}
+            </Panel>
+          )}
+        </main>
+      </div>
     </div>
   );
 }

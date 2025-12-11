@@ -1,3 +1,29 @@
+# Local-First AI (Transformers.js + Next.js)
+
+This project runs open-source models on the server using `@built-in-ai/transformers-js` and Vercel AI SDK. No OpenAI/Anthropic keys needed.
+
+## Quickstart
+```bash
+npm install
+npm run dev
+# open http://localhost:3000
+```
+
+## Features
+- Chat (text + tools) and vision (SmolVLM 256M) with streaming (server-side).
+- Structured output demo (`generateObject`).
+- Embeddings (gte-small).
+- Transcription (whisper-base).
+- Model dropdown with domain presets.
+
+## Models (all open-source)
+- Text: Llama 3.2 1B (general + domain prompts), Qwen3 0.6B ONNX (tool-friendly).
+- Vision: SmolVLM 256M (general + domain prompts).
+- Embedding: Supabase gte-small.
+- Transcription: Whisper base (Xenova).
+
+## Notes
+- Models run on the server via API routes (`/api/chat`, `/api/structured`, `/api/embed`, `/api/transcribe`). No browser GPU is required.
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
