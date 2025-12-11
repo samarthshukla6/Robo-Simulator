@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { streamText } from "ai";
 import { webLLM, doesBrowserSupportWebLLM } from "@built-in-ai/web-llm";
 import { MODEL_PRESETS, ModelPreset, buildDomainSystemPrompt } from "@/lib/ai/models";
@@ -52,9 +52,8 @@ function Panel({
     </section>
   );
 }
-
 export default function Home() {
-  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
   const [activeSection, setActiveSection] = useState<string>("chat");
   const [modelId, setModelId] = useState<string>(
     MODEL_PRESETS.find((p) => p.kind === "text")?.id ?? MODEL_PRESETS[0].id,
@@ -84,6 +83,8 @@ export default function Home() {
   const [appliedSystemPrompt, setAppliedSystemPrompt] = useState<string>("");
   const [visionImage, setVisionImage] = useState<string | null>(null);
   const webLLMWorkerRef = useRef<Worker | null>(null);
+  const chatFeedRef = useRef<HTMLDivElement | null>(null);
+  const previousSectionRef = useRef<string>("chat");
 
   useEffect(() => {
     // When switching sections, keep model aligned with section kind
@@ -96,11 +97,8 @@ export default function Home() {
   }, [activeSection, modelId]);
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    setTheme(media.matches ? "dark" : "light");
-    const listener = (event: MediaQueryListEvent) => setTheme(event.matches ? "dark" : "light");
-    media.addEventListener("change", listener);
-    return () => media.removeEventListener("change", listener);
+    // Default to light theme on load; users can toggle to dark manually.
+    setTheme("light");
   }, []);
 
   useEffect(() => {
@@ -137,6 +135,40 @@ export default function Home() {
 
   const effectiveSystemPrompt = appliedSystemPrompt || defaultSystemPrompt;
 
+  const resetChat = useCallback(() => {
+    if (streamController) {
+      streamController.abort();
+      setStreamController(null);
+    }
+    setPending(false);
+    setMessages([]);
+    setInput("");
+    setVisionImage(null);
+  }, [streamController]);
+
+  useEffect(() => {
+    const previous = previousSectionRef.current;
+    if (
+      (previous === "chat" && activeSection === "vision") ||
+      (previous === "vision" && activeSection === "chat")
+    ) {
+      resetChat();
+    }
+    previousSectionRef.current = activeSection;
+  }, [activeSection, resetChat]);
+
+  useEffect(() => {
+    if (!chatFeedRef.current) return;
+    chatFeedRef.current.scrollTop = chatFeedRef.current.scrollHeight;
+  }, [messages]);
+
+  const handleEnterSend = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      void sendChat();
+    }
+  };
+
   async function ensureModelReady(signal?: AbortSignal) {
     setModelLoading(true);
     setModelProgress(1);
@@ -171,6 +203,7 @@ export default function Home() {
     promptOverride?: string,
     options: { preserveInput?: boolean } = { preserveInput: false },
   ) {
+    if (pending) return;
     const content = promptOverride ?? input;
     const trimmed = content.trim();
     if (!trimmed) return;
@@ -625,7 +658,17 @@ export default function Home() {
               title="Chat"
               caption="Tool-calling friendly text chat"
               actionSlot={
-                <span className={styles.badgeMuted}>{pending ? "Responding..." : "Ready"}</span>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <span className={styles.badgeMuted}>{pending ? "Responding..." : "Ready"}</span>
+                  <button
+                    type="button"
+                    className={styles.secondaryButton}
+                    onClick={resetChat}
+                    disabled={messages.length === 0 && !input.trim()}
+                  >
+                    Clear chat
+                  </button>
+                </div>
               }
             >
               <div className={styles.quickPrompts}>
@@ -641,7 +684,9 @@ export default function Home() {
                   </button>
                 ))}
               </div>
-              <div className={styles.chatFeed}>{renderMessages()}</div>
+              <div className={styles.chatFeed} ref={chatFeedRef}>
+                {renderMessages()}
+              </div>
               <div className={styles.inputRow}>
                 <input
                   className={styles.textInput}
@@ -649,6 +694,7 @@ export default function Home() {
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Type a message or pick a quick prompt..."
                   disabled={pending}
+                  onKeyDown={handleEnterSend}
                 />
                 <button
                   type="button"
@@ -680,7 +726,17 @@ export default function Home() {
               title="Vision"
               caption="Upload an image + prompt"
               actionSlot={
-                <span className={styles.badgeMuted}>{pending ? "Responding..." : "Ready"}</span>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <span className={styles.badgeMuted}>{pending ? "Responding..." : "Ready"}</span>
+                  <button
+                    type="button"
+                    className={styles.secondaryButton}
+                    onClick={resetChat}
+                    disabled={messages.length === 0 && !input.trim() && !visionImage}
+                  >
+                    Clear chat
+                  </button>
+                </div>
               }
             >
               <div className={styles.inputRow}>
@@ -706,7 +762,9 @@ export default function Home() {
                   </div>
                 )}
               </div>
-              <div className={styles.chatFeed}>{renderMessages()}</div>
+              <div className={styles.chatFeed} ref={chatFeedRef}>
+                {renderMessages()}
+              </div>
               <div className={styles.inputRow}>
                 <input
                   className={styles.textInput}
@@ -714,6 +772,7 @@ export default function Home() {
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Describe what you want from the image..."
                   disabled={pending}
+                  onKeyDown={handleEnterSend}
                 />
                 <button
                   type="button"
