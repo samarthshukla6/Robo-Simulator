@@ -7,7 +7,10 @@ export const runtime = "nodejs";
 export async function POST(req: Request) {
   const body = await req.json();
   const { messages, modelId, systemPrompt } = body as {
-    messages: any[];
+    messages: Array<{
+      role: "user" | "assistant" | "tool";
+      content: string | Array<{ type: string; text?: string; image?: string }>;
+    }>;
     modelId?: string;
     systemPrompt?: string;
   };
@@ -17,7 +20,7 @@ export async function POST(req: Request) {
   if (preset.isVision) {
     const hasImage = (messages ?? []).some((m) =>
       Array.isArray(m.content) &&
-      m.content.some((part: any) => part?.type === "image" && part?.image),
+      m.content.some((part: { type?: string; image?: string }) => part?.type === "image" && part?.image),
     );
     if (!hasImage) {
       return new Response("Image required for vision model.", { status: 400 });
@@ -36,7 +39,8 @@ export async function POST(req: Request) {
   const result = streamText({
     model,
     system,
-    messages,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    messages: messages as any,
   });
 
   // Stream plain text chunks back to the client

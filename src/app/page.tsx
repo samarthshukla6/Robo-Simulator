@@ -66,7 +66,6 @@ export default function Home() {
   const [modelLoading, setModelLoading] = useState(false);
   const [modelProgress, setModelProgress] = useState(0);
   const [webLLMSupported, setWebLLMSupported] = useState<boolean | null>(null);
-  const [webLLMStatus, setWebLLMStatus] = useState<string>("");
   const [structuredPrompt, setStructuredPrompt] = useState(
     "Generate a 3-step launch plan for a small product.",
   );
@@ -255,7 +254,6 @@ export default function Home() {
     if (!webLLMSupported) {
       throw new Error("WebGPU/WebLLM not supported in this browser");
     }
-    setWebLLMStatus("Preparing model…");
     const model = webLLM(selectedPreset.modelId, {
       worker: webLLMWorkerRef.current ?? undefined,
     });
@@ -269,8 +267,6 @@ export default function Home() {
       });
       setModelLoading(false);
     }
-
-    setWebLLMStatus("Generating…");
     // Adapt messages to ModelMessage format (text only for WebLLM)
     const modelMessages = newMessages.map((m) => ({
       role: m.role === "tool" ? "assistant" : m.role,
@@ -282,9 +278,8 @@ export default function Home() {
     let acc = "";
     for await (const delta of result.textStream) {
       acc += delta;
-      setMessages((prev) => [...newMessages, { role: "assistant", content: acc }]);
+      setMessages([...newMessages, { role: "assistant", content: acc }]);
     }
-    setWebLLMStatus("");
   }
 
   async function runServerChat(newMessages: ChatMessage[], controller: AbortController) {
@@ -326,7 +321,7 @@ export default function Home() {
         const { done, value } = await reader.read();
         if (done) break;
         acc += decoder.decode(value, { stream: true });
-        setMessages((prev) => [
+        setMessages([
           ...newMessages,
           { role: "assistant", content: acc },
         ]);

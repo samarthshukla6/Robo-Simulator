@@ -41,6 +41,6 @@ export async function GET(
     }),
   });
   
-  return authHandler(request as any, { params: resolvedParams });
+  return authHandler(request as NextRequest, { params: resolvedParams });
 }
 

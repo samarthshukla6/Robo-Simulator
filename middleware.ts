@@ -27,7 +27,7 @@ export async function middleware(request: NextRequest) {
       
       // User is not logged in, allow access to login/register pages
       return response;
-    } catch (error) {
+    } catch {
       // If session check fails, assume user is not logged in and allow access
       return NextResponse.next();
     }

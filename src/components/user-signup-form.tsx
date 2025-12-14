@@ -3,7 +3,7 @@
 import * as React from 'react';
 import styles from './user-auth-form.module.css';
 
-interface UserSignupFormProps extends React.HTMLAttributes<HTMLDivElement> {}
+type UserSignupFormProps = React.HTMLAttributes<HTMLDivElement>;
 
 export function UserSignupForm({ className, ...props }: UserSignupFormProps) {
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
