@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { streamText } from "ai";
 import { webLLM, doesBrowserSupportWebLLM } from "@built-in-ai/web-llm";
 import { MODEL_PRESETS, ModelPreset, buildDomainSystemPrompt } from "@/lib/ai/models";
+import { AuthStatus } from "@/components/auth-status";
 import styles from "./page.module.css";
 
 type ChatMessage = {
@@ -559,8 +560,7 @@ export default function Home() {
               <div className={styles.sidebarHint}>
                 <p className={styles.hintTitle}>Pilot notes</p>
                 <p className={styles.hintBody}>
-                  Choose a section to focus. Chat supports tools and vision; JSON panel is for
-                  structure; embeddings and transcription sit beside for quick prototyping.
+                  Select a section to focus. Chat for tools, JSON for structure; embeddings and transcription for quick tests.
                 </p>
                 {modelLoading && (
                   <div className={styles.progressWrap}>
@@ -569,6 +569,8 @@ export default function Home() {
                   </div>
                 )}
               </div>
+              
+              <AuthStatus />
         </aside>
 
         <main className={styles.content}>
