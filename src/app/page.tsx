@@ -86,6 +86,7 @@ export default function Home() {
   const webLLMWorkerRef = useRef<Worker | null>(null);
   const chatFeedRef = useRef<HTMLDivElement | null>(null);
   const previousSectionRef = useRef<string>("chat");
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   useEffect(() => {
     // When switching sections, keep model aligned with section kind
@@ -480,8 +481,24 @@ export default function Home() {
 
   return (
     <div className={`${styles.page} ${styles[theme]}`}>
+      <button
+        type="button"
+        className={styles.hamburger}
+        onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
+        aria-label="Toggle sidebar"
+      >
+        <span className={styles.hamburgerLine}></span>
+        <span className={styles.hamburgerLine}></span>
+        <span className={styles.hamburgerLine}></span>
+      </button>
+      {mobileSidebarOpen && (
+        <div
+          className={styles.sidebarOverlay}
+          onClick={() => setMobileSidebarOpen(false)}
+        />
+      )}
       <div className={styles.shell}>
-        <aside className={styles.sidebar}>
+        <aside className={`${styles.sidebar} ${mobileSidebarOpen ? styles.sidebarOpen : ""}`}>
           <div className={styles.brandRow}>
             <div className={styles.brandMark}>
               <Image src="/logo.jpg" alt="Solo-Start logo" width={44} height={44} className={styles.brandLogo} />
@@ -532,7 +549,10 @@ export default function Home() {
                   className={`${styles.navItem} ${
                     activeSection === item.id ? styles.navItemActive : ""
                   }`}
-                  onClick={() => setActiveSection(item.id)}
+                  onClick={() => {
+                    setActiveSection(item.id);
+                    setMobileSidebarOpen(false);
+                  }}
                 >
                   {item.label}
                 </button>
@@ -546,7 +566,10 @@ export default function Home() {
                 id="section-switch"
                 className={styles.select}
                 value={activeSection}
-                onChange={(e) => setActiveSection(e.target.value)}
+                onChange={(e) => {
+                  setActiveSection(e.target.value);
+                  setMobileSidebarOpen(false);
+                }}
               >
                 {navSections.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -557,20 +580,14 @@ export default function Home() {
             </div>
           </div>
 
-              <div className={styles.sidebarHint}>
-                <p className={styles.hintTitle}>Pilot notes</p>
-                <p className={styles.hintBody}>
-                  Select a section to focus. Chat for tools, JSON for structure; embeddings and transcription for quick tests.
-                </p>
-                {modelLoading && (
-                  <div className={styles.progressWrap}>
-                    <div className={styles.progressBar} style={{ width: `${Math.round(modelProgress)}%` }} />
-                    <span className={styles.progressText}>Loading model… {Math.round(modelProgress)}%</span>
-                  </div>
-                )}
-              </div>
-              
-              <AuthStatus />
+          {modelLoading && (
+            <div className={styles.progressWrap}>
+              <div className={styles.progressBar} style={{ width: `${Math.round(modelProgress)}%` }} />
+              <span className={styles.progressText}>Loading model… {Math.round(modelProgress)}%</span>
+            </div>
+          )}
+          
+          <AuthStatus />
         </aside>
 
         <main className={styles.content}>

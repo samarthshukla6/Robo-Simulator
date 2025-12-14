@@ -60,7 +60,8 @@
   background: var(--panel);
   box-shadow: var(--shadow);
   backdrop-filter: var(--blur);
-  min-height: 0;
+  min-height: calc(100vh - 56px);
+  max-height: calc(100vh - 56px);
 }
 
 .brandRow {
@@ -141,10 +142,32 @@
   width: 100%;
   border-radius: 12px;
   border: 1px solid var(--border);
-  background: var(--panel-strong);
+  background: linear-gradient(120deg, var(--panel-strong), transparent);
   color: var(--text-primary);
-  padding: 10px 12px;
+  padding: 12px 36px 12px 14px;
   font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.15s ease, border 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  appearance: none;
+}
+
+.select:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.2);
+}
+
+.select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1), 0 4px 12px rgba(124, 58, 237, 0.3);
+}
+
+.select option {
+  background: var(--panel);
+  color: var(--text-primary);
+  padding: 8px;
 }
 
 .navWrapper {
@@ -154,6 +177,7 @@
   flex-direction: column;
   gap: 10px;
 }
+
 
 .navList {
   display: flex;
@@ -468,7 +492,7 @@
 }
 
 .progressWrap {
-  margin-top: 10px;
+  margin-top: auto;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--panel-strong);
@@ -476,6 +500,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  margin-bottom: 0;
 }
 
 .progressBar {
@@ -567,14 +592,86 @@
   line-height: 1.5;
 }
 
+.hamburger {
+  display: none;
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 1001;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  padding: 10px;
+  transition: transform 0.2s ease, border 0.2s ease;
+}
+
+.hamburger:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.hamburgerLine {
+  width: 20px;
+  height: 2px;
+  background: var(--text-primary);
+  border-radius: 2px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.sidebarOverlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  z-index: 999;
+}
+
 @media (max-width: 1100px) {
   .shell {
     grid-template-columns: 1fr;
   }
 
+  .hamburger {
+    display: flex;
+  }
+
   .sidebar {
-    position: relative;
+    position: fixed;
     top: 0;
+    left: 0;
+    height: 100vh;
+    width: min(320px, 85vw);
+    z-index: 1000;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    max-height: 100vh;
+    border-radius: 0;
+    border-left: none;
+    border-top: none;
+    border-bottom: none;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .sidebarOpen {
+    transform: translateX(0);
+  }
+
+  .sidebarOverlay {
+    display: block;
   }
 
   .hero {
@@ -583,6 +680,10 @@
 
   .mobileSwitch {
     display: flex;
+  }
+
+  .navList {
+    display: none;
   }
 }
 
