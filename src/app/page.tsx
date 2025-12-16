@@ -58,7 +58,9 @@ export default function Home() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [activeSection, setActiveSection] = useState<string>("chat");
   const [modelId, setModelId] = useState<string>(
-    MODEL_PRESETS.find((p) => p.kind === "text")?.id ?? MODEL_PRESETS[0].id,
+    MODEL_PRESETS.find((p) => p.id === "llama32-1b-general")?.id ?? 
+    MODEL_PRESETS.find((p) => p.kind === "webllm")?.id ?? 
+    MODEL_PRESETS[0].id,
   );
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -89,14 +91,45 @@ export default function Home() {
   const transformersJSWorkerRef = useRef<Worker | null>(null);
   const chatFeedRef = useRef<HTMLDivElement | null>(null);
   const previousSectionRef = useRef<string>("chat");
+  // Memoized vision model instance for reuse (like the working implementation)
+  const visionModelRef = useRef<ReturnType<typeof transformersJS> | null>(null);
+  // Store last selected model for each section
+  const lastModelBySectionRef = useRef<Record<string, string>>({
+    chat: MODEL_PRESETS.find((p) => p.id === "llama32-1b-general")?.id ?? MODEL_PRESETS.find((p) => p.kind === "webllm")?.id ?? MODEL_PRESETS[0].id,
+    vision: MODEL_PRESETS.find((p) => p.kind === "vision")?.id ?? MODEL_PRESETS[0].id,
+  });
 
   useEffect(() => {
-    // When switching sections, keep model aligned with section kind
-    if (activeSection === "vision") {
-      const visionPreset = MODEL_PRESETS.find((p) => p.kind === "vision");
-      if (visionPreset && visionPreset.id !== modelId) {
-        setModelId(visionPreset.id);
+    // Only auto-switch model when section actually changes, not when modelId changes
+    const previousSection = previousSectionRef.current;
+    
+    if (previousSection !== activeSection) {
+      // Section changed - restore or set appropriate model for this section
+      const targetKind = activeSection === "vision" ? "vision" : "webllm";
+      const lastModelForSection = lastModelBySectionRef.current[activeSection];
+      
+      // Check if current model is valid for the new section
+      const currentPreset = MODEL_PRESETS.find((p) => p.id === modelId);
+      const isValidForSection = currentPreset?.kind === targetKind;
+      
+      if (!isValidForSection) {
+        // Model is not valid for this section, switch to last used or default
+        const modelToUse = lastModelForSection || 
+          MODEL_PRESETS.find((p) => p.kind === targetKind)?.id ||
+          MODEL_PRESETS[0].id;
+        setModelId(modelToUse);
+        lastModelBySectionRef.current[activeSection] = modelToUse;
+      } else {
+        // Model is valid, just remember it for this section
+        lastModelBySectionRef.current[activeSection] = modelId;
       }
+      
+      previousSectionRef.current = activeSection;
+    }
+    // Always remember the current model selection for the current section
+    // (but don't trigger state updates if section hasn't changed)
+    if (previousSection === activeSection) {
+      lastModelBySectionRef.current[activeSection] = modelId;
     }
   }, [activeSection, modelId]);
 
@@ -128,6 +161,8 @@ export default function Home() {
     return () => {
       transformersJSWorkerRef.current?.terminate();
       transformersJSWorkerRef.current = null;
+      // Clean up vision model when worker is terminated
+      visionModelRef.current = null;
     };
   }, []);
 
@@ -251,11 +286,14 @@ export default function Home() {
       const presetKind = selectedPreset.kind;
       if (presetKind === "webllm") {
         await runWebLLMChat(payload, controller);
-      } else if (presetKind === "vision" && transformersJSSupported) {
-        // Use client-side vision inference with WebGPU when supported
+      } else if (presetKind === "vision") {
+        // Always use client-side vision inference with WebGPU for fast performance
+        if (!transformersJSSupported) {
+          throw new Error("WebGPU/Transformers.js is required for vision models. Please use a browser that supports WebGPU.");
+        }
         await runClientVisionChat(payload, controller);
       } else {
-        // Fall back to server-side inference
+        // Fall back to server-side inference for text models only
         await ensureModelReady(controller.signal);
         await runServerChat(payload, controller);
       }
@@ -314,43 +352,81 @@ export default function Home() {
       throw new Error("Image required for vision model");
     }
 
-    setModelLoading(true);
-    setModelProgress(1);
+    // Reuse model instance if available and same model ID (like the working implementation)
+    let model = visionModelRef.current;
+    const needsNewModel = !model || (model as any).modelId !== selectedPreset.modelId;
 
-    const model = transformersJS(selectedPreset.modelId, {
-      isVisionModel: true,
-      device: "webgpu",
-      worker: transformersJSWorkerRef.current ?? undefined,
-    });
+    if (needsNewModel) {
+      setModelLoading(true);
+      setModelProgress(1);
 
-    const availability = await model.availability();
-    if (availability !== "available") {
-      await model.createSessionWithProgress?.(({ progress }) => {
-        const pct = Math.round(progress.progress * 100);
-        setModelProgress(Math.max(1, Math.min(100, pct)));
+      // Use WebGPU with fp32 (full precision) for fast vision inference
+      // Create worker if not exists
+      if (!transformersJSWorkerRef.current) {
+        transformersJSWorkerRef.current = new Worker(
+          new URL("./transformers-js-worker.ts", import.meta.url),
+          { type: "module" }
+        );
+      }
+
+      model = transformersJS(selectedPreset.modelId, {
+        isVisionModel: true,
+        device: "webgpu",
+        dtype: "fp32", // Full precision for better performance
+        worker: transformersJSWorkerRef.current,
       });
-    }
-    setModelLoading(false);
 
-    // Transform messages to include vision images
+      // Store model ID for comparison
+      (model as any).modelId = selectedPreset.modelId;
+      visionModelRef.current = model;
+
+      const availability = await model.availability();
+      if (availability !== "available") {
+        await model.createSessionWithProgress?.((progress: { progress: number } | number) => {
+          const pct = typeof progress === "number" 
+            ? Math.round(progress * 100)
+            : Math.round(progress.progress * 100);
+          setModelProgress(Math.max(1, Math.min(100, pct)));
+        });
+      }
+      setModelLoading(false);
+    }
+
+    if (!model) {
+      throw new Error("Model not initialized");
+    }
+
+    // Format messages for vision model (multimodal format)
+    // Transform messages to include vision images - using the format transformers.js expects
+    // Enhance user prompts to encourage visual understanding, not just text transcription
     const modelMessages = newMessages.map((m) => {
       if (m.role === "user") {
+        // Enhance the user prompt to encourage visual understanding and contextual analysis
+        const enhancedPrompt = m.content.trim() 
+          ? `${m.content}\n\nPlease provide a detailed visual analysis of this image. Focus on understanding what the image shows, its structure, layout, design, and meaning. Describe visual elements, relationships, and context. Mention text content in context of understanding what the image represents.`
+          : "Please provide a detailed visual analysis of this image. Describe what the image shows and means - its visual structure, layout, design elements, colors, and overall purpose. Break down the image systematically: start with what it represents, then describe the visual structure and layout, then mention content in context of understanding. Focus on visual understanding and meaning, not just text transcription.";
+        
         return {
-          ...m,
+          role: m.role,
           content: [
-            { type: "text", text: m.content },
+            { type: "text", text: enhancedPrompt },
             { type: "image", image: visionImage },
           ],
         };
       }
-      return m;
+      return {
+        role: m.role === "tool" ? "assistant" : m.role,
+        content: m.content,
+      };
     });
 
     const result = streamText({
-      model,
+      model: model as any, // Type assertion needed for transformers.js model
       system: effectiveSystemPrompt,
       messages: modelMessages as any,
       abortSignal: controller.signal,
+      // Add temperature to encourage more detailed, varied responses
+      temperature: 0.7, // Slightly higher temperature for more detailed responses
     });
 
     let acc = "";
@@ -586,7 +662,7 @@ export default function Home() {
                 onChange={(e) => setModelId(e.target.value)}
               >
                 {MODEL_PRESETS.filter((p) =>
-                  activeSection === "vision" ? p.kind === "vision" : p.kind === "text" || p.kind === "webllm",
+                  activeSection === "vision" ? p.kind === "vision" : p.kind === "webllm",
                 ).map((preset) => (
                   <option key={preset.id} value={preset.id}>
                     {preset.label}

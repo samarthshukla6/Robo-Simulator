@@ -14,8 +14,8 @@ export async function POST(req: Request) {
   };
 
   const preset =
-    MODEL_PRESETS.find((p) => p.id === modelId && p.kind === "text") ??
-    MODEL_PRESETS.find((p) => p.kind === "text")!;
+    MODEL_PRESETS.find((p) => p.id === modelId && p.kind === "webllm") ??
+    MODEL_PRESETS.find((p) => p.kind === "webllm")!;
 
   const model = transformersJS(preset.modelId);
   const system = systemPrompt?.trim()?.length
