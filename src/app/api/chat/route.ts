@@ -4,6 +4,23 @@ import { MODEL_PRESETS, buildDomainSystemPrompt } from "@/lib/ai/models";
 
 export const runtime = "nodejs";
 
+/**
+ * Converts a data URL (base64 encoded image) to a Uint8Array.
+ * This is needed because transformers.js in Node.js expects Buffer/Uint8Array,
+ * not data URL strings. Uint8Array is used instead of Buffer to avoid
+ * serialization issues that can cause stack overflow errors.
+ */
+function dataUrlToUint8Array(dataUrl: string): Uint8Array {
+  // Data URL format: data:image/{type};base64,{base64data}
+  const base64Match = dataUrl.match(/^data:image\/[^;]+;base64,(.+)$/);
+  if (!base64Match) {
+    throw new Error("Invalid data URL format");
+  }
+  const base64Data = base64Match[1];
+  const buffer = Buffer.from(base64Data, "base64");
+  return new Uint8Array(buffer);
+}
+
 export async function POST(req: Request) {
   const body = await req.json();
   const { messages, modelId, systemPrompt } = body as {
@@ -36,11 +53,32 @@ export async function POST(req: Request) {
     ? systemPrompt
     : buildDomainSystemPrompt(preset.domain, preset.isVision);
 
+  // Transform messages: convert data URLs in image content to Uint8Array for Node.js
+  const transformedMessages = messages.map((message) => {
+    // Only process messages with array content (vision model messages)
+    if (Array.isArray(message.content)) {
+      return {
+        ...message,
+        content: message.content.map((part) => {
+          // If this is an image part with a data URL, convert to Uint8Array
+          if (part.type === "image" && part.image && typeof part.image === "string" && part.image.startsWith("data:")) {
+            return {
+              ...part,
+              image: dataUrlToUint8Array(part.image),
+            };
+          }
+          return part;
+        }),
+      };
+    }
+    return message;
+  });
+
   const result = streamText({
     model,
     system,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    messages: messages as any,
+    messages: transformedMessages as any,
   });
 
   // Stream plain text chunks back to the client

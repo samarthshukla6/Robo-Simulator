@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { streamText } from "ai";
 import { webLLM, doesBrowserSupportWebLLM } from "@built-in-ai/web-llm";
+import { transformersJS, doesBrowserSupportTransformersJS } from "@built-in-ai/transformers-js";
 import { MODEL_PRESETS, ModelPreset, buildDomainSystemPrompt } from "@/lib/ai/models";
 import { AuthStatus } from "@/components/auth-status";
 import styles from "./page.module.css";
@@ -66,6 +67,8 @@ export default function Home() {
   const [modelLoading, setModelLoading] = useState(false);
   const [modelProgress, setModelProgress] = useState(0);
   const [webLLMSupported, setWebLLMSupported] = useState<boolean | null>(null);
+  const [webLLMStatus, setWebLLMStatus] = useState<string>("");
+  const [transformersJSSupported, setTransformersJSSupported] = useState<boolean | null>(null);
   const [structuredPrompt, setStructuredPrompt] = useState(
     "Generate a 3-step launch plan for a small product.",
   );
@@ -83,9 +86,9 @@ export default function Home() {
   const [appliedSystemPrompt, setAppliedSystemPrompt] = useState<string>("");
   const [visionImage, setVisionImage] = useState<string | null>(null);
   const webLLMWorkerRef = useRef<Worker | null>(null);
+  const transformersJSWorkerRef = useRef<Worker | null>(null);
   const chatFeedRef = useRef<HTMLDivElement | null>(null);
   const previousSectionRef = useRef<string>("chat");
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   useEffect(() => {
     // When switching sections, keep model aligned with section kind
@@ -112,6 +115,19 @@ export default function Home() {
     return () => {
       webLLMWorkerRef.current?.terminate();
       webLLMWorkerRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const supported = doesBrowserSupportTransformersJS();
+    setTransformersJSSupported(supported);
+    if (supported && !transformersJSWorkerRef.current) {
+      const worker = new Worker(new URL("./transformers-js-worker.ts", import.meta.url), { type: "module" });
+      transformersJSWorkerRef.current = worker;
+    }
+    return () => {
+      transformersJSWorkerRef.current?.terminate();
+      transformersJSWorkerRef.current = null;
     };
   }, []);
 
@@ -235,7 +251,11 @@ export default function Home() {
       const presetKind = selectedPreset.kind;
       if (presetKind === "webllm") {
         await runWebLLMChat(payload, controller);
+      } else if (presetKind === "vision" && transformersJSSupported) {
+        // Use client-side vision inference with WebGPU when supported
+        await runClientVisionChat(payload, controller);
       } else {
+        // Fall back to server-side inference
         await ensureModelReady(controller.signal);
         await runServerChat(payload, controller);
       }
@@ -254,6 +274,7 @@ export default function Home() {
     if (!webLLMSupported) {
       throw new Error("WebGPU/WebLLM not supported in this browser");
     }
+    setWebLLMStatus("Preparing model…");
     const model = webLLM(selectedPreset.modelId, {
       worker: webLLMWorkerRef.current ?? undefined,
     });
@@ -267,6 +288,8 @@ export default function Home() {
       });
       setModelLoading(false);
     }
+
+    setWebLLMStatus("Generating…");
     // Adapt messages to ModelMessage format (text only for WebLLM)
     const modelMessages = newMessages.map((m) => ({
       role: m.role === "tool" ? "assistant" : m.role,
@@ -278,7 +301,62 @@ export default function Home() {
     let acc = "";
     for await (const delta of result.textStream) {
       acc += delta;
-      setMessages([...newMessages, { role: "assistant", content: acc }]);
+      setMessages((prev) => [...newMessages, { role: "assistant", content: acc }]);
+    }
+    setWebLLMStatus("");
+  }
+
+  async function runClientVisionChat(newMessages: ChatMessage[], controller: AbortController) {
+    if (!transformersJSSupported) {
+      throw new Error("WebGPU/Transformers.js not supported in this browser");
+    }
+    if (!visionImage) {
+      throw new Error("Image required for vision model");
+    }
+
+    setModelLoading(true);
+    setModelProgress(1);
+
+    const model = transformersJS(selectedPreset.modelId, {
+      isVisionModel: true,
+      device: "webgpu",
+      worker: transformersJSWorkerRef.current ?? undefined,
+    });
+
+    const availability = await model.availability();
+    if (availability !== "available") {
+      await model.createSessionWithProgress?.(({ progress }) => {
+        const pct = Math.round(progress.progress * 100);
+        setModelProgress(Math.max(1, Math.min(100, pct)));
+      });
+    }
+    setModelLoading(false);
+
+    // Transform messages to include vision images
+    const modelMessages = newMessages.map((m) => {
+      if (m.role === "user") {
+        return {
+          ...m,
+          content: [
+            { type: "text", text: m.content },
+            { type: "image", image: visionImage },
+          ],
+        };
+      }
+      return m;
+    });
+
+    const result = streamText({
+      model,
+      system: effectiveSystemPrompt,
+      messages: modelMessages as any,
+      abortSignal: controller.signal,
+    });
+
+    let acc = "";
+    for await (const delta of result.textStream) {
+      acc += delta;
+      setMessages((prev) => [...newMessages, { role: "assistant", content: acc }]);
     }
   }
 
@@ -321,7 +399,7 @@ export default function Home() {
         const { done, value } = await reader.read();
         if (done) break;
         acc += decoder.decode(value, { stream: true });
-        setMessages([
+        setMessages((prev) => [
           ...newMessages,
           { role: "assistant", content: acc },
         ]);
@@ -476,24 +554,8 @@ export default function Home() {
 
   return (
     <div className={`${styles.page} ${styles[theme]}`}>
-      <button
-        type="button"
-        className={styles.hamburger}
-        onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
-        aria-label="Toggle sidebar"
-      >
-        <span className={styles.hamburgerLine}></span>
-        <span className={styles.hamburgerLine}></span>
-        <span className={styles.hamburgerLine}></span>
-      </button>
-      {mobileSidebarOpen && (
-        <div
-          className={styles.sidebarOverlay}
-          onClick={() => setMobileSidebarOpen(false)}
-        />
-      )}
       <div className={styles.shell}>
-        <aside className={`${styles.sidebar} ${mobileSidebarOpen ? styles.sidebarOpen : ""}`}>
+        <aside className={styles.sidebar}>
           <div className={styles.brandRow}>
             <div className={styles.brandMark}>
               <Image src="/logo.jpg" alt="Solo-Start logo" width={44} height={44} className={styles.brandLogo} />
@@ -544,10 +606,7 @@ export default function Home() {
                   className={`${styles.navItem} ${
                     activeSection === item.id ? styles.navItemActive : ""
                   }`}
-                  onClick={() => {
-                    setActiveSection(item.id);
-                    setMobileSidebarOpen(false);
-                  }}
+                  onClick={() => setActiveSection(item.id)}
                 >
                   {item.label}
                 </button>
@@ -561,10 +620,7 @@ export default function Home() {
                 id="section-switch"
                 className={styles.select}
                 value={activeSection}
-                onChange={(e) => {
-                  setActiveSection(e.target.value);
-                  setMobileSidebarOpen(false);
-                }}
+                onChange={(e) => setActiveSection(e.target.value)}
               >
                 {navSections.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -575,14 +631,19 @@ export default function Home() {
             </div>
           </div>
 
-          {modelLoading && (
-            <div className={styles.progressWrap}>
-              <div className={styles.progressBar} style={{ width: `${Math.round(modelProgress)}%` }} />
-              <span className={styles.progressText}>Loading model… {Math.round(modelProgress)}%</span>
-            </div>
-          )}
-          
-          <AuthStatus />
+              <div className={styles.sidebarHint}>
+                <p className={styles.hintTitle}>Pilot notes</p>
+                <p className={styles.hintBody}>
+                  Choose a section to focus. Chat supports tools and vision; JSON panel is for
+                  structure; embeddings and transcription sit beside for quick prototyping.
+                </p>
+                {modelLoading && (
+                  <div className={styles.progressWrap}>
+                    <div className={styles.progressBar} style={{ width: `${Math.round(modelProgress)}%` }} />
+                    <span className={styles.progressText}>Loading model… {Math.round(modelProgress)}%</span>
+                  </div>
+                )}
+              </div>
         </aside>
 
         <main className={styles.content}>
@@ -594,6 +655,7 @@ export default function Home() {
                 A futuristic workspace for chat, planning, embeddings, and transcription with zero
                 cloud keys.
               </p>
+              <AuthStatus />
                 <div className={styles.heroBadges}>
                   <span className={styles.pill}>{selectedPreset.label}</span>
                   {modelLoading && (
