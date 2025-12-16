@@ -8,24 +8,38 @@ export async function GET(
   // Await params for Next.js 16 compatibility
   const resolvedParams = await params;
   
-  // Extract screen_hint from the request URL
+  // Extract query parameters from the request URL
   const url = new URL(request.url);
   const screenHint = url.searchParams.get('screen_hint');
+  const connection = url.searchParams.get('connection');
+  const prompt = url.searchParams.get('prompt');
   
-  // Create login handler with dynamic authorizationParams based on screen_hint
+  // Determine which connection to use
+  // Priority: URL connection param > env var > default
+  const connectionToUse = connection || process.env.AUTH0_CONNECTION || 'Username-Password-Authentication';
+  
+  // Build authorization params dynamically
+  const authorizationParams: Record<string, string> = {
+    // Only include audience if it's set (for API access tokens)
+    ...(process.env.AUTH0_AUDIENCE && { audience: process.env.AUTH0_AUDIENCE }),
+    scope: 'openid profile email',
+    connection: connectionToUse,
+  };
+  
+  // Only add prompt=login for email/password authentication (not social logins)
+  // Social logins should go directly to the provider
+  if (!connection || connection === 'Username-Password-Authentication') {
+    authorizationParams.prompt = prompt || 'login';
+  }
+  
+  // Include screen_hint if provided (for signup flow)
+  if (screenHint === 'signup') {
+    authorizationParams.screen_hint = 'signup';
+  }
+  
+  // Create login handler with dynamic authorizationParams
   const loginHandler = handleLogin({
-    authorizationParams: {
-      // Only include audience if it's set (for API access tokens)
-      ...(process.env.AUTH0_AUDIENCE && { audience: process.env.AUTH0_AUDIENCE }),
-      scope: 'openid profile email',
-      // Explicitly set the connection to ensure unified login works
-      connection: process.env.AUTH0_CONNECTION || 'Username-Password-Authentication',
-      // Always force showing the login form (no auto-login)
-      prompt: 'login',
-      // Include screen_hint if provided (for signup flow)
-      // This tells Auth0 to show the signup screen instead of login
-      ...(screenHint === 'signup' && { screen_hint: 'signup' }),
-    },
+    authorizationParams,
     returnTo: '/',
   });
   

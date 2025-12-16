@@ -2,6 +2,8 @@
 
 import { useUser } from '@auth0/nextjs-auth0/client';
 import Link from 'next/link';
+import Image from 'next/image';
+import { useState } from 'react';
 import styles from './auth-status.module.css';
 
 function getInitials(name: string | undefined | null): string {
@@ -15,6 +17,11 @@ function getInitials(name: string | undefined | null): string {
 
 export function AuthStatus() {
   const { user, error, isLoading } = useUser();
+  const [failedImageUrls, setFailedImageUrls] = useState<Set<string>>(new Set());
+
+  const handleImageError = (imageUrl: string) => {
+    setFailedImageUrls((prev) => new Set(prev).add(imageUrl));
+  };
 
   if (isLoading) {
     return (
@@ -35,12 +42,25 @@ export function AuthStatus() {
   if (user) {
     const displayName = user.name || user.nickname || user.email || 'User';
     const email = user.email || '';
+    const profilePicture = user.picture;
 
     return (
       <div className={styles.authBar}>
         <div className={styles.userRow}>
           <div className={styles.avatar}>
-            <span className={styles.avatarInitials}>{getInitials(displayName)}</span>
+            {profilePicture && !failedImageUrls.has(profilePicture) ? (
+              <Image
+                key={profilePicture}
+                src={profilePicture}
+                alt={displayName}
+                width={28}
+                height={28}
+                className={styles.avatarImage}
+                onError={() => handleImageError(profilePicture)}
+              />
+            ) : (
+              <span className={styles.avatarInitials}>{getInitials(displayName)}</span>
+            )}
           </div>
           <span className={styles.userEmail}>{email || displayName}</span>
           <Link href="/api/auth/logout" className={styles.signOutLink} title="Sign out">

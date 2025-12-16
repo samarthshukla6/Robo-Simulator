@@ -137,6 +137,22 @@
   }
 }
 
+.socialButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.googleIcon {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
 .githubIcon {
   width: 18px;
   height: 18px;
@@ -147,6 +163,7 @@
   transition: transform 0.2s ease;
 }
 
+.secondaryButton:hover:not(:disabled) .googleIcon,
 .secondaryButton:hover:not(:disabled) .githubIcon {
   transform: scale(1.1);
 }
