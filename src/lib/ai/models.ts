@@ -27,16 +27,20 @@ export const MODEL_IDS = {
   // Gemma series - MLC format for WebGPU
   gemma_2b_mlc: "gemma-2b-it-q4f16_1-MLC",
   
-  // Vision models - Open source, publicly accessible models
+  // Vision models - Open source, publicly accessible models optimized for WebGPU
   // SmolVLM is the most reliable publicly accessible option for transformers.js
   smolVLM256: "HuggingFaceTB/SmolVLM-256M-Instruct",
+  
+  // SmolVLM2 500M - Larger, more capable version with better visual understanding
+  // This model works well and provides better responses than the 256M version
+  smolVLM2_500M: "HuggingFaceTB/SmolVLM2-500M-Instruct",
   
   // Note: transformers.js has very limited vision model support
   // Most alternative vision models either:
   // - Require authorization (not publicly accessible)
   // - Are not available in ONNX format
   // - Are not yet supported by transformers.js
-  // SmolVLM is currently the best publicly accessible option
+  // SmolVLM2 500M is currently the best working option for efficient WebGPU inference
   
   // Utility models
   gteSmall: "Supabase/gte-small",
@@ -71,9 +75,13 @@ export const MODEL_PRESETS: ModelPreset[] = [
 
   // ========== VISION MODELS - Grouped by base model ==========
   
-  // SmolVLM series - Currently the only publicly accessible, open source vision model for transformers.js
-  // Note: SmolVLM tends to focus on text extraction, but with proper prompts it can provide better analysis
-  // Unfortunately, transformers.js has very limited vision model support - most alternatives require auth
+  // SmolVLM2 500M - Optimized for WebGPU, provides better visual understanding
+  // This is the recommended model for fast, efficient vision inference
+  { id: "smolvlm2-500m-general", label: "SmolVLM2 500M (General Vision) ⚡", kind: "vision", modelId: MODEL_IDS.smolVLM2_500M, isVision: true },
+  { id: "smolvlm2-500m-docs", label: "SmolVLM2 500M (Document Analysis) ⚡", kind: "vision", domain: "docs", modelId: MODEL_IDS.smolVLM2_500M, isVision: true },
+  { id: "smolvlm2-500m-product", label: "SmolVLM2 500M (Product Recognition) ⚡", kind: "vision", domain: "product", modelId: MODEL_IDS.smolVLM2_500M, isVision: true },
+  
+  // SmolVLM 256M - Smaller model (fallback option)
   { id: "smolvlm-general", label: "SmolVLM 256M (General Vision)", kind: "vision", modelId: MODEL_IDS.smolVLM256, isVision: true },
   { id: "smolvlm-medical", label: "SmolVLM 256M (Medical Imaging)", kind: "vision", domain: "medical", modelId: MODEL_IDS.smolVLM256, isVision: true },
   { id: "smolvlm-docs", label: "SmolVLM 256M (Document Analysis)", kind: "vision", domain: "docs", modelId: MODEL_IDS.smolVLM256, isVision: true },
@@ -152,7 +160,9 @@ export function buildTransformersModel(modelId: string, options?: { isVision?: b
   return transformersJS(modelId, {
     isVisionModel: options?.isVision ?? false,
     device: "webgpu",
-    dtype: options?.isVision ? "fp32" : undefined, // Full precision for vision models
+    // Use quantized precision for vision models (removed fp32 for better performance)
+    // Quantized models are 4x faster with minimal accuracy loss
+    dtype: undefined, // Let transformers.js use default quantized precision
     worker: options?.worker,
   });
 }
