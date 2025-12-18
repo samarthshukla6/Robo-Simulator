@@ -126,8 +126,17 @@ export default function Home() {
   const [structuredError, setStructuredError] = useState<string>("");
   const [structuredLoading, setStructuredLoading] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
-  const [embedText, setEmbedText] = useState("First line\nSecond line");
+  // Embeddings state
+  const [embedMode, setEmbedMode] = useState<"compare" | "search" | "visualize">("compare");
+  const [embedText, setEmbedText] = useState("");
   const [embedResult, setEmbedResult] = useState<number[] | null>(null);
+  const [allEmbeddings, setAllEmbeddings] = useState<number[][]>([]);
+  const [embedTexts, setEmbedTexts] = useState<string[]>([]);
+  const [comparisonResults, setComparisonResults] = useState<number[][] | null>(null);
+  const [storedTexts, setStoredTexts] = useState<Array<{ id: string; text: string; embedding: number[]; timestamp: number }>>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<Array<{ text: string; similarity: number; id: string }>>([]);
+  const [embedLoading, setEmbedLoading] = useState(false);
   const [transcript, setTranscript] = useState<string>("");
   const [transcriptError, setTranscriptError] = useState<string>("");
   const [transcriptStatus, setTranscriptStatus] = useState<string>("");
@@ -788,7 +797,7 @@ Return ONLY valid JSON, no other text.`;
         throw lastError || new Error("Failed to generate structured output");
       }
 
-      setStructuredResult(result.object);
+      setStructuredResult(result.object as object);
       setIsProcessing(false);
       setStructuredLoading(false);
     } catch (error) {
@@ -841,11 +850,105 @@ Return ONLY valid JSON, no other text.`;
     URL.revokeObjectURL(url);
   }
 
+  // Helper functions for embeddings
+  function cosineSimilarity(embedding1: number[], embedding2: number[]): number {
+    if (embedding1.length !== embedding2.length) return 0;
+    let dotProduct = 0;
+    let norm1 = 0;
+    let norm2 = 0;
+    for (let i = 0; i < embedding1.length; i++) {
+      dotProduct += embedding1[i] * embedding2[i];
+      norm1 += embedding1[i] * embedding1[i];
+      norm2 += embedding2[i] * embedding2[i];
+    }
+    const denominator = Math.sqrt(norm1) * Math.sqrt(norm2);
+    return denominator === 0 ? 0 : dotProduct / denominator;
+  }
+
+  function findSimilarTexts(
+    queryEmbedding: number[],
+    storedTexts: Array<{ id: string; text: string; embedding: number[]; timestamp: number }>,
+    topK: number = 5
+  ): Array<{ text: string; similarity: number; id: string }> {
+    const results = storedTexts.map((item) => ({
+      id: item.id,
+      text: item.text,
+      similarity: cosineSimilarity(queryEmbedding, item.embedding),
+    }));
+    return results
+      .sort((a, b) => b.similarity - a.similarity)
+      .slice(0, topK)
+      .filter((r) => r.similarity > 0);
+  }
+
+  function generateSimilarityMatrix(embeddings: number[][]): number[][] {
+    const matrix: number[][] = [];
+    for (let i = 0; i < embeddings.length; i++) {
+      const row: number[] = [];
+      for (let j = 0; j < embeddings.length; j++) {
+        row.push(cosineSimilarity(embeddings[i], embeddings[j]));
+      }
+      matrix.push(row);
+    }
+    return matrix;
+  }
+
+  function saveToStorage(texts: Array<{ id: string; text: string; embedding: number[]; timestamp: number }>) {
+    try {
+      if (typeof window !== 'undefined') {
+        const data = JSON.stringify(texts);
+        const sizeInMB = new Blob([data]).size / (1024 * 1024);
+        if (sizeInMB > 4.5) {
+          console.warn('Storage approaching 5MB limit');
+        }
+        localStorage.setItem('embedding_library', data);
+      }
+    } catch (error) {
+      console.warn('Failed to save to localStorage:', error);
+    }
+  }
+
+  function loadFromStorage(): Array<{ id: string; text: string; embedding: number[]; timestamp: number }> {
+    try {
+      if (typeof window !== 'undefined') {
+        const data = localStorage.getItem('embedding_library');
+        if (data) {
+          return JSON.parse(data);
+        }
+      }
+    } catch (error) {
+      console.warn('Failed to load from localStorage:', error);
+    }
+    return [];
+  }
+
+  useEffect(() => {
+    // Load stored texts on mount
+    const loaded = loadFromStorage();
+    if (loaded.length > 0) {
+      setStoredTexts(loaded);
+    }
+  }, []);
+
+  async function generateEmbeddings(texts: string[]): Promise<number[][]> {
+    if (texts.length === 0) return [];
+    
+    const res = await fetch("/api/embed", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ texts }),
+    });
+    const json = await res.json();
+    return (json.embeddings || []) as number[][];
+  }
+
   async function runEmbeddings() {
     if (isFeatureDisabled) {
       setEmbedResult(null);
       return;
     }
+    
+    setEmbedLoading(true);
     
     // Increment query count for non-logged-in users
     if (!user) {
@@ -856,23 +959,129 @@ Return ONLY valid JSON, no other text.`;
           localStorage.setItem('guest_query_count', newCount.toString());
         }
       } catch (error) {
-        // localStorage might be disabled, ignore
         console.warn('localStorage not available:', error);
       }
     }
     
-    const lines = embedText
-      .split("\n")
-      .map((l) => l.trim())
-      .filter(Boolean);
-    const res = await fetch("/api/embed", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ texts: lines }),
-    });
-    const json = await res.json();
-    const first = json.embeddings?.[0] as number[] | undefined;
-    setEmbedResult(first ? first.slice(0, 8) : null);
+    try {
+      const lines = embedText
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+      
+      if (lines.length === 0) {
+        setEmbedLoading(false);
+        return;
+      }
+
+      const embeddings = await generateEmbeddings(lines);
+      
+      if (embedMode === "compare") {
+        setEmbedTexts(lines);
+        setAllEmbeddings(embeddings);
+        if (embeddings.length > 0) {
+          const matrix = generateSimilarityMatrix(embeddings);
+          setComparisonResults(matrix);
+          setEmbedResult(embeddings[0]);
+        }
+      } else if (embedMode === "visualize") {
+        setEmbedTexts(lines);
+        setAllEmbeddings(embeddings);
+        if (embeddings.length > 0) {
+          const matrix = generateSimilarityMatrix(embeddings);
+          setComparisonResults(matrix);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to generate embeddings:', error);
+    } finally {
+      setEmbedLoading(false);
+    }
+  }
+
+  async function addToLibrary() {
+    if (isFeatureDisabled || !embedText.trim()) return;
+    
+    setEmbedLoading(true);
+    try {
+      const lines = embedText
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+      
+      if (lines.length === 0) {
+        setEmbedLoading(false);
+        return;
+      }
+
+      const embeddings = await generateEmbeddings(lines);
+      
+      const newItems = lines.map((text, idx) => ({
+        id: `${Date.now()}-${idx}`,
+        text,
+        embedding: embeddings[idx] || [],
+        timestamp: Date.now(),
+      }));
+
+      const updated = [...storedTexts, ...newItems];
+      setStoredTexts(updated);
+      saveToStorage(updated);
+      setEmbedText("");
+    } catch (error) {
+      console.error('Failed to add to library:', error);
+    } finally {
+      setEmbedLoading(false);
+    }
+  }
+
+  async function runSearch() {
+    if (isFeatureDisabled || !searchQuery.trim() || storedTexts.length === 0) {
+      setSearchResults([]);
+      return;
+    }
+    
+    setEmbedLoading(true);
+    try {
+      const queryEmbeddings = await generateEmbeddings([searchQuery]);
+      if (queryEmbeddings.length > 0) {
+        const results = findSimilarTexts(queryEmbeddings[0], storedTexts, 10);
+        setSearchResults(results);
+      }
+    } catch (error) {
+      console.error('Failed to search:', error);
+    } finally {
+      setEmbedLoading(false);
+    }
+  }
+
+  function removeFromLibrary(id: string) {
+    const updated = storedTexts.filter((item) => item.id !== id);
+    setStoredTexts(updated);
+    saveToStorage(updated);
+  }
+
+  function exportEmbeddings() {
+    if (allEmbeddings.length === 0) return;
+    
+    const data = {
+      texts: embedTexts,
+      embeddings: allEmbeddings,
+      similarityMatrix: comparisonResults,
+      timestamp: new Date().toISOString(),
+    };
+    
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, -5);
+    const filename = `embeddings-${timestamp}.json`;
+    
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
 
   async function sendTranscriptionBase64(base64: string) {
@@ -1427,30 +1636,319 @@ Return ONLY valid JSON, no other text.`;
           {activeSection === "embeddings" && (
             <Panel
               title="Embeddings"
-              caption="gte-small vector preview"
-              actionSlot={<span className={styles.badgeMuted}>Prototype</span>}
+              caption="Semantic search, comparison & visualization"
             >
-              <p className={styles.panelHelper}>
-                Paste multiple lines; each line is embedded. Preview shows the first 8 dimensions of
-                the first vector.
-              </p>
-              <textarea
-                className={styles.textArea}
-                value={embedText}
-                onChange={(e) => setEmbedText(e.target.value)}
-                disabled={isFeatureDisabled}
-                placeholder={isFeatureDisabled ? "Please login to continue using this feature..." : undefined}
-              />
-              <div className={styles.inputRow}>
-                <button type="button" className={styles.primaryButton} onClick={runEmbeddings} disabled={isFeatureDisabled}>
-                  Embed
+              {/* Tab Navigation */}
+              <div className={styles.tabContainer}>
+                <button
+                  type="button"
+                  className={`${styles.tab} ${embedMode === "compare" ? styles.tabActive : ""}`}
+                  onClick={() => setEmbedMode("compare")}
+                >
+                  Embed & Compare
                 </button>
-                {embedResult && (
-                  <span className={styles.badge}>
-                    First dims: {embedResult.map((v) => v.toFixed(3)).join(", ")}...
-                  </span>
-                )}
+                <button
+                  type="button"
+                  className={`${styles.tab} ${embedMode === "search" ? styles.tabActive : ""}`}
+                  onClick={() => setEmbedMode("search")}
+                >
+                  Semantic Search
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.tab} ${embedMode === "visualize" ? styles.tabActive : ""}`}
+                  onClick={() => setEmbedMode("visualize")}
+                >
+                  Visualization
+                </button>
               </div>
+
+              {/* Mode 1: Embed & Compare */}
+              {embedMode === "compare" && (
+                <div className={styles.embedModeContent}>
+                  <p className={styles.panelHelper}>
+                    Enter multiple texts (one per line) to generate embeddings and compare their similarity. 
+                    Similarity scores range from -1 (opposite) to 1 (identical).
+                  </p>
+                  <textarea
+                    className={styles.textArea}
+                    value={embedText}
+                    onChange={(e) => setEmbedText(e.target.value)}
+                    disabled={isFeatureDisabled}
+                    placeholder={isFeatureDisabled ? "Please login to continue..." : "The cat sat on the mat\nA feline rested on a rug\nDogs are loyal pets"}
+                    rows={6}
+                  />
+                  <div className={styles.inputRow}>
+                    <button 
+                      type="button" 
+                      className={styles.primaryButton} 
+                      onClick={runEmbeddings} 
+                      disabled={isFeatureDisabled || embedLoading}
+                    >
+                      {embedLoading ? "Processing..." : "Compare"}
+                    </button>
+                  </div>
+                  
+                  {comparisonResults && comparisonResults.length > 0 && (
+                    <div className={styles.comparisonResults}>
+                      <h4 className={styles.resultsTitle}>Similarity Matrix</h4>
+                      <div className={styles.similarityMatrix}>
+                        <table className={styles.similarityTable}>
+                          <thead>
+                            <tr>
+                              <th></th>
+                              {embedTexts.map((_, i) => (
+                                <th key={i} className={styles.matrixHeader}>Text {i + 1}</th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {comparisonResults.map((row, i) => (
+                              <tr key={i}>
+                                <td className={styles.matrixHeader}>Text {i + 1}</td>
+                                {row.map((similarity, j) => (
+                                  <td 
+                                    key={j} 
+                                    className={styles.similarityCell}
+                                    style={{
+                                      backgroundColor: `rgba(124, 58, 237, ${Math.max(0, similarity) * 0.3})`,
+                                      color: similarity > 0.7 ? 'var(--text-primary)' : similarity > 0.4 ? 'var(--text-secondary)' : 'var(--muted)',
+                                    }}
+                                  >
+                                    {similarity.toFixed(2)}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      <div className={styles.comparisonList}>
+                        <h4 className={styles.resultsTitle}>Pairwise Comparisons</h4>
+                        {comparisonResults.map((row, i) => 
+                          row.map((similarity, j) => {
+                            if (i >= j) return null;
+                            return (
+                              <div key={`${i}-${j}`} className={styles.comparisonItem}>
+                                <div className={styles.comparisonTexts}>
+                                  <span className={styles.comparisonText1}>"{embedTexts[i]}"</span>
+                                  <span className={styles.comparisonVs}>vs</span>
+                                  <span className={styles.comparisonText2}>"{embedTexts[j]}"</span>
+                                </div>
+                                <span 
+                                  className={styles.similarityScore}
+                                  style={{
+                                    color: similarity > 0.7 ? 'var(--accent-2)' : similarity > 0.4 ? 'var(--accent)' : 'var(--muted)',
+                                  }}
+                                >
+                                  {similarity.toFixed(3)}
+                                </span>
+                              </div>
+                            );
+                          })
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Mode 2: Semantic Search */}
+              {embedMode === "search" && (
+                <div className={styles.embedModeContent}>
+                  <div className={styles.searchSection}>
+                    <h4 className={styles.sectionTitle}>Add to Library</h4>
+                    <p className={styles.panelHelper}>
+                      Add texts to your searchable library. Each line will be stored with its embedding.
+                    </p>
+                    <textarea
+                      className={styles.textArea}
+                      value={embedText}
+                      onChange={(e) => setEmbedText(e.target.value)}
+                      disabled={isFeatureDisabled}
+                      placeholder="Python tutorial\nJavaScript guide\nReact documentation"
+                      rows={4}
+                    />
+                    <div className={styles.inputRow}>
+                      <button 
+                        type="button" 
+                        className={styles.primaryButton} 
+                        onClick={addToLibrary} 
+                        disabled={isFeatureDisabled || embedLoading}
+                      >
+                        {embedLoading ? "Adding..." : "Add to Library"}
+                      </button>
+                      <span className={styles.badge}>{storedTexts.length} items stored</span>
+                    </div>
+                  </div>
+
+                  <div className={styles.searchSection}>
+                    <h4 className={styles.sectionTitle}>Search Library</h4>
+                    <p className={styles.panelHelper}>
+                      Enter a query to find the most similar texts in your library.
+                    </p>
+                    <div className={styles.searchInputRow}>
+                      <input
+                        type="text"
+                        className={styles.searchInput}
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && runSearch()}
+                        disabled={isFeatureDisabled || storedTexts.length === 0}
+                        placeholder={storedTexts.length === 0 ? "Add texts to library first..." : "learn programming"}
+                      />
+                      <button 
+                        type="button" 
+                        className={styles.primaryButton} 
+                        onClick={runSearch} 
+                        disabled={isFeatureDisabled || storedTexts.length === 0 || embedLoading}
+                      >
+                        {embedLoading ? "Searching..." : "Search"}
+                      </button>
+                    </div>
+                    
+                    {searchResults.length > 0 && (
+                      <div className={styles.searchResults}>
+                        <h4 className={styles.resultsTitle}>Top Matches</h4>
+                        {searchResults.map((result) => (
+                          <div key={result.id} className={styles.searchResultItem}>
+                            <div className={styles.searchResultContent}>
+                              <p className={styles.searchResultText}>{result.text}</p>
+                              <span 
+                                className={styles.similarityScore}
+                                style={{
+                                  color: result.similarity > 0.7 ? 'var(--accent-2)' : result.similarity > 0.4 ? 'var(--accent)' : 'var(--muted)',
+                                }}
+                              >
+                                {result.similarity.toFixed(3)}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {storedTexts.length > 0 && (
+                      <div className={styles.libraryList}>
+                        <h4 className={styles.resultsTitle}>Library ({storedTexts.length} items)</h4>
+                        {storedTexts.map((item) => (
+                          <div key={item.id} className={styles.libraryItem}>
+                            <span className={styles.libraryText}>{item.text}</span>
+                            <button
+                              type="button"
+                              className={styles.removeButton}
+                              onClick={() => removeFromLibrary(item.id)}
+                              disabled={isFeatureDisabled}
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Mode 3: Visualization */}
+              {embedMode === "visualize" && (
+                <div className={styles.embedModeContent}>
+                  <p className={styles.panelHelper}>
+                    Enter multiple texts to visualize their embeddings and similarity relationships.
+                  </p>
+                  <textarea
+                    className={styles.textArea}
+                    value={embedText}
+                    onChange={(e) => setEmbedText(e.target.value)}
+                    disabled={isFeatureDisabled}
+                    placeholder="Machine learning\nArtificial intelligence\nDeep learning\nNeural networks"
+                    rows={6}
+                  />
+                  <div className={styles.inputRow}>
+                    <button 
+                      type="button" 
+                      className={styles.primaryButton} 
+                      onClick={runEmbeddings} 
+                      disabled={isFeatureDisabled || embedLoading}
+                    >
+                      {embedLoading ? "Processing..." : "Visualize"}
+                    </button>
+                    {allEmbeddings.length > 0 && (
+                      <button 
+                        type="button" 
+                        className={styles.secondaryButton} 
+                        onClick={exportEmbeddings}
+                      >
+                        Export JSON
+                      </button>
+                    )}
+                  </div>
+
+                  {comparisonResults && comparisonResults.length > 0 && (
+                    <div className={styles.visualizationResults}>
+                      <h4 className={styles.resultsTitle}>Similarity Heatmap</h4>
+                      <div className={styles.heatmapContainer}>
+                        <div className={styles.heatmap}>
+                          {comparisonResults.map((row, i) => (
+                            <div key={i} className={styles.heatmapRow}>
+                              {row.map((similarity, j) => (
+                                <div
+                                  key={j}
+                                  className={styles.heatmapCell}
+                                  style={{
+                                    backgroundColor: similarity > 0.7 
+                                      ? `rgba(34, 211, 238, ${similarity * 0.6})` 
+                                      : similarity > 0.4 
+                                      ? `rgba(124, 58, 237, ${similarity * 0.5})`
+                                      : `rgba(113, 130, 166, ${Math.max(0, similarity) * 0.3})`,
+                                  }}
+                                  title={`Text ${i + 1} vs Text ${j + 1}: ${similarity.toFixed(3)}`}
+                                >
+                                  <span className={styles.heatmapValue}>{similarity.toFixed(2)}</span>
+                                </div>
+                              ))}
+                            </div>
+                          ))}
+                        </div>
+                        <div className={styles.heatmapLabels}>
+                          {embedTexts.map((text, i) => (
+                            <div key={i} className={styles.heatmapLabel}>
+                              <span className={styles.heatmapLabelNum}>{i + 1}</span>
+                              <span className={styles.heatmapLabelText} title={text}>
+                                {text.length > 30 ? text.substring(0, 30) + "..." : text}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {allEmbeddings.length > 0 && (
+                        <div className={styles.vectorPreview}>
+                          <h4 className={styles.resultsTitle}>Vector Preview (First 16 dimensions)</h4>
+                          {allEmbeddings.map((embedding, idx) => (
+                            <div key={idx} className={styles.vectorContainer}>
+                              <div className={styles.vectorLabel}>Text {idx + 1}: "{embedTexts[idx]}"</div>
+                              <div className={styles.vectorBars}>
+                                {embedding.slice(0, 16).map((value, dimIdx) => (
+                                  <div
+                                    key={dimIdx}
+                                    className={styles.vectorBar}
+                                    style={{
+                                      height: `${Math.abs(value) * 100}%`,
+                                      backgroundColor: value > 0 ? 'var(--accent)' : 'var(--accent-2)',
+                                    }}
+                                    title={`Dim ${dimIdx + 1}: ${value.toFixed(3)}`}
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
             </Panel>
           )}
 
