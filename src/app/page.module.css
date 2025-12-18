@@ -725,6 +725,74 @@
   line-height: 1.5;
 }
 
+.jsonViewer {
+  margin-top: 16px;
+}
+
+.jsonActionRow {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  justify-content: flex-end;
+}
+
+.jsonActionButton {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.jsonActionButton:hover {
+  background: var(--panel-strong);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.jsonActionButton:active {
+  transform: translateY(0);
+}
+
+.jsonCodeBlock {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  padding: 20px;
+  background: var(--panel-strong);
+  color: var(--text-primary);
+  overflow: auto;
+  line-height: 1.6;
+  font-size: 14px;
+  font-family: "Monaco", "Menlo", "Ubuntu Mono", "Consolas", "source-code-pro", monospace;
+  max-height: 600px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.jsonCodeBlock::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.jsonCodeBlock::-webkit-scrollbar-track {
+  background: var(--panel);
+  border-radius: 4px;
+}
+
+.jsonCodeBlock::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.jsonCodeBlock::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
 .guideGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

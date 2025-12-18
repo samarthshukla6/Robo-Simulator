@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { streamText } from "ai";
+import { streamText, generateObject } from "ai";
+import { z } from "zod";
 import { webLLM, doesBrowserSupportWebLLM } from "@built-in-ai/web-llm";
 import { transformersJS, doesBrowserSupportTransformersJS } from "@built-in-ai/transformers-js";
 import { MODEL_PRESETS, ModelPreset, buildDomainSystemPrompt } from "@/lib/ai/models";
@@ -121,8 +122,10 @@ export default function Home() {
   const [structuredPrompt, setStructuredPrompt] = useState(
     "Generate a 3-step launch plan for a small product.",
   );
-  const [structuredResult, setStructuredResult] = useState<string>("");
+  const [structuredResult, setStructuredResult] = useState<object | null>(null);
   const [structuredError, setStructuredError] = useState<string>("");
+  const [structuredLoading, setStructuredLoading] = useState(false);
+  const [copySuccess, setCopySuccess] = useState(false);
   const [embedText, setEmbedText] = useState("First line\nSecond line");
   const [embedResult, setEmbedResult] = useState<number[] | null>(null);
   const [transcript, setTranscript] = useState<string>("");
@@ -685,6 +688,11 @@ export default function Home() {
       setStructuredError("You&apos;ve reached the limit of 3 queries. Please login to continue using all features.");
       return;
     }
+
+    if (!webLLMSupported) {
+      setStructuredError("WebGPU/WebLLM not supported in this browser. Please use a browser that supports WebGPU.");
+      return;
+    }
     
     // Increment query count for non-logged-in users
     if (!user) {
@@ -701,24 +709,136 @@ export default function Home() {
     }
     
     setStructuredError("");
+    setStructuredResult(null);
+    setStructuredLoading(true);
+    setIsProcessing(true);
+    setCopySuccess(false);
+
     try {
-      const res = await fetch("/api/structured", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: structuredPrompt, modelId, systemPrompt: effectiveSystemPrompt }),
+      // Initialize WebLLM model
+      const model = webLLM(selectedPreset.modelId, {
+        worker: webLLMWorkerRef.current ?? undefined,
       });
 
-      if (!res.ok) {
-        const text = await res.text();
-        throw new Error(text || `Server error ${res.status}`);
+      // Check model availability and load if needed
+      const availability = await model.availability();
+      if (availability !== "available") {
+        setModelLoading(true);
+        await model.createSessionWithProgress?.((progress) => {
+          const pct = Math.round(progress.progress * 100);
+          setModelProgress(Math.max(1, Math.min(100, pct)));
+        });
+        setModelLoading(false);
       }
 
-      const json = await res.json();
-      setStructuredResult(JSON.stringify(json, null, 2));
+      // Build system prompt with explicit JSON structure instructions
+      const baseSystemPrompt = effectiveSystemPrompt?.trim()?.length
+        ? effectiveSystemPrompt
+        : buildDomainSystemPrompt(selectedPreset.domain, false);
+      
+      // Create a more explicit prompt that guides the model better
+      const userPrompt = structuredPrompt || "Generate a concise plan with 3 steps.";
+      const enhancedPrompt = `${userPrompt}
+
+Respond with a JSON object containing:
+- "title": a brief title (string)
+- "summary": a summary description (string)
+- "steps": an array of objects, each with "name" (string) and "detail" (string)
+
+Return ONLY valid JSON, no other text.`;
+
+      // Define schema
+      const structuredSchema = z.object({
+        title: z.string(),
+        summary: z.string(),
+        steps: z.array(
+          z.object({
+            name: z.string(),
+            detail: z.string(),
+          }),
+        ),
+      });
+
+      // Generate structured JSON object with retry support
+      let result: Awaited<ReturnType<typeof generateObject>> | null = null;
+      let lastError: Error | null = null;
+      const maxRetries = 2;
+      
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          result = await generateObject({
+            model,
+            system: baseSystemPrompt,
+            prompt: enhancedPrompt,
+            schema: structuredSchema,
+          });
+          break; // Success, exit retry loop
+        } catch (error) {
+          lastError = error as Error;
+          if (attempt < maxRetries) {
+            // Wait a bit before retrying
+            await new Promise(resolve => setTimeout(resolve, 500));
+            continue;
+          }
+          throw error; // Re-throw on last attempt
+        }
+      }
+      
+      if (!result) {
+        throw lastError || new Error("Failed to generate structured output");
+      }
+
+      setStructuredResult(result.object);
+      setIsProcessing(false);
+      setStructuredLoading(false);
     } catch (error) {
-      setStructuredResult("");
-      setStructuredError((error as Error).message || "Failed to generate JSON");
+      setStructuredResult(null);
+      setStructuredLoading(false);
+      setIsProcessing(false);
+      const errorMessage = (error as Error).message || "Failed to generate JSON";
+      
+      // Provide more helpful error messages
+      if (errorMessage.includes("did not match schema") || errorMessage.includes("No object generated")) {
+        setStructuredError(
+          "The model's response didn't match the expected format. Please try again with a simpler or more specific prompt."
+        );
+      } else {
+        setStructuredError(errorMessage);
+      }
+      
+      console.error("Structured JSON generation error:", error);
     }
+  }
+
+  function copyStructuredJSON() {
+    if (!structuredResult) return;
+    
+    const jsonString = JSON.stringify(structuredResult, null, 2);
+    navigator.clipboard.writeText(jsonString).then(() => {
+      setCopySuccess(true);
+      setTimeout(() => setCopySuccess(false), 2000);
+    }).catch((error) => {
+      console.error('Failed to copy:', error);
+      setStructuredError("Failed to copy to clipboard");
+    });
+  }
+
+  function downloadStructuredJSON() {
+    if (!structuredResult) return;
+    
+    const jsonString = JSON.stringify(structuredResult, null, 2);
+    const blob = new Blob([jsonString], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, -5);
+    const filename = `structured-output-${timestamp}.json`;
+    
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
 
   async function runEmbeddings() {
@@ -1259,18 +1379,48 @@ export default function Home() {
                 className={styles.textArea}
                 value={structuredPrompt}
                 onChange={(e) => setStructuredPrompt(e.target.value)}
-                disabled={isFeatureDisabled}
+                disabled={isFeatureDisabled || structuredLoading}
                 placeholder={isFeatureDisabled ? "Please login to continue using this feature..." : undefined}
               />
               <div className={styles.inputRow}>
-                <button type="button" className={styles.primaryButton} onClick={runStructured} disabled={isFeatureDisabled}>
-                  Generate JSON
+                <button 
+                  type="button" 
+                  className={styles.primaryButton} 
+                  onClick={runStructured} 
+                  disabled={isFeatureDisabled || structuredLoading || isProcessing}
+                >
+                  {structuredLoading || isProcessing ? "Generating..." : "Generate JSON"}
                 </button>
-                {structuredResult && <span className={styles.badge}>Ready</span>}
+                {structuredResult && !structuredLoading && <span className={styles.badge}>Ready</span>}
                 {structuredError && <span className={styles.badgeMuted}>Error</span>}
+                {copySuccess && <span className={styles.badge} style={{ background: "var(--accent-2)", color: "var(--bg)" }}>Copied!</span>}
               </div>
               {structuredError && <p className={styles.errorText}>{structuredError}</p>}
-              {structuredResult && <pre className={styles.codeBlock}>{structuredResult}</pre>}
+              {structuredResult && (
+                <div className={styles.jsonViewer}>
+                  <div className={styles.jsonActionRow}>
+                    <button 
+                      type="button" 
+                      className={styles.jsonActionButton}
+                      onClick={copyStructuredJSON}
+                      title="Copy to clipboard"
+                    >
+                      Copy
+                    </button>
+                    <button 
+                      type="button" 
+                      className={styles.jsonActionButton}
+                      onClick={downloadStructuredJSON}
+                      title="Download as JSON file"
+                    >
+                      Download
+                    </button>
+                  </div>
+                  <pre className={styles.jsonCodeBlock}>
+                    {JSON.stringify(structuredResult, null, 2)}
+                  </pre>
+                </div>
+              )}
             </Panel>
           )}
 

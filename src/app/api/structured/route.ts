@@ -1,3 +1,7 @@
+// DEPRECATED: This route is no longer used. Structured JSON generation
+// now runs client-side using WebLLM for better performance and compatibility.
+// Keeping this file for reference but it will not be called.
+
 import { generateObject } from "ai";
 import { z } from "zod";
 import { transformersJS } from "@built-in-ai/transformers-js";
