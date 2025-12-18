@@ -65,6 +65,7 @@ export default function Home() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [streamController, setStreamController] = useState<AbortController | null>(null);
   const [modelLoading, setModelLoading] = useState(false);
   const [modelProgress, setModelProgress] = useState(0);
@@ -287,6 +288,7 @@ export default function Home() {
       return;
     }
     setPending(true);
+    setIsProcessing(true);
     setTranscriptStatus("");
 
     const userMessage: ChatMessage = { role: "user", content: trimmed };
@@ -324,6 +326,7 @@ export default function Home() {
       ]);
     } finally {
       setPending(false);
+      setIsProcessing(false);
       setStreamController(null);
     }
   }
@@ -357,7 +360,12 @@ export default function Home() {
     const result = streamText({ model, messages: modelMessages, abortSignal: controller.signal });
 
     let acc = "";
+    let firstChunk = true;
     for await (const delta of result.textStream) {
+      if (firstChunk) {
+        setIsProcessing(false);
+        firstChunk = false;
+      }
       acc += delta;
       setMessages(() => [...newMessages, { role: "assistant", content: acc }]);
     }
@@ -465,7 +473,12 @@ export default function Home() {
     });
 
     let acc = "";
+    let firstChunk = true;
     for await (const delta of result.textStream) {
+      if (firstChunk) {
+        setIsProcessing(false);
+        firstChunk = false;
+      }
       acc += delta;
       setMessages(() => [...newMessages, { role: "assistant", content: acc }]);
     }
@@ -505,11 +518,17 @@ export default function Home() {
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let acc = "";
+    let firstChunk = true;
     try {
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        acc += decoder.decode(value, { stream: true });
+        const decoded = decoder.decode(value, { stream: true });
+        if (firstChunk && decoded.trim()) {
+          setIsProcessing(false);
+          firstChunk = false;
+        }
+        acc += decoded;
         setMessages(() => [
           ...newMessages,
           { role: "assistant", content: acc },
@@ -651,16 +670,35 @@ export default function Home() {
     setRecording(false);
   }
 
+  const processingText = useMemo(() => {
+    return activeSection === "vision" ? "Image is being processed..." : "Response is being processed...";
+  }, [activeSection]);
+
   function renderMessages() {
-    if (messages.length === 0) {
+    if (messages.length === 0 && !isProcessing) {
       return <div className={styles.placeholder}>No messages yet. Try a quick prompt to start.</div>;
     }
-    return messages.map((m, i) => (
-      <div key={`${m.role}-${i}`} className={styles.messageRow}>
-        <span className={styles.messageRole}>{m.role}</span>
-        <p className={styles.messageText}>{m.content}</p>
+    
+    return (
+      <div>
+        {messages.length > 0 && messages.map((m, i) => (
+          <div key={`${m.role}-${i}`} className={styles.messageRow}>
+            <span className={styles.messageRole}>{m.role}</span>
+            <p className={styles.messageText}>{m.content}</p>
+          </div>
+        ))}
+        {isProcessing && (
+          <div className={styles.loaderContainer}>
+            <div className={styles.loader}>
+              <div className={styles.loaderDot}></div>
+              <div className={styles.loaderDot}></div>
+              <div className={styles.loaderDot}></div>
+            </div>
+            <p className={styles.loaderText}>{processingText}</p>
+          </div>
+        )}
       </div>
-    ));
+    );
   }
 
   return (
