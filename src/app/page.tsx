@@ -69,6 +69,7 @@ export default function Home() {
   const [modelLoading, setModelLoading] = useState(false);
   const [modelProgress, setModelProgress] = useState(0);
   const [webLLMSupported, setWebLLMSupported] = useState<boolean | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [webLLMStatus, setWebLLMStatus] = useState<string>("");
   const [transformersJSSupported, setTransformersJSSupported] = useState<boolean | null>(null);
   const [structuredPrompt, setStructuredPrompt] = useState(
@@ -358,7 +359,7 @@ export default function Home() {
     let acc = "";
     for await (const delta of result.textStream) {
       acc += delta;
-      setMessages((prev) => [...newMessages, { role: "assistant", content: acc }]);
+      setMessages(() => [...newMessages, { role: "assistant", content: acc }]);
     }
     setWebLLMStatus("");
   }
@@ -373,6 +374,7 @@ export default function Home() {
 
     // Reuse model instance if available and same model ID (like the working implementation)
     let model = visionModelRef.current;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const needsNewModel = !model || (model as any).modelId !== selectedPreset.modelId;
 
     if (needsNewModel) {
@@ -407,6 +409,7 @@ export default function Home() {
       console.log("[Vision Model] Model initialized, device:", "webgpu");
 
       // Store model ID for comparison
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (model as any).modelId = selectedPreset.modelId;
       visionModelRef.current = model;
 
@@ -451,8 +454,10 @@ export default function Home() {
     });
 
     const result = streamText({
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       model: model as any, // Type assertion needed for transformers.js model
       system: effectiveSystemPrompt,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       messages: modelMessages as any,
       abortSignal: controller.signal,
       // Add temperature to encourage more detailed, varied responses
@@ -462,7 +467,7 @@ export default function Home() {
     let acc = "";
     for await (const delta of result.textStream) {
       acc += delta;
-      setMessages((prev) => [...newMessages, { role: "assistant", content: acc }]);
+      setMessages(() => [...newMessages, { role: "assistant", content: acc }]);
     }
   }
 
@@ -505,7 +510,7 @@ export default function Home() {
         const { done, value } = await reader.read();
         if (done) break;
         acc += decoder.decode(value, { stream: true });
-        setMessages((prev) => [
+        setMessages(() => [
           ...newMessages,
           { role: "assistant", content: acc },
         ]);
