@@ -12,6 +12,15 @@ export function UserSignupForm({ className, ...props }: UserSignupFormProps) {
 
   async function handleEmailSignup() {
     setIsLoading(true);
+    // Set flag to indicate user is signing up
+    try {
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem('is_signing_up', 'true');
+      }
+    } catch (error) {
+      // sessionStorage might be disabled, continue anyway
+      console.warn('sessionStorage not available:', error);
+    }
     // Redirect to Auth0 login with screen_hint=signup
     // screen_hint=signup tells Auth0 to show the signup screen instead of login
     // If user is already logged in, they'll need to logout first, but Auth0 will handle the signup flow
@@ -20,12 +29,30 @@ export function UserSignupForm({ className, ...props }: UserSignupFormProps) {
 
   async function onSignUpGithub() {
     setIsGitHubLoading(true);
+    // Set flag to indicate user is signing up
+    try {
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem('is_signing_up', 'true');
+      }
+    } catch (error) {
+      // sessionStorage might be disabled, continue anyway
+      console.warn('sessionStorage not available:', error);
+    }
     // Use Auth0 SDK login method with GitHub connection
     window.location.href = '/api/auth/login?connection=github&screen_hint=signup';
   }
 
   async function onSignUpGoogle() {
     setIsGoogleLoading(true);
+    // Set flag to indicate user is signing up
+    try {
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem('is_signing_up', 'true');
+      }
+    } catch (error) {
+      // sessionStorage might be disabled, continue anyway
+      console.warn('sessionStorage not available:', error);
+    }
     // Use Auth0 SDK login method with Google connection
     window.location.href = '/api/auth/login?connection=google-oauth2&screen_hint=signup';
   }

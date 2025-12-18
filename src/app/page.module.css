@@ -414,6 +414,126 @@
   line-height: 1.5;
 }
 
+/* Markdown styling */
+.messageText :global(p) {
+  margin: 0 0 8px 0;
+}
+
+.messageText :global(p:last-child) {
+  margin-bottom: 0;
+}
+
+.messageText :global(strong),
+.messageText :global(b) {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.messageText :global(em),
+.messageText :global(i) {
+  font-style: italic;
+}
+
+.messageText :global(code) {
+  background: var(--panel-strong);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 0.9em;
+  font-family: 'Courier New', monospace;
+  color: var(--accent-2);
+}
+
+.messageText :global(pre) {
+  background: var(--panel-strong);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+
+.messageText :global(pre code) {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 0.9em;
+  color: var(--text-primary);
+}
+
+.messageText :global(ul),
+.messageText :global(ol) {
+  margin: 8px 0;
+  padding-left: 24px;
+}
+
+.messageText :global(li) {
+  margin: 4px 0;
+  color: var(--text-primary);
+}
+
+.messageText :global(ul) {
+  list-style-type: disc;
+}
+
+.messageText :global(ol) {
+  list-style-type: decimal;
+}
+
+.messageText :global(h1),
+.messageText :global(h2),
+.messageText :global(h3),
+.messageText :global(h4),
+.messageText :global(h5),
+.messageText :global(h6) {
+  font-weight: 600;
+  margin: 12px 0 8px 0;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.messageText :global(h1) {
+  font-size: 1.5em;
+}
+
+.messageText :global(h2) {
+  font-size: 1.3em;
+}
+
+.messageText :global(h3) {
+  font-size: 1.15em;
+}
+
+.messageText :global(h4),
+.messageText :global(h5),
+.messageText :global(h6) {
+  font-size: 1.05em;
+}
+
+.messageText :global(a) {
+  color: var(--accent);
+  text-decoration: underline;
+  transition: color 0.2s ease;
+}
+
+.messageText :global(a:hover) {
+  color: var(--accent-2);
+}
+
+.messageText :global(blockquote) {
+  border-left: 3px solid var(--accent);
+  padding-left: 12px;
+  margin: 8px 0;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.messageText :global(hr) {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 12px 0;
+}
+
 .loaderContainer {
   display: flex;
   flex-direction: column;

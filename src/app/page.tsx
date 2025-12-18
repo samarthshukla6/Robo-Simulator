@@ -1,13 +1,57 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { streamText } from "ai";
 import { webLLM, doesBrowserSupportWebLLM } from "@built-in-ai/web-llm";
 import { transformersJS, doesBrowserSupportTransformersJS } from "@built-in-ai/transformers-js";
 import { MODEL_PRESETS, ModelPreset, buildDomainSystemPrompt } from "@/lib/ai/models";
 import { AuthStatus } from "@/components/auth-status";
+import { Notification } from "@/components/notification";
+import { useUser } from "@auth0/nextjs-auth0/client";
+import dynamic from "next/dynamic";
 import styles from "./page.module.css";
+
+// Dynamically import react-markdown with no SSR to avoid React 19 compatibility issues
+const ReactMarkdown = dynamic(() => import("react-markdown"), { 
+  ssr: false 
+});
+
+// Error boundary component for markdown rendering
+class MarkdownErrorBoundary extends React.Component<
+  { children: React.ReactNode; fallback: string },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode; fallback: string }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error) {
+    console.warn("Markdown rendering error:", error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return <p>{this.props.fallback}</p>;
+    }
+    return this.props.children;
+  }
+}
+
+function MarkdownRenderer({ content }: { content: string }) {
+  if (!content) return null;
+  
+  return (
+    <MarkdownErrorBoundary fallback={content}>
+      <ReactMarkdown>{content}</ReactMarkdown>
+    </MarkdownErrorBoundary>
+  );
+}
 
 type ChatMessage = {
   role: "user" | "assistant" | "tool";
@@ -55,6 +99,7 @@ function Panel({
   );
 }
 export default function Home() {
+  const { user, isLoading: authLoading } = useUser();
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [activeSection, setActiveSection] = useState<string>("chat");
   const [modelId, setModelId] = useState<string>(
@@ -103,6 +148,13 @@ export default function Home() {
             MODEL_PRESETS.find((p) => p.kind === "vision")?.id ?? 
             MODEL_PRESETS[0].id,
   });
+  
+  // Notification state for onboarding
+  const [showOnboardingNotification, setShowOnboardingNotification] = useState(false);
+  
+  // Query limit state for non-logged-in users
+  const [queryCount, setQueryCount] = useState(0);
+  const QUERY_LIMIT = 3;
 
   useEffect(() => {
     // Initialize previousSectionRef on mount
@@ -158,6 +210,68 @@ export default function Home() {
     // Default to light theme on load; users can toggle to dark manually.
     setTheme("light");
   }, []);
+
+  // Check for new signup and show onboarding notification
+  useEffect(() => {
+    if (authLoading) return;
+    
+    try {
+      // Check if user just signed up (check sessionStorage flag set during signup)
+      const isSigningUp = typeof window !== 'undefined' && sessionStorage.getItem('is_signing_up') === 'true';
+      
+      // If user is logged in and they were signing up, show notification
+      if (user && isSigningUp) {
+        setShowOnboardingNotification(true);
+        if (typeof window !== 'undefined') {
+          try {
+            localStorage.setItem('has_seen_onboarding', 'true');
+            sessionStorage.removeItem('is_signing_up');
+          } catch (e) {
+            // localStorage might be disabled, ignore
+            console.warn('localStorage not available:', e);
+          }
+        }
+      }
+    } catch (error) {
+      // sessionStorage might be disabled, ignore
+      console.warn('sessionStorage not available:', error);
+    }
+  }, [user, authLoading]);
+
+  // Load query count from localStorage for non-logged-in users
+  useEffect(() => {
+    if (authLoading) return;
+    
+    try {
+      if (!user) {
+        if (typeof window !== 'undefined') {
+          const storedCount = localStorage.getItem('guest_query_count');
+          if (storedCount) {
+            const count = parseInt(storedCount, 10);
+            if (!Number.isNaN(count)) {
+              setQueryCount(count);
+            }
+          }
+        }
+      } else {
+        // Reset query count when user logs in
+        if (typeof window !== 'undefined') {
+          try {
+            localStorage.removeItem('guest_query_count');
+          } catch {
+            // localStorage might be disabled, ignore
+          }
+        }
+        setQueryCount(0);
+      }
+    } catch (error) {
+      // localStorage might be disabled, ignore
+      console.warn('localStorage not available:', error);
+    }
+  }, [user, authLoading]);
+
+  // Check if features should be disabled (non-logged-in users exceeded limit)
+  const isFeatureDisabled = !user && queryCount >= QUERY_LIMIT;
 
   useEffect(() => {
     const supported = doesBrowserSupportWebLLM();
@@ -277,6 +391,16 @@ export default function Home() {
     options: { preserveInput?: boolean } = { preserveInput: false },
   ) {
     if (pending) return;
+    
+    // Check if features are disabled for non-logged-in users
+    if (isFeatureDisabled) {
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: "You&apos;ve reached the limit of 3 queries. Please login to continue using all features." },
+      ]);
+      return;
+    }
+    
     const content = promptOverride ?? input;
     const trimmed = content.trim();
     if (!trimmed) return;
@@ -287,6 +411,21 @@ export default function Home() {
       ]);
       return;
     }
+    
+    // Increment query count for non-logged-in users
+    if (!user) {
+      const newCount = queryCount + 1;
+      setQueryCount(newCount);
+      try {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('guest_query_count', newCount.toString());
+        }
+      } catch (error) {
+        // localStorage might be disabled, ignore
+        console.warn('localStorage not available:', error);
+      }
+    }
+    
     setPending(true);
     setIsProcessing(true);
     setTranscriptStatus("");
@@ -542,6 +681,25 @@ export default function Home() {
   }
 
   async function runStructured() {
+    if (isFeatureDisabled) {
+      setStructuredError("You&apos;ve reached the limit of 3 queries. Please login to continue using all features.");
+      return;
+    }
+    
+    // Increment query count for non-logged-in users
+    if (!user) {
+      const newCount = queryCount + 1;
+      setQueryCount(newCount);
+      try {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('guest_query_count', newCount.toString());
+        }
+      } catch (error) {
+        // localStorage might be disabled, ignore
+        console.warn('localStorage not available:', error);
+      }
+    }
+    
     setStructuredError("");
     try {
       const res = await fetch("/api/structured", {
@@ -564,6 +722,25 @@ export default function Home() {
   }
 
   async function runEmbeddings() {
+    if (isFeatureDisabled) {
+      setEmbedResult(null);
+      return;
+    }
+    
+    // Increment query count for non-logged-in users
+    if (!user) {
+      const newCount = queryCount + 1;
+      setQueryCount(newCount);
+      try {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('guest_query_count', newCount.toString());
+        }
+      } catch (error) {
+        // localStorage might be disabled, ignore
+        console.warn('localStorage not available:', error);
+      }
+    }
+    
     const lines = embedText
       .split("\n")
       .map((l) => l.trim())
@@ -579,6 +756,26 @@ export default function Home() {
   }
 
   async function sendTranscriptionBase64(base64: string) {
+    if (isFeatureDisabled) {
+      setTranscriptError("You&apos;ve reached the limit of 3 queries. Please login to continue using all features.");
+      setTranscriptStatus("");
+      return;
+    }
+    
+    // Increment query count for non-logged-in users
+    if (!user) {
+      const newCount = queryCount + 1;
+      setQueryCount(newCount);
+      try {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('guest_query_count', newCount.toString());
+        }
+      } catch (error) {
+        // localStorage might be disabled, ignore
+        console.warn('localStorage not available:', error);
+      }
+    }
+    
     setTranscriptError("");
     setTranscriptStatus("Processing...");
     const res = await fetch("/api/transcribe", {
@@ -684,7 +881,9 @@ export default function Home() {
         {messages.length > 0 && messages.map((m, i) => (
           <div key={`${m.role}-${i}`} className={styles.messageRow}>
             <span className={styles.messageRole}>{m.role}</span>
-            <p className={styles.messageText}>{m.content}</p>
+            <div className={styles.messageText}>
+              <MarkdownRenderer content={m.content || ""} />
+            </div>
           </div>
         ))}
         {isProcessing && (
@@ -703,6 +902,13 @@ export default function Home() {
 
   return (
     <div className={`${styles.page} ${styles[theme]}`}>
+      {showOnboardingNotification && (
+        <Notification
+          message="Check the link on email to complete onboarding to access all features"
+          onClose={() => setShowOnboardingNotification(false)}
+          type="info"
+        />
+      )}
       <div className={styles.shell}>
         <aside className={styles.sidebar}>
           <div className={styles.brandRow}>
@@ -805,6 +1011,20 @@ export default function Home() {
                 cloud keys.
               </p>
               <AuthStatus />
+              {isFeatureDisabled && (
+                <div style={{ 
+                  marginTop: '12px', 
+                  padding: '12px 16px', 
+                  backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                  border: '1px solid rgba(245, 158, 11, 0.3)',
+                  borderRadius: '8px',
+                  color: 'var(--text-primary)'
+                }}>
+                  <p style={{ margin: 0, fontSize: '14px', fontWeight: 500 }}>
+                    ⚠️ You&apos;ve reached the limit of 3 queries. Please <a href="/login" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>login</a> to continue using all features.
+                  </p>
+                </div>
+              )}
                 <div className={styles.heroBadges}>
                   <span className={styles.pill}>{selectedPreset.label}</span>
                   {modelLoading && (
@@ -903,7 +1123,7 @@ export default function Home() {
                     type="button"
                     className={styles.promptChip}
                     onClick={() => handleQuickPrompt(prompt)}
-                    disabled={pending}
+                    disabled={pending || isFeatureDisabled}
                   >
                     {prompt}
                   </button>
@@ -917,15 +1137,15 @@ export default function Home() {
                   className={styles.textInput}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Type a message or pick a quick prompt..."
-                  disabled={pending}
+                  placeholder={isFeatureDisabled ? "Please login to continue..." : "Type a message or pick a quick prompt..."}
+                  disabled={pending || isFeatureDisabled}
                   onKeyDown={handleEnterSend}
                 />
                 <button
                   type="button"
                   className={styles.primaryButton}
                   onClick={() => sendChat()}
-                  disabled={pending || !input.trim()}
+                  disabled={pending || !input.trim() || isFeatureDisabled}
                 >
                   {pending ? "Streaming..." : "Send"}
                 </button>
@@ -970,6 +1190,7 @@ export default function Home() {
                     type="file"
                     accept="image/*"
                     onChange={(e) => handleVisionFile(e.target.files?.[0] ?? null)}
+                    disabled={isFeatureDisabled}
                   />
                   <span>Upload image</span>
                 </label>
@@ -995,15 +1216,15 @@ export default function Home() {
                   className={styles.textInput}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Describe what you want from the image..."
-                  disabled={pending}
+                  placeholder={isFeatureDisabled ? "Please login to continue..." : "Describe what you want from the image..."}
+                  disabled={pending || isFeatureDisabled}
                   onKeyDown={handleEnterSend}
                 />
                 <button
                   type="button"
                   className={styles.primaryButton}
                   onClick={() => sendChat()}
-                  disabled={pending || !input.trim()}
+                  disabled={pending || !input.trim() || isFeatureDisabled}
                 >
                   {pending ? "Streaming..." : "Send"}
                 </button>
@@ -1038,9 +1259,11 @@ export default function Home() {
                 className={styles.textArea}
                 value={structuredPrompt}
                 onChange={(e) => setStructuredPrompt(e.target.value)}
+                disabled={isFeatureDisabled}
+                placeholder={isFeatureDisabled ? "Please login to continue using this feature..." : undefined}
               />
               <div className={styles.inputRow}>
-                <button type="button" className={styles.primaryButton} onClick={runStructured}>
+                <button type="button" className={styles.primaryButton} onClick={runStructured} disabled={isFeatureDisabled}>
                   Generate JSON
                 </button>
                 {structuredResult && <span className={styles.badge}>Ready</span>}
@@ -1065,9 +1288,11 @@ export default function Home() {
                 className={styles.textArea}
                 value={embedText}
                 onChange={(e) => setEmbedText(e.target.value)}
+                disabled={isFeatureDisabled}
+                placeholder={isFeatureDisabled ? "Please login to continue using this feature..." : undefined}
               />
               <div className={styles.inputRow}>
-                <button type="button" className={styles.primaryButton} onClick={runEmbeddings}>
+                <button type="button" className={styles.primaryButton} onClick={runEmbeddings} disabled={isFeatureDisabled}>
                   Embed
                 </button>
                 {embedResult && (
@@ -1093,12 +1318,13 @@ export default function Home() {
                   type="file"
                   accept="audio/*"
                   onChange={(e) => runTranscription(e.target.files?.[0] ?? null)}
+                  disabled={isFeatureDisabled}
                 />
                 <span>Upload audio</span>
               </label>
               <div className={styles.inputRow}>
                 {!recording ? (
-                  <button type="button" className={styles.primaryButton} onClick={startRecording}>
+                  <button type="button" className={styles.primaryButton} onClick={startRecording} disabled={isFeatureDisabled}>
                     🎙️ Start mic
                   </button>
                 ) : (
