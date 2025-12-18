@@ -1,104 +1,24 @@
 "use client";
 
-import Image from "next/image";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { streamText, generateObject } from "ai";
 import { z } from "zod";
 import { webLLM, doesBrowserSupportWebLLM } from "@built-in-ai/web-llm";
 import { transformersJS, doesBrowserSupportTransformersJS } from "@built-in-ai/transformers-js";
 import { MODEL_PRESETS, ModelPreset, buildDomainSystemPrompt } from "@/lib/ai/models";
-import { AuthStatus } from "@/components/auth-status";
 import { Notification } from "@/components/notification";
 import { useUser } from "@auth0/nextjs-auth0/client";
-import dynamic from "next/dynamic";
+import { Sidebar } from "@/components/sidebar/sidebar";
+import { Hero } from "@/components/hero/hero";
+import { GuideSection } from "@/components/sections/guide-section";
+import { ChatSection } from "@/components/sections/chat-section";
+import { VisionSection } from "@/components/sections/vision-section";
+import { StructuredSection } from "@/components/sections/structured-section";
+import { EmbeddingsSection } from "@/components/sections/embeddings-section";
+import { TranscriptionSection } from "@/components/sections/transcription-section";
+import { ChatMessage } from "@/components/chat/types";
 import styles from "./page.module.css";
 
-// Dynamically import react-markdown with no SSR to avoid React 19 compatibility issues
-const ReactMarkdown = dynamic(() => import("react-markdown"), { 
-  ssr: false 
-});
-
-// Error boundary component for markdown rendering
-class MarkdownErrorBoundary extends React.Component<
-  { children: React.ReactNode; fallback: string },
-  { hasError: boolean }
-> {
-  constructor(props: { children: React.ReactNode; fallback: string }) {
-    super(props);
-    this.state = { hasError: false };
-  }
-
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-
-  componentDidCatch(error: Error) {
-    console.warn("Markdown rendering error:", error);
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return <p>{this.props.fallback}</p>;
-    }
-    return this.props.children;
-  }
-}
-
-function MarkdownRenderer({ content }: { content: string }) {
-  if (!content) return null;
-  
-  return (
-    <MarkdownErrorBoundary fallback={content}>
-      <ReactMarkdown>{content}</ReactMarkdown>
-    </MarkdownErrorBoundary>
-  );
-}
-
-type ChatMessage = {
-  role: "user" | "assistant" | "tool";
-  content: string;
-};
-
-const quickPrompts = [
-  "Summarize the latest chat into a one-slide update.",
-  "Draft a 3-step launch plan with owners and deadlines.",
-  "Give me 5 edgy taglines for a futuristic AI product.",
-  "Pretend you are my cofounder:challenge the idea in 3 points.",
-];
-
-const navSections = [
-  { id: "guide", label: "User guide" },
-  { id: "chat", label: "Chat (text)" },
-  { id: "vision", label: "Vision" },
-  { id: "structured", label: "Structured JSON" },
-  { id: "embeddings", label: "Embeddings" },
-  { id: "transcription", label: "Transcription" },
-];
-
-function Panel({
-  title,
-  caption,
-  actionSlot,
-  children,
-}: {
-  title: string;
-  caption?: string;
-  actionSlot?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className={styles.panel}>
-      <div className={styles.panelHeader}>
-        <div>
-          {caption && <p className={styles.panelCaption}>{caption}</p>}
-          <h3 className={styles.panelTitle}>{title}</h3>
-        </div>
-        {actionSlot}
-      </div>
-      <div className={styles.panelBody}>{children}</div>
-    </section>
-  );
-}
 export default function Home() {
   const { user, isLoading: authLoading } = useUser();
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -359,13 +279,6 @@ export default function Home() {
     if (!chatFeedRef.current) return;
     chatFeedRef.current.scrollTop = chatFeedRef.current.scrollHeight;
   }, [messages]);
-
-  const handleEnterSend = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      void sendChat();
-    }
-  };
 
   async function ensureModelReady(signal?: AbortSignal) {
     setModelLoading(true);
@@ -1201,35 +1114,6 @@ Return ONLY valid JSON, no other text.`;
     return activeSection === "vision" ? "Image is being processed..." : "Response is being processed...";
   }, [activeSection]);
 
-  function renderMessages() {
-    if (messages.length === 0 && !isProcessing) {
-      return <div className={styles.placeholder}>No messages yet. Try a quick prompt to start.</div>;
-    }
-    
-    return (
-      <div>
-        {messages.length > 0 && messages.map((m, i) => (
-          <div key={`${m.role}-${i}`} className={styles.messageRow}>
-            <span className={styles.messageRole}>{m.role}</span>
-            <div className={styles.messageText}>
-              <MarkdownRenderer content={m.content || ""} />
-            </div>
-          </div>
-        ))}
-        {isProcessing && (
-          <div className={styles.loaderContainer}>
-            <div className={styles.loader}>
-              <div className={styles.loaderDot}></div>
-              <div className={styles.loaderDot}></div>
-              <div className={styles.loaderDot}></div>
-            </div>
-            <p className={styles.loaderText}>{processingText}</p>
-          </div>
-        )}
-      </div>
-    );
-  }
-
   return (
     <div className={`${styles.page} ${styles[theme]}`}>
       {showOnboardingNotification && (
@@ -1240,756 +1124,131 @@ Return ONLY valid JSON, no other text.`;
         />
       )}
       <div className={styles.shell}>
-        <aside className={styles.sidebar}>
-          <div className={styles.brandRow}>
-            <div className={styles.brandMark}>
-              <Image src="/logo.jpg" alt="Solo-Start logo" width={44} height={44} className={styles.brandLogo} />
-            </div>
-            <div>
-              <p className={styles.brandEyebrow}>Local-first cockpit</p>
-              <h1 className={styles.brandTitle}>Solo-Start</h1>
-              <p className={styles.brandTagline}>Launch smarter, faster.</p>
-            </div>
-          </div>
-
-          <div className={styles.sidebarControls}>
-            <div className={styles.controlGroup}>
-              <label className={styles.label}>Theme</label>
-              <button
-                type="button"
-                className={styles.toggle}
-                onClick={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
-              >
-                {theme === "dark" ? "🌙 Dark" : "☀️ Light"}
-              </button>
-            </div>
-            <div className={styles.controlGroup}>
-              <label className={styles.label}>Model</label>
-              <select
-                className={styles.select}
-                value={modelId}
-                onChange={(e) => setModelId(e.target.value)}
-              >
-                {MODEL_PRESETS.filter((p) =>
-                  activeSection === "vision" ? p.kind === "vision" : p.kind === "webllm",
-                ).map((preset) => (
-                  <option key={preset.id} value={preset.id}>
-                    {preset.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className={styles.navWrapper}>
-            <p className={styles.label}>Sections</p>
-            <nav className={styles.navList}>
-              {navSections.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`${styles.navItem} ${
-                    activeSection === item.id ? styles.navItemActive : ""
-                  }`}
-                  onClick={() => setActiveSection(item.id)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </nav>
-            <div className={styles.mobileSwitch}>
-              <label className={styles.label} htmlFor="section-switch">
-                Quick switch
-              </label>
-              <select
-                id="section-switch"
-                className={styles.select}
-                value={activeSection}
-                onChange={(e) => setActiveSection(e.target.value)}
-              >
-                {navSections.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-              <div className={styles.sidebarHint}>
-                <p className={styles.hintTitle}>Pilot notes</p>
-                <p className={styles.hintBody}>
-                  Choose a section to focus. Chat supports tools and vision; JSON panel is for
-                  structure; embeddings and transcription sit beside for quick prototyping.
-                </p>
-                {modelLoading && (
-                  <div className={styles.progressWrap}>
-                    <div className={styles.progressBar} style={{ width: `${Math.round(modelProgress)}%` }} />
-                    <span className={styles.progressText}>Loading model… {Math.round(modelProgress)}%</span>
-                  </div>
-                )}
-              </div>
-        </aside>
+        <Sidebar
+          theme={theme}
+          onThemeChange={setTheme}
+          modelId={modelId}
+          onModelChange={setModelId}
+          activeSection={activeSection}
+          onSectionChange={setActiveSection}
+          modelLoading={modelLoading}
+          modelProgress={modelProgress}
+        />
 
         <main className={styles.content}>
-          <div className={styles.hero}>
-            <div>
-              <p className={styles.heroKicker}>Transformers.js • Local-first</p>
-              <h2 className={styles.heroTitle}>Solo-Start Control Deck</h2>
-              <p className={styles.heroSubtitle}>
-                A futuristic workspace for chat, planning, embeddings, and transcription with zero
-                cloud keys.
-              </p>
-              <AuthStatus />
-              {isFeatureDisabled && (
-                <div style={{ 
-                  marginTop: '12px', 
-                  padding: '12px 16px', 
-                  backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                  border: '1px solid rgba(245, 158, 11, 0.3)',
-                  borderRadius: '8px',
-                  color: 'var(--text-primary)'
-                }}>
-                  <p style={{ margin: 0, fontSize: '14px', fontWeight: 500 }}>
-                    ⚠️ You&apos;ve reached the limit of 3 queries. Please <a href="/login" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>login</a> to continue using all features.
-                  </p>
-                </div>
-              )}
-                <div className={styles.heroBadges}>
-                  <span className={styles.pill}>{selectedPreset.label}</span>
-                  {modelLoading && (
-                    <span className={styles.badgeMuted}>
-                      Downloading… {Math.round(modelProgress)}%
-                    </span>
-                  )}
-                </div>
-            </div>
-            <div className={styles.heroSystem}>
-                <p className={styles.label}>Active system prompt</p>
-                <textarea
-                  className={styles.systemInput}
-                  value={systemInput}
-                  onChange={(e) => setSystemInput(e.target.value)}
-                />
-                <div className={styles.systemActions}>
-                  <button
-                    type="button"
-                    className={styles.primaryButton}
-                    onClick={() => setAppliedSystemPrompt(systemInput || "")}
-                  >
-                    Apply prompt
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.secondaryButton}
-                    onClick={() => {
-                      setSystemInput(systemPrompt ?? "");
-                      setAppliedSystemPrompt(systemPrompt ?? "");
-                    }}
-                  >
-                    Reset to preset
-                  </button>
-                  <span className={styles.statusText}>In use: {appliedSystemPrompt.length} chars</span>
-                </div>
-            </div>
-          </div>
+          <Hero
+            selectedPreset={selectedPreset}
+            modelLoading={modelLoading}
+            modelProgress={modelProgress}
+            systemInput={systemInput}
+            onSystemInputChange={setSystemInput}
+            onApplySystemPrompt={() => setAppliedSystemPrompt(systemInput || "")}
+            onResetSystemPrompt={() => {
+              setSystemInput(systemPrompt ?? "");
+              setAppliedSystemPrompt(systemPrompt ?? "");
+            }}
+            appliedSystemPrompt={appliedSystemPrompt}
+            isFeatureDisabled={isFeatureDisabled}
+          />
 
-          {activeSection === "guide" && (
-            <Panel
-              title="User guide"
-              caption="Onboarding in 60 seconds"
-              actionSlot={<span className={styles.pill}>Solo-Start</span>}
-            >
-              <div className={styles.guideGrid}>
-                <div className={styles.guideCard}>
-                  <p className={styles.guideTitle}>1. Pick your model</p>
-                  <p className={styles.guideText}>
-                    Use the selector on the left to swap between text and vision presets. The
-                    system prompt preview updates instantly. Adjust the system prompt if you need a
-                    different persona or constraints.
-                  </p>
-                </div>
-                <div className={styles.guideCard}>
-                  <p className={styles.guideTitle}>2. Start chatting</p>
-                  <p className={styles.guideText}>
-                    Jump into Chat & vision. Use quick prompt bubbles or type your own; messages
-                    stream back live. Stop the stream anytime with the stop button.
-                  </p>
-                </div>
-                <div className={styles.guideCard}>
-                  <p className={styles.guideTitle}>3. Prototype structured</p>
-                  <p className={styles.guideText}>
-                    Structured JSON turns a prompt into a predictable object—use it for plans or
-                    specs. Embeddings show a vector preview. Transcription accepts uploads or
-                    microphone recording.
-                  </p>
-                </div>
-              </div>
-            </Panel>
-          )}
+          {activeSection === "guide" && <GuideSection />}
 
-              {activeSection === "chat" && (
-            <Panel
-              title="Chat"
-              caption="Tool-calling friendly text chat"
-              actionSlot={
-                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <span className={styles.badgeMuted}>{pending ? "Responding..." : "Ready"}</span>
-                  <button
-                    type="button"
-                    className={styles.secondaryButton}
-                    onClick={resetChat}
-                    disabled={messages.length === 0 && !input.trim()}
-                  >
-                    Clear chat
-                  </button>
-                </div>
-              }
-            >
-              <div className={styles.quickPrompts}>
-                {quickPrompts.map((prompt) => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    className={styles.promptChip}
-                    onClick={() => handleQuickPrompt(prompt)}
-                    disabled={pending || isFeatureDisabled}
-                  >
-                    {prompt}
-                  </button>
-                ))}
-              </div>
-              <div className={styles.chatFeed} ref={chatFeedRef}>
-                {renderMessages()}
-              </div>
-              <div className={styles.inputRow}>
-                <input
-                  className={styles.textInput}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder={isFeatureDisabled ? "Please login to continue..." : "Type a message or pick a quick prompt..."}
-                  disabled={pending || isFeatureDisabled}
-                  onKeyDown={handleEnterSend}
-                />
-                <button
-                  type="button"
-                  className={styles.primaryButton}
-                  onClick={() => sendChat()}
-                  disabled={pending || !input.trim() || isFeatureDisabled}
-                >
-                  {pending ? "Streaming..." : "Send"}
-                </button>
-                <button
-                  type="button"
-                  className={styles.secondaryButton}
-                  onClick={() => {
-                    if (streamController) {
-                      streamController.abort();
-                    }
-                    setPending(false);
-                  }}
-                  disabled={!pending}
-                >
-                  Stop
-                </button>
-              </div>
-            </Panel>
+          {activeSection === "chat" && (
+            <ChatSection
+              messages={messages}
+              input={input}
+              onInputChange={setInput}
+              onSend={() => sendChat()}
+              onQuickPrompt={handleQuickPrompt}
+              pending={pending}
+              isProcessing={isProcessing}
+              processingText={processingText}
+              onReset={resetChat}
+              onStop={() => {
+                if (streamController) {
+                  streamController.abort();
+                }
+                setPending(false);
+              }}
+              chatFeedRef={chatFeedRef}
+              isFeatureDisabled={isFeatureDisabled}
+            />
           )}
 
           {activeSection === "vision" && (
-            <Panel
-              title="Vision"
-              caption="Upload an image + prompt"
-              actionSlot={
-                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <span className={styles.badgeMuted}>{pending ? "Responding..." : "Ready"}</span>
-                  <button
-                    type="button"
-                    className={styles.secondaryButton}
-                    onClick={resetChat}
-                    disabled={messages.length === 0 && !input.trim() && !visionImage}
-                  >
-                    Clear chat
-                  </button>
-                </div>
-              }
-            >
-              <div className={styles.inputRow}>
-                <label className={styles.fileInput}>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => handleVisionFile(e.target.files?.[0] ?? null)}
-                    disabled={isFeatureDisabled}
-                  />
-                  <span>Upload image</span>
-                </label>
-                {visionImage && (
-                  <div className={styles.imagePreview}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={visionImage} alt="Uploaded" />
-                    <button
-                      type="button"
-                      className={styles.secondaryButton}
-                      onClick={() => setVisionImage(null)}
-                    >
-                      Remove
-                    </button>
-                  </div>
-                )}
-              </div>
-              <div className={styles.chatFeed} ref={chatFeedRef}>
-                {renderMessages()}
-              </div>
-              <div className={styles.inputRow}>
-                <input
-                  className={styles.textInput}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder={isFeatureDisabled ? "Please login to continue..." : "Describe what you want from the image..."}
-                  disabled={pending || isFeatureDisabled}
-                  onKeyDown={handleEnterSend}
-                />
-                <button
-                  type="button"
-                  className={styles.primaryButton}
-                  onClick={() => sendChat()}
-                  disabled={pending || !input.trim() || isFeatureDisabled}
-                >
-                  {pending ? "Streaming..." : "Send"}
-                </button>
-                <button
-                  type="button"
-                  className={styles.secondaryButton}
-                  onClick={() => {
-                    if (streamController) {
-                      streamController.abort();
-                    }
-                    setPending(false);
-                  }}
-                  disabled={!pending}
-                >
-                  Stop
-                </button>
-              </div>
-            </Panel>
+            <VisionSection
+              messages={messages}
+              input={input}
+              onInputChange={setInput}
+              onSend={() => sendChat()}
+              pending={pending}
+              isProcessing={isProcessing}
+              processingText={processingText}
+              onReset={resetChat}
+              onStop={() => {
+                if (streamController) {
+                  streamController.abort();
+                }
+                setPending(false);
+              }}
+              visionImage={visionImage}
+              onVisionFileChange={handleVisionFile}
+              chatFeedRef={chatFeedRef}
+              isFeatureDisabled={isFeatureDisabled}
+            />
           )}
 
           {activeSection === "structured" && (
-            <Panel
-              title="Structured JSON"
-              caption="generateObject playground"
-              actionSlot={<span className={styles.badgeMuted}>{selectedPreset.label}</span>}
-            >
-              <p className={styles.panelHelper}>
-                Describe the JSON you want. The model returns a typed object (title, summary, steps)
-                using your current system prompt.
-              </p>
-              <textarea
-                className={styles.textArea}
-                value={structuredPrompt}
-                onChange={(e) => setStructuredPrompt(e.target.value)}
-                disabled={isFeatureDisabled || structuredLoading}
-                placeholder={isFeatureDisabled ? "Please login to continue using this feature..." : undefined}
-              />
-              <div className={styles.inputRow}>
-                <button 
-                  type="button" 
-                  className={styles.primaryButton} 
-                  onClick={runStructured} 
-                  disabled={isFeatureDisabled || structuredLoading || isProcessing}
-                >
-                  {structuredLoading || isProcessing ? "Generating..." : "Generate JSON"}
-                </button>
-                {structuredResult && !structuredLoading && <span className={styles.badge}>Ready</span>}
-                {structuredError && <span className={styles.badgeMuted}>Error</span>}
-                {copySuccess && <span className={styles.badge} style={{ background: "var(--accent-2)", color: "var(--bg)" }}>Copied!</span>}
-              </div>
-              {structuredError && <p className={styles.errorText}>{structuredError}</p>}
-              {structuredResult && (
-                <div className={styles.jsonViewer}>
-                  <div className={styles.jsonActionRow}>
-                    <button 
-                      type="button" 
-                      className={styles.jsonActionButton}
-                      onClick={copyStructuredJSON}
-                      title="Copy to clipboard"
-                    >
-                      Copy
-                    </button>
-                    <button 
-                      type="button" 
-                      className={styles.jsonActionButton}
-                      onClick={downloadStructuredJSON}
-                      title="Download as JSON file"
-                    >
-                      Download
-                    </button>
-                  </div>
-                  <pre className={styles.jsonCodeBlock}>
-                    {JSON.stringify(structuredResult, null, 2)}
-                  </pre>
-                </div>
-              )}
-            </Panel>
+            <StructuredSection
+              structuredPrompt={structuredPrompt}
+              onStructuredPromptChange={setStructuredPrompt}
+              onRunStructured={runStructured}
+              structuredResult={structuredResult}
+              structuredError={structuredError}
+              structuredLoading={structuredLoading}
+              isProcessing={isProcessing}
+              selectedPreset={selectedPreset}
+              onCopy={copyStructuredJSON}
+              onDownload={downloadStructuredJSON}
+              copySuccess={copySuccess}
+              isFeatureDisabled={isFeatureDisabled}
+            />
           )}
 
           {activeSection === "embeddings" && (
-            <Panel
-              title="Embeddings"
-              caption="Semantic search, comparison & visualization"
-            >
-              {/* Tab Navigation */}
-              <div className={styles.tabContainer}>
-                <button
-                  type="button"
-                  className={`${styles.tab} ${embedMode === "compare" ? styles.tabActive : ""}`}
-                  onClick={() => setEmbedMode("compare")}
-                >
-                  Embed & Compare
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.tab} ${embedMode === "search" ? styles.tabActive : ""}`}
-                  onClick={() => setEmbedMode("search")}
-                >
-                  Semantic Search
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.tab} ${embedMode === "visualize" ? styles.tabActive : ""}`}
-                  onClick={() => setEmbedMode("visualize")}
-                >
-                  Visualization
-                </button>
-              </div>
-
-              {/* Mode 1: Embed & Compare */}
-              {embedMode === "compare" && (
-                <div className={styles.embedModeContent}>
-                  <p className={styles.panelHelper}>
-                    Enter multiple texts (one per line) to generate embeddings and compare their similarity. 
-                    Similarity scores range from -1 (opposite) to 1 (identical).
-                  </p>
-                  <textarea
-                    className={styles.textArea}
-                    value={embedText}
-                    onChange={(e) => setEmbedText(e.target.value)}
-                    disabled={isFeatureDisabled}
-                    placeholder={isFeatureDisabled ? "Please login to continue..." : "The cat sat on the mat\nA feline rested on a rug\nDogs are loyal pets"}
-                    rows={6}
-                  />
-                  <div className={styles.inputRow}>
-                    <button 
-                      type="button" 
-                      className={styles.primaryButton} 
-                      onClick={runEmbeddings} 
-                      disabled={isFeatureDisabled || embedLoading}
-                    >
-                      {embedLoading ? "Processing..." : "Compare"}
-                    </button>
-                  </div>
-                  
-                  {comparisonResults && comparisonResults.length > 0 && (
-                    <div className={styles.comparisonResults}>
-                      <h4 className={styles.resultsTitle}>Similarity Matrix</h4>
-                      <div className={styles.similarityMatrix}>
-                        <table className={styles.similarityTable}>
-                          <thead>
-                            <tr>
-                              <th></th>
-                              {embedTexts.map((_, i) => (
-                                <th key={i} className={styles.matrixHeader}>Text {i + 1}</th>
-                              ))}
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {comparisonResults.map((row, i) => (
-                              <tr key={i}>
-                                <td className={styles.matrixHeader}>Text {i + 1}</td>
-                                {row.map((similarity, j) => (
-                                  <td 
-                                    key={j} 
-                                    className={styles.similarityCell}
-                                    style={{
-                                      backgroundColor: `rgba(124, 58, 237, ${Math.max(0, similarity) * 0.3})`,
-                                      color: similarity > 0.7 ? 'var(--text-primary)' : similarity > 0.4 ? 'var(--text-secondary)' : 'var(--muted)',
-                                    }}
-                                  >
-                                    {similarity.toFixed(2)}
-                                  </td>
-                                ))}
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                      <div className={styles.comparisonList}>
-                        <h4 className={styles.resultsTitle}>Pairwise Comparisons</h4>
-                        {comparisonResults.map((row, i) => 
-                          row.map((similarity, j) => {
-                            if (i >= j) return null;
-                            return (
-                              <div key={`${i}-${j}`} className={styles.comparisonItem}>
-                                <div className={styles.comparisonTexts}>
-                                  <span className={styles.comparisonText1}>&quot;{embedTexts[i]}&quot;</span>
-                                  <span className={styles.comparisonVs}>vs</span>
-                                  <span className={styles.comparisonText2}>&quot;{embedTexts[j]}&quot;</span>
-                                </div>
-                                <span 
-                                  className={styles.similarityScore}
-                                  style={{
-                                    color: similarity > 0.7 ? 'var(--accent-2)' : similarity > 0.4 ? 'var(--accent)' : 'var(--muted)',
-                                  }}
-                                >
-                                  {similarity.toFixed(3)}
-                                </span>
-                              </div>
-                            );
-                          })
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Mode 2: Semantic Search */}
-              {embedMode === "search" && (
-                <div className={styles.embedModeContent}>
-                  <div className={styles.searchSection}>
-                    <h4 className={styles.sectionTitle}>Add to Library</h4>
-                    <p className={styles.panelHelper}>
-                      Add texts to your searchable library. Each line will be stored with its embedding.
-                    </p>
-                    <textarea
-                      className={styles.textArea}
-                      value={embedText}
-                      onChange={(e) => setEmbedText(e.target.value)}
-                      disabled={isFeatureDisabled}
-                      placeholder="Python tutorial\nJavaScript guide\nReact documentation"
-                      rows={4}
-                    />
-                    <div className={styles.inputRow}>
-                      <button 
-                        type="button" 
-                        className={styles.primaryButton} 
-                        onClick={addToLibrary} 
-                        disabled={isFeatureDisabled || embedLoading}
-                      >
-                        {embedLoading ? "Adding..." : "Add to Library"}
-                      </button>
-                      <span className={styles.badge}>{storedTexts.length} items stored</span>
-                    </div>
-                  </div>
-
-                  <div className={styles.searchSection}>
-                    <h4 className={styles.sectionTitle}>Search Library</h4>
-                    <p className={styles.panelHelper}>
-                      Enter a query to find the most similar texts in your library.
-                    </p>
-                    <div className={styles.searchInputRow}>
-                      <input
-                        type="text"
-                        className={styles.searchInput}
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && runSearch()}
-                        disabled={isFeatureDisabled || storedTexts.length === 0}
-                        placeholder={storedTexts.length === 0 ? "Add texts to library first..." : "learn programming"}
-                      />
-                      <button 
-                        type="button" 
-                        className={styles.primaryButton} 
-                        onClick={runSearch} 
-                        disabled={isFeatureDisabled || storedTexts.length === 0 || embedLoading}
-                      >
-                        {embedLoading ? "Searching..." : "Search"}
-                      </button>
-                    </div>
-                    
-                    {searchResults.length > 0 && (
-                      <div className={styles.searchResults}>
-                        <h4 className={styles.resultsTitle}>Top Matches</h4>
-                        {searchResults.map((result) => (
-                          <div key={result.id} className={styles.searchResultItem}>
-                            <div className={styles.searchResultContent}>
-                              <p className={styles.searchResultText}>{result.text}</p>
-                              <span 
-                                className={styles.similarityScore}
-                                style={{
-                                  color: result.similarity > 0.7 ? 'var(--accent-2)' : result.similarity > 0.4 ? 'var(--accent)' : 'var(--muted)',
-                                }}
-                              >
-                                {result.similarity.toFixed(3)}
-                              </span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {storedTexts.length > 0 && (
-                      <div className={styles.libraryList}>
-                        <h4 className={styles.resultsTitle}>Library ({storedTexts.length} items)</h4>
-                        {storedTexts.map((item) => (
-                          <div key={item.id} className={styles.libraryItem}>
-                            <span className={styles.libraryText}>{item.text}</span>
-                            <button
-                              type="button"
-                              className={styles.removeButton}
-                              onClick={() => removeFromLibrary(item.id)}
-                              disabled={isFeatureDisabled}
-                            >
-                              ×
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Mode 3: Visualization */}
-              {embedMode === "visualize" && (
-                <div className={styles.embedModeContent}>
-                  <p className={styles.panelHelper}>
-                    Enter multiple texts to visualize their embeddings and similarity relationships.
-                  </p>
-                  <textarea
-                    className={styles.textArea}
-                    value={embedText}
-                    onChange={(e) => setEmbedText(e.target.value)}
-                    disabled={isFeatureDisabled}
-                    placeholder="Machine learning\nArtificial intelligence\nDeep learning\nNeural networks"
-                    rows={6}
-                  />
-                  <div className={styles.inputRow}>
-                    <button 
-                      type="button" 
-                      className={styles.primaryButton} 
-                      onClick={runEmbeddings} 
-                      disabled={isFeatureDisabled || embedLoading}
-                    >
-                      {embedLoading ? "Processing..." : "Visualize"}
-                    </button>
-                    {allEmbeddings.length > 0 && (
-                      <button 
-                        type="button" 
-                        className={styles.secondaryButton} 
-                        onClick={exportEmbeddings}
-                      >
-                        Export JSON
-                      </button>
-                    )}
-                  </div>
-
-                  {comparisonResults && comparisonResults.length > 0 && (
-                    <div className={styles.visualizationResults}>
-                      <h4 className={styles.resultsTitle}>Similarity Heatmap</h4>
-                      <div className={styles.heatmapContainer}>
-                        <div className={styles.heatmap}>
-                          {comparisonResults.map((row, i) => (
-                            <div key={i} className={styles.heatmapRow}>
-                              {row.map((similarity, j) => (
-                                <div
-                                  key={j}
-                                  className={styles.heatmapCell}
-                                  style={{
-                                    backgroundColor: similarity > 0.7 
-                                      ? `rgba(34, 211, 238, ${similarity * 0.6})` 
-                                      : similarity > 0.4 
-                                      ? `rgba(124, 58, 237, ${similarity * 0.5})`
-                                      : `rgba(113, 130, 166, ${Math.max(0, similarity) * 0.3})`,
-                                  }}
-                                  title={`Text ${i + 1} vs Text ${j + 1}: ${similarity.toFixed(3)}`}
-                                >
-                                  <span className={styles.heatmapValue}>{similarity.toFixed(2)}</span>
-                                </div>
-                              ))}
-                            </div>
-                          ))}
-                        </div>
-                        <div className={styles.heatmapLabels}>
-                          {embedTexts.map((text, i) => (
-                            <div key={i} className={styles.heatmapLabel}>
-                              <span className={styles.heatmapLabelNum}>{i + 1}</span>
-                              <span className={styles.heatmapLabelText} title={text}>
-                                {text.length > 30 ? text.substring(0, 30) + "..." : text}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {allEmbeddings.length > 0 && (
-                        <div className={styles.vectorPreview}>
-                          <h4 className={styles.resultsTitle}>Vector Preview (First 16 dimensions)</h4>
-                          {allEmbeddings.map((embedding, idx) => (
-                            <div key={idx} className={styles.vectorContainer}>
-                              <div className={styles.vectorLabel}>Text {idx + 1}: &quot;{embedTexts[idx]}&quot;</div>
-                              <div className={styles.vectorBars}>
-                                {embedding.slice(0, 16).map((value, dimIdx) => (
-                                  <div
-                                    key={dimIdx}
-                                    className={styles.vectorBar}
-                                    style={{
-                                      height: `${Math.abs(value) * 100}%`,
-                                      backgroundColor: value > 0 ? 'var(--accent)' : 'var(--accent-2)',
-                                    }}
-                                    title={`Dim ${dimIdx + 1}: ${value.toFixed(3)}`}
-                                  />
-                                ))}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-            </Panel>
+            <EmbeddingsSection
+              embedMode={embedMode}
+              onEmbedModeChange={setEmbedMode}
+              embedText={embedText}
+              onEmbedTextChange={setEmbedText}
+              onRunEmbeddings={runEmbeddings}
+              onAddToLibrary={addToLibrary}
+              onRunSearch={runSearch}
+              searchQuery={searchQuery}
+              onSearchQueryChange={setSearchQuery}
+              onRemoveFromLibrary={removeFromLibrary}
+              onExportEmbeddings={exportEmbeddings}
+              embedLoading={embedLoading}
+              embedTexts={embedTexts}
+              allEmbeddings={allEmbeddings}
+              comparisonResults={comparisonResults}
+              storedTexts={storedTexts}
+              searchResults={searchResults}
+              isFeatureDisabled={isFeatureDisabled}
+            />
           )}
 
           {activeSection === "transcription" && (
-            <Panel
-              title="Transcription"
-              caption="whisper-base demo"
-              actionSlot={<span className={styles.badgeMuted}>Audio → text</span>}
-            >
-              <p className={styles.panelHelper}>
-                Upload audio or record with your mic. Output uses the current system prompt context.
-              </p>
-              <label className={styles.fileInput}>
-                <input
-                  type="file"
-                  accept="audio/*"
-                  onChange={(e) => runTranscription(e.target.files?.[0] ?? null)}
-                  disabled={isFeatureDisabled}
-                />
-                <span>Upload audio</span>
-              </label>
-              <div className={styles.inputRow}>
-                {!recording ? (
-                  <button type="button" className={styles.primaryButton} onClick={startRecording} disabled={isFeatureDisabled}>
-                    🎙️ Start mic
-                  </button>
-                ) : (
-                  <button type="button" className={styles.secondaryButton} onClick={stopRecording}>
-                    ⏹ Stop & transcribe
-                  </button>
-                )}
-                <span className={styles.statusText}>{transcriptStatus}</span>
-              </div>
-              {transcript && (
-                <p className={styles.transcript}>
-                  <strong>Transcript:</strong> {transcript}
-                </p>
-              )}
-              {transcriptError && <p className={styles.errorText}>{transcriptError}</p>}
-            </Panel>
+            <TranscriptionSection
+              transcript={transcript}
+              transcriptError={transcriptError}
+              transcriptStatus={transcriptStatus}
+              recording={recording}
+              onStartRecording={startRecording}
+              onStopRecording={stopRecording}
+              onFileUpload={runTranscription}
+              isFeatureDisabled={isFeatureDisabled}
+            />
           )}
         </main>
       </div>
