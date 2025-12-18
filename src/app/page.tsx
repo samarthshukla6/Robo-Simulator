@@ -129,7 +129,6 @@ export default function Home() {
   // Embeddings state
   const [embedMode, setEmbedMode] = useState<"compare" | "search" | "visualize">("compare");
   const [embedText, setEmbedText] = useState("");
-  const [embedResult, setEmbedResult] = useState<number[] | null>(null);
   const [allEmbeddings, setAllEmbeddings] = useState<number[][]>([]);
   const [embedTexts, setEmbedTexts] = useState<string[]>([]);
   const [comparisonResults, setComparisonResults] = useState<number[][] | null>(null);
@@ -555,7 +554,9 @@ export default function Home() {
         );
       }
 
-      console.log("[Vision Model] Initializing with WebGPU device for optimal performance");
+      if (process.env.NODE_ENV === 'development') {
+        console.log("[Vision Model] Initializing with WebGPU device for optimal performance");
+      }
       model = transformersJS(selectedPreset.modelId, {
         isVisionModel: true,
         device: "webgpu",
@@ -565,7 +566,9 @@ export default function Home() {
       });
       
       // Log device being used for debugging
-      console.log("[Vision Model] Model initialized, device:", "webgpu");
+      if (process.env.NODE_ENV === 'development') {
+        console.log("[Vision Model] Model initialized, device:", "webgpu");
+      }
 
       // Store model ID for comparison
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -944,7 +947,6 @@ Return ONLY valid JSON, no other text.`;
 
   async function runEmbeddings() {
     if (isFeatureDisabled) {
-      setEmbedResult(null);
       return;
     }
     
@@ -982,7 +984,6 @@ Return ONLY valid JSON, no other text.`;
         if (embeddings.length > 0) {
           const matrix = generateSimilarityMatrix(embeddings);
           setComparisonResults(matrix);
-          setEmbedResult(embeddings[0]);
         }
       } else if (embedMode === "visualize") {
         setEmbedTexts(lines);
@@ -1731,9 +1732,9 @@ Return ONLY valid JSON, no other text.`;
                             return (
                               <div key={`${i}-${j}`} className={styles.comparisonItem}>
                                 <div className={styles.comparisonTexts}>
-                                  <span className={styles.comparisonText1}>"{embedTexts[i]}"</span>
+                                  <span className={styles.comparisonText1}>&quot;{embedTexts[i]}&quot;</span>
                                   <span className={styles.comparisonVs}>vs</span>
-                                  <span className={styles.comparisonText2}>"{embedTexts[j]}"</span>
+                                  <span className={styles.comparisonText2}>&quot;{embedTexts[j]}&quot;</span>
                                 </div>
                                 <span 
                                   className={styles.similarityScore}
@@ -1927,7 +1928,7 @@ Return ONLY valid JSON, no other text.`;
                           <h4 className={styles.resultsTitle}>Vector Preview (First 16 dimensions)</h4>
                           {allEmbeddings.map((embedding, idx) => (
                             <div key={idx} className={styles.vectorContainer}>
-                              <div className={styles.vectorLabel}>Text {idx + 1}: "{embedTexts[idx]}"</div>
+                              <div className={styles.vectorLabel}>Text {idx + 1}: &quot;{embedTexts[idx]}&quot;</div>
                               <div className={styles.vectorBars}>
                                 {embedding.slice(0, 16).map((value, dimIdx) => (
                                   <div
