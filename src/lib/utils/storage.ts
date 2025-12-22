@@ -1,0 +1,108 @@
+/**
+ * Utility functions for localStorage operations
+ */
+
+export type StoredText = {
+  id: string;
+  text: string;
+  embedding: number[];
+  timestamp: number;
+};
+
+export function saveToStorage(texts: StoredText[]): void {
+  try {
+    if (typeof window !== 'undefined') {
+      const data = JSON.stringify(texts);
+      const sizeInMB = new Blob([data]).size / (1024 * 1024);
+      if (sizeInMB > 4.5) {
+        console.warn('Storage approaching 5MB limit');
+      }
+      localStorage.setItem('embedding_library', data);
+    }
+  } catch (error) {
+    console.warn('Failed to save to localStorage:', error);
+  }
+}
+
+export function loadFromStorage(): StoredText[] {
+  try {
+    if (typeof window !== 'undefined') {
+      const data = localStorage.getItem('embedding_library');
+      if (data) {
+        return JSON.parse(data);
+      }
+    }
+  } catch (error) {
+    console.warn('Failed to load from localStorage:', error);
+  }
+  return [];
+}
+
+export function getGuestQueryCount(): number {
+  try {
+    if (typeof window !== 'undefined') {
+      const storedCount = localStorage.getItem('guest_query_count');
+      if (storedCount) {
+        const count = parseInt(storedCount, 10);
+        if (!Number.isNaN(count)) {
+          return count;
+        }
+      }
+    }
+  } catch (error) {
+    console.warn('localStorage not available:', error);
+  }
+  return 0;
+}
+
+export function setGuestQueryCount(count: number): void {
+  try {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('guest_query_count', count.toString());
+    }
+  } catch (error) {
+    console.warn('localStorage not available:', error);
+  }
+}
+
+export function removeGuestQueryCount(): void {
+  try {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('guest_query_count');
+    }
+  } catch (error) {
+    console.warn('localStorage not available:', error);
+  }
+}
+
+export function getSigningUpFlag(): boolean {
+  try {
+    if (typeof window !== 'undefined') {
+      return sessionStorage.getItem('is_signing_up') === 'true';
+    }
+  } catch (error) {
+    console.warn('sessionStorage not available:', error);
+  }
+  return false;
+}
+
+export function removeSigningUpFlag(): void {
+  try {
+    if (typeof window !== 'undefined') {
+      sessionStorage.removeItem('is_signing_up');
+    }
+  } catch (error) {
+    console.warn('sessionStorage not available:', error);
+  }
+}
+
+export function setHasSeenOnboarding(): void {
+  try {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('has_seen_onboarding', 'true');
+    }
+  } catch (error) {
+    console.warn('localStorage not available:', error);
+  }
+}
+
