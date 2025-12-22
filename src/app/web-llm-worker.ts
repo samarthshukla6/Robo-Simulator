@@ -1,4 +1,3 @@
-/* eslint-disable no-restricted-globals */
 import { WebWorkerMLCEngineHandler } from "@built-in-ai/web-llm";
 
 const handler = new WebWorkerMLCEngineHandler();
