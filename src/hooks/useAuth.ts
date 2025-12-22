@@ -1,0 +1,70 @@
+/**
+ * Hook for managing authentication state and query limits
+ */
+
+import { useEffect, useState } from "react";
+import { useUser } from "@auth0/nextjs-auth0/client";
+import { getGuestQueryCount, setGuestQueryCount, removeGuestQueryCount, getSigningUpFlag, removeSigningUpFlag, setHasSeenOnboarding } from "@/lib/utils/storage";
+
+const QUERY_LIMIT = 3;
+
+export function useAuth() {
+  const { user, isLoading: authLoading } = useUser();
+  const [queryCount, setQueryCount] = useState(0);
+  const [showOnboardingNotification, setShowOnboardingNotification] = useState(false);
+
+  // Check for new signup and show onboarding notification
+  useEffect(() => {
+    if (authLoading) return;
+    
+    try {
+      const isSigningUp = getSigningUpFlag();
+      
+      if (user && isSigningUp) {
+        setShowOnboardingNotification(true);
+        setHasSeenOnboarding();
+        removeSigningUpFlag();
+      }
+    } catch (error) {
+      console.warn('sessionStorage not available:', error);
+    }
+  }, [user, authLoading]);
+
+  // Load query count from localStorage for non-logged-in users
+  useEffect(() => {
+    if (authLoading) return;
+    
+    try {
+      if (!user) {
+        const storedCount = getGuestQueryCount();
+        setQueryCount(storedCount);
+      } else {
+        removeGuestQueryCount();
+        setQueryCount(0);
+      }
+    } catch (error) {
+      console.warn('localStorage not available:', error);
+    }
+  }, [user, authLoading]);
+
+  const isFeatureDisabled = !user && queryCount >= QUERY_LIMIT;
+
+  const incrementQueryCount = () => {
+    if (!user) {
+      const newCount = queryCount + 1;
+      setQueryCount(newCount);
+      setGuestQueryCount(newCount);
+    }
+  };
+
+  return {
+    user,
+    authLoading,
+    queryCount,
+    isFeatureDisabled,
+    showOnboardingNotification,
+    setShowOnboardingNotification,
+    incrementQueryCount,
+  };
+}
+
