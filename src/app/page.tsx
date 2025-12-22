@@ -1151,7 +1151,9 @@ Return ONLY valid JSON, no other text.`;
             isFeatureDisabled={isFeatureDisabled}
           />
 
-          {activeSection === "guide" && <GuideSection />}
+          {activeSection === "guide" && (
+            <GuideSection onNavigateToSection={setActiveSection} />
+          )}
 
           {activeSection === "chat" && (
             <ChatSection
