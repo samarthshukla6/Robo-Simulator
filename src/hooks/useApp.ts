@@ -12,7 +12,7 @@ import { useEmbeddings } from "./useEmbeddings";
 
 export function useApp() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [activeSection, setActiveSection] = useState<string>("chat");
+  const [activeSection, setActiveSection] = useState<string>("home");
 
   const auth = useAuth();
   const model = useModel(activeSection);

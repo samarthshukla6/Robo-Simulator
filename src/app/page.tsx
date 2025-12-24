@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import { useEffect } from "react";
 import { Notification } from "@/components/notification";
 import { Header } from "@/components/header/header";
+import { Welcome } from "@/components/hero/welcome";
 import { GuideSection } from "@/components/sections/guide-section";
 import { ChatSection } from "@/components/sections/chat-section";
 import { VisionSection } from "@/components/sections/vision-section";
@@ -34,6 +35,22 @@ export default function Home() {
     chat.stop();
   };
 
+  const handleHomeSend = () => {
+    chat.sendChat();
+  };
+
+  // Scroll to top when switching to home section to maintain consistent position
+  useEffect(() => {
+    if (activeSection === "home" && chat.messages.length === 0) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [activeSection, chat.messages.length]);
+
+  // Show hero section only when on home and no messages (and not pending)
+  const showHero = activeSection === "home" && chat.messages.length === 0 && !chat.pending;
+  // Show chat section when on home with messages
+  const showChat = activeSection === "home" && chat.messages.length > 0;
+
   return (
     <div className={`${styles.page} ${styles[theme]}`}>
       {auth.showOnboardingNotification && (
@@ -51,11 +68,22 @@ export default function Home() {
       />
       <div className={styles.mainContainer}>
         <main className={styles.content}>
-          {activeSection === "guide" && (
-            <GuideSection onNavigateToSection={setActiveSection} />
+          {showHero && (
+            <Welcome 
+              onNavigateToSection={setActiveSection}
+              input={chat.input}
+              onInputChange={chat.setInput}
+              onSend={handleHomeSend}
+              pending={chat.pending}
+              isFeatureDisabled={auth.isFeatureDisabled}
+              modelId={model.modelId}
+              onModelChange={model.setModelId}
+              activeSection={activeSection}
+              onStop={handleStop}
+            />
           )}
 
-          {activeSection === "chat" && (
+          {showChat && (
             <ChatSection
               messages={chat.messages}
               input={chat.input}
@@ -75,6 +103,10 @@ export default function Home() {
               modelLoading={model.modelLoading}
               modelProgress={model.modelProgress}
             />
+          )}
+
+          {activeSection === "guide" && (
+            <GuideSection onNavigateToSection={setActiveSection} />
           )}
 
           {activeSection === "vision" && (

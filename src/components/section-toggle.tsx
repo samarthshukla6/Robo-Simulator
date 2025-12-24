@@ -22,7 +22,7 @@ export function SectionToggle({ activeSection, onSectionChange }: SectionToggleP
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const currentSection = navSections.find((s) => s.id === activeSection) || navSections[1];
+  const currentSection = navSections.find((s) => s.id === activeSection) || (activeSection === "home" ? navSections[0] : navSections[1]);
 
   // Update position on scroll and resize when dropdown is open
   useEffect(() => {
@@ -93,7 +93,7 @@ export function SectionToggle({ activeSection, onSectionChange }: SectionToggleP
             activeSection === section.id ? styles.sectionToggleOptionActive : ""
           }`}
           onClick={() => {
-            onSectionChange(section.id);
+            onSectionChange(section.id === "chat" ? "home" : section.id);
             setIsOpen(false);
           }}
         >

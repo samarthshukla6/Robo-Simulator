@@ -64,12 +64,12 @@ export function useChat({
     setInput("");
   }, [streamController]);
 
-  // Reset chat when switching between chat and vision sections
+  // Reset chat when switching between home and vision sections
   useEffect(() => {
     const previous = previousSectionRef.current;
     if (
-      (previous === "chat" && activeSection === "vision") ||
-      (previous === "vision" && activeSection === "chat")
+      (previous === "home" && activeSection === "vision") ||
+      (previous === "vision" && activeSection === "home")
     ) {
       resetChat();
     }

@@ -1497,8 +1497,29 @@
 
 /* Welcome */
 .welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 200px);
+  padding-top: 60px;
+  padding-bottom: 60px;
+  padding-left: 20px;
+  padding-right: 20px;
   text-align: center;
-  padding: 60px 20px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  position: relative;
+  margin: 0;
+  flex-shrink: 0;
+  flex-grow: 0;
+  top: 0;
+}
+
+.welcomeContent {
+  max-width: 800px;
+  margin: 0 auto 64px;
 }
 
 .welcomeTitle {
@@ -1522,11 +1543,198 @@
   font-weight: 400;
 }
 
+/* Hero Features Grid */
+.heroFeaturesGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  width: 100%;
+}
+
+.heroFeatureCard {
+  position: relative;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  padding: 24px;
+  background: linear-gradient(135deg, var(--panel-strong), var(--panel));
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.heroFeatureCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--feature-gradient, linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(34, 211, 238, 0.08)));
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  border-radius: 20px;
+}
+
+.heroFeatureCard::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.heroFeatureCard:hover,
+.heroFeatureCardHovered {
+  transform: translateY(-6px) scale(1.02);
+  border-color: var(--feature-color, var(--accent));
+  box-shadow: 0 16px 40px rgba(124, 58, 237, 0.25), 0 0 0 1px rgba(124, 58, 237, 0.1);
+  background: linear-gradient(135deg, var(--panel-strong), var(--panel));
+}
+
+.heroFeatureCard[data-feature-color*="accent-2"]:hover,
+.heroFeatureCard[data-feature-color*="accent-2"].heroFeatureCardHovered {
+  border-color: var(--accent-2);
+  box-shadow: 0 16px 40px rgba(34, 211, 238, 0.25), 0 0 0 1px rgba(34, 211, 238, 0.1);
+}
+
+.heroFeatureCard[data-feature-color="#f59e0b"]:hover,
+.heroFeatureCard[data-feature-color="#f59e0b"].heroFeatureCardHovered {
+  border-color: #f59e0b;
+  box-shadow: 0 16px 40px rgba(245, 158, 11, 0.25), 0 0 0 1px rgba(245, 158, 11, 0.1);
+}
+
+.heroFeatureCard[data-feature-color="#10b981"]:hover,
+.heroFeatureCard[data-feature-color="#10b981"].heroFeatureCardHovered {
+  border-color: #10b981;
+  box-shadow: 0 16px 40px rgba(16, 185, 129, 0.25), 0 0 0 1px rgba(16, 185, 129, 0.1);
+}
+
+.heroFeatureCard:hover::before,
+.heroFeatureCardHovered::before {
+  opacity: 1;
+}
+
+.heroFeatureCard:hover::after,
+.heroFeatureCardHovered::after {
+  opacity: 1;
+}
+
+.heroFeatureIcon {
+  font-size: 40px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15));
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-bottom: 4px;
+}
+
+.heroFeatureCard:hover .heroFeatureIcon {
+  transform: scale(1.15) rotate(8deg);
+}
+
+.heroFeatureContent {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.heroFeatureHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.heroFeatureTitle {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text-primary);
+  letter-spacing: -0.3px;
+}
+
+.heroFeatureSubtitle {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-weight: 600;
+}
+
+.heroFeatureDescription {
+  color: var(--text-secondary);
+  line-height: 1.5;
+  font-size: 13px;
+  margin: 0;
+  flex: 1;
+}
+
+.heroFeatureHighlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.heroFeatureBadge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  transition: all 0.3s ease;
+  letter-spacing: 0.2px;
+}
+
+.heroFeatureCard:hover .heroFeatureBadge {
+  border-color: var(--feature-color, var(--accent));
+  color: var(--text-primary);
+  background: var(--panel-strong);
+  transform: translateY(-1px);
+}
+
+.heroFeatureCard[data-feature-color*="accent-2"]:hover .heroFeatureBadge {
+  border-color: var(--accent-2);
+}
+
+.heroFeatureCard[data-feature-color="#f59e0b"]:hover .heroFeatureBadge {
+  border-color: #f59e0b;
+}
+
+.heroFeatureCard[data-feature-color="#10b981"]:hover .heroFeatureBadge {
+  border-color: #10b981;
+}
+
+/* Hero Chat Input */
+.heroChatInputContainer {
+  margin-top: 48px;
+  width: 100%;
+  max-width: 800px;
+  padding: 0 20px;
+}
+
 /* Main Container */
 .mainContainer {
   display: flex;
   position: relative;
   min-height: calc(100vh - 80px);
+  align-items: stretch;
 }
 
 
@@ -1536,6 +1744,13 @@
   padding: 24px;
   width: 100%;
   max-width: 100%;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  overflow-x: hidden;
 }
 
 /* Chat Section */
@@ -2130,6 +2345,21 @@
 }
 
 /* Responsive */
+@media (max-width: 1024px) {
+  .heroFeaturesGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .heroFeatureCard {
+    padding: 20px;
+  }
+
+  .heroFeatureIcon {
+    font-size: 36px;
+  }
+}
+
 @media (max-width: 768px) {
   .header {
     padding: 8px 12px;
@@ -2239,6 +2469,11 @@
 
   .welcome {
     padding: 40px 16px 30px;
+    min-height: calc(100vh - 160px);
+  }
+
+  .welcomeContent {
+    margin-bottom: 48px;
   }
 
   .welcomeTitle {
@@ -2252,6 +2487,46 @@
     font-size: 16px;
     line-height: 1.5;
     padding: 0 8px;
+  }
+
+  .heroFeaturesGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    padding: 0 12px;
+  }
+
+  .heroFeatureCard {
+    padding: 20px;
+  }
+
+  .heroFeatureIcon {
+    font-size: 36px;
+  }
+
+  .heroFeatureTitle {
+    font-size: 18px;
+  }
+
+  .heroFeatureSubtitle {
+    font-size: 11px;
+  }
+
+  .heroFeatureDescription {
+    font-size: 12px;
+  }
+
+  .heroFeatureBadge {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+
+  .heroFeaturesGrid {
+    display: none;
+  }
+
+  .heroChatInputContainer {
+    margin-top: 32px;
+    padding: 0 12px;
   }
 
   .chatWelcome {

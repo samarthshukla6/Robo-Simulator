@@ -35,7 +35,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
   const [sectionsDropdownOpen, setSectionsDropdownOpen] = useState(false);
   const sectionsDropdownRef = useRef<HTMLDivElement>(null);
 
-  const currentSection = navSections.find((s) => s.id === activeSection) || navSections[0];
+  const currentSection = navSections.find((s) => s.id === activeSection) || (activeSection === "home" ? navSections[0] : navSections[0]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -93,7 +93,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
                         activeSection === section.id ? styles.headerSectionsDropdownOptionActive : ""
                       }`}
                       onClick={() => {
-                        onSectionChange(section.id);
+                        onSectionChange(section.id === "chat" ? "home" : section.id);
                         setSectionsDropdownOpen(false);
                       }}
                     >
