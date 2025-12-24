@@ -356,11 +356,13 @@
 .chatFeed {
   flex: 1;
   overflow-y: auto;
-  padding: 20px 0;
+  overflow-x: hidden;
+  padding: 20px 0 200px;
   display: flex;
   flex-direction: column;
   gap: 16px;
   min-height: 0;
+  scroll-behavior: smooth;
 }
 
 .placeholder {
@@ -1844,11 +1846,12 @@
 .chatSection {
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 140px);
+  height: calc(100vh - 140px);
   max-width: 1200px;
   margin: 0 auto;
   width: 100%;
   position: relative;
+  overflow: hidden;
 }
 
 .chatWelcome {
@@ -1857,6 +1860,7 @@
   align-items: center;
   justify-content: center;
   padding: 40px 20px;
+  min-height: 0;
 }
 
 .chatHeader {
@@ -1864,6 +1868,7 @@
   align-items: center;
   padding: 12px 0;
   margin-bottom: 16px;
+  flex-shrink: 0;
 }
 
 .newChatButton {
@@ -1888,24 +1893,22 @@
 .chatInputContainer {
   position: sticky;
   bottom: 0;
+  left: 0;
+  right: 0;
   padding: 20px 0;
   background: var(--bg);
-  margin-top: auto;
+  margin-top: 0;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 10;
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  flex-shrink: 0;
 }
 
 .chatInputContainer.centered {
-  position: absolute;
-  bottom: auto;
-  top: 45%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 100%;
-  max-width: 800px;
-  margin: 0;
-  padding: 0 24px;
-  z-index: 5;
+  position: sticky;
+  bottom: 0;
+  padding: 20px 0;
 }
 
 .chatInputWrapper {
@@ -1916,9 +1919,9 @@
 
 .chatInputInner {
   border-radius: 16px;
-  border: none;
-  background: transparent;
-  box-shadow: none;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   overflow: visible;
   transition: all 0.2s ease;
   padding: 0;
@@ -2234,16 +2237,19 @@
 .visionSection {
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 140px);
+  height: calc(100vh - 140px);
   max-width: 1200px;
   margin: 0 auto;
   width: 100%;
   gap: 20px;
-  padding-bottom: 20px;
+  padding-bottom: 0;
+  position: relative;
+  overflow: hidden;
 }
 
 .visionSection .chatFeed {
-  margin-bottom: 20px;
+  margin-bottom: 0;
+  padding-bottom: 200px;
 }
 
 .visionImageSection {
@@ -2251,6 +2257,7 @@
   flex-shrink: 0;
   z-index: 1;
   position: relative;
+  padding: 0 4px;
 }
 
 .visionUploadButton {
