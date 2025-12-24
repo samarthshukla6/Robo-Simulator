@@ -104,15 +104,6 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
                 </div>
               )}
             </div>
-            <button
-              type="button"
-              className={`${styles.headerNavButton} ${activeSection === "guide" ? styles.headerNavButtonActive : ""}`}
-              onClick={() => onSectionChange("guide")}
-              title="User guide"
-            >
-              <span className={styles.headerNavIcon}>📖</span>
-              <span className={styles.headerNavLabel}>User Guide</span>
-            </button>
           </div>
         </div>
 

@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import { Notification } from "@/components/notification";
 import { Header } from "@/components/header/header";
 import { Welcome } from "@/components/hero/welcome";
-import { GuideSection } from "@/components/sections/guide-section";
 import { ChatSection } from "@/components/sections/chat-section";
 import { VisionSection } from "@/components/sections/vision-section";
 import { StructuredSection } from "@/components/sections/structured-section";
@@ -103,10 +102,6 @@ export default function Home() {
               modelLoading={model.modelLoading}
               modelProgress={model.modelProgress}
             />
-          )}
-
-          {activeSection === "guide" && (
-            <GuideSection onNavigateToSection={setActiveSection} />
           )}
 
           {activeSection === "vision" && (
