@@ -64,12 +64,6 @@ export function useApp() {
     setTheme("light");
   }, []);
 
-  function handleQuickPrompt(prompt: string) {
-    setActiveSection("chat");
-    chat.setInput(prompt);
-    void chat.sendChat(prompt, { preserveInput: true });
-  }
-
   return {
     theme,
     setTheme,
@@ -81,7 +75,6 @@ export function useApp() {
     chat,
     structured,
     embeddings,
-    handleQuickPrompt,
   };
 }
 

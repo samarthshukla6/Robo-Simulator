@@ -6,7 +6,6 @@ import { ChatMessage } from "../chat/types";
 import { Welcome } from "../hero/welcome";
 import { SectionToggle } from "../section-toggle";
 import { ModelSelector } from "../model-selector";
-import { ModelPreset } from "@/lib/ai/models";
 import styles from "../../app/page.module.css";
 
 interface ChatSectionProps {
@@ -14,7 +13,6 @@ interface ChatSectionProps {
   input: string;
   onInputChange: (value: string) => void;
   onSend: () => void;
-  onQuickPrompt: (prompt: string) => void;
   pending: boolean;
   isProcessing: boolean;
   processingText: string;
@@ -24,7 +22,6 @@ interface ChatSectionProps {
   isFeatureDisabled: boolean;
   modelId: string;
   onModelChange: (modelId: string) => void;
-  selectedPreset: ModelPreset;
   activeSection: string;
   onSectionChange: (section: string) => void;
   modelLoading?: boolean;
@@ -36,7 +33,6 @@ export function ChatSection({
   input,
   onInputChange,
   onSend,
-  onQuickPrompt,
   pending,
   isProcessing,
   processingText,
@@ -46,7 +42,6 @@ export function ChatSection({
   isFeatureDisabled,
   modelId,
   onModelChange,
-  selectedPreset,
   activeSection,
   onSectionChange,
   modelLoading,

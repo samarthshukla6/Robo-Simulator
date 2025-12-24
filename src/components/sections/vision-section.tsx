@@ -5,7 +5,6 @@ import { ChatFeed } from "../chat/chat-feed";
 import { ChatMessage } from "../chat/types";
 import { SectionToggle } from "../section-toggle";
 import { ModelSelector } from "../model-selector";
-import { ModelPreset } from "@/lib/ai/models";
 import styles from "../../app/page.module.css";
 
 interface VisionSectionProps {
@@ -24,7 +23,6 @@ interface VisionSectionProps {
   isFeatureDisabled: boolean;
   modelId: string;
   onModelChange: (modelId: string) => void;
-  selectedPreset: ModelPreset;
   activeSection: string;
   onSectionChange: (section: string) => void;
   modelLoading?: boolean;
@@ -47,7 +45,6 @@ export function VisionSection({
   isFeatureDisabled,
   modelId,
   onModelChange,
-  selectedPreset,
   activeSection,
   onSectionChange,
   modelLoading,

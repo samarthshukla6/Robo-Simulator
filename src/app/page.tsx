@@ -23,7 +23,6 @@ export default function Home() {
     chat,
     structured,
     embeddings,
-    handleQuickPrompt,
   } = useApp();
 
   const handleResetChat = () => {
@@ -62,7 +61,6 @@ export default function Home() {
               input={chat.input}
               onInputChange={chat.setInput}
               onSend={() => chat.sendChat()}
-              onQuickPrompt={handleQuickPrompt}
               pending={chat.pending}
               isProcessing={chat.isProcessing}
               processingText={chat.processingText}
@@ -72,7 +70,6 @@ export default function Home() {
               isFeatureDisabled={auth.isFeatureDisabled}
               modelId={model.modelId}
               onModelChange={model.setModelId}
-              selectedPreset={model.selectedPreset}
               activeSection={activeSection}
               onSectionChange={setActiveSection}
               modelLoading={model.modelLoading}
@@ -97,7 +94,6 @@ export default function Home() {
               isFeatureDisabled={auth.isFeatureDisabled}
               modelId={model.modelId}
               onModelChange={model.setModelId}
-              selectedPreset={model.selectedPreset}
               activeSection={activeSection}
               onSectionChange={setActiveSection}
               modelLoading={model.modelLoading}
