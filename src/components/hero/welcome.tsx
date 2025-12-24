@@ -152,7 +152,7 @@ export function Welcome({
                   )}
                 </div>
                 <div className={styles.chatInputRightActions}>
-                  {modelId && onModelChange && (
+                  {modelId && onModelChange && activeSection && (
                     <ModelSelector
                       modelId={modelId}
                       onModelChange={onModelChange}
