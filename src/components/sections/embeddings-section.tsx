@@ -213,7 +213,6 @@ export function EmbeddingsSection({
                   />
                   <div className={styles.chatInputBottomBar}>
                     <div className={styles.chatInputLeftActions}>
-                      <SectionToggle activeSection={activeSection} onSectionChange={onSectionChange} />
                     </div>
                     <div className={styles.chatInputRightActions}>
                       <span className={styles.badge} style={{ fontSize: '11px', padding: '4px 8px' }}>{storedTexts.length} items</span>
@@ -262,7 +261,6 @@ export function EmbeddingsSection({
                   />
                   <div className={styles.chatInputBottomBar}>
                     <div className={styles.chatInputLeftActions}>
-                      <SectionToggle activeSection={activeSection} onSectionChange={onSectionChange} />
                     </div>
                     <div className={styles.chatInputRightActions}>
                       <button 
