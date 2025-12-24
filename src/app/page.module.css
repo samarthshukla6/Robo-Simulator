@@ -2132,15 +2132,131 @@
 /* Responsive */
 @media (max-width: 768px) {
   .header {
-    padding: 10px 16px;
+    padding: 8px 12px;
     width: calc(100% - 20px);
     top: 10px;
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-height: auto;
+  }
+
+  .headerLeft {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .headerLogo {
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .logoImage {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  .headerTitle {
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+  }
+
+  .headerNav {
+    margin-left: 8px;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .headerNavButton {
+    padding: 6px 8px;
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .headerNavLabel {
+    display: none;
+  }
+
+  .headerNavIcon {
+    font-size: 14px;
+  }
+
+  .headerRight {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .headerUser {
+    gap: 6px;
+  }
+
+  .headerAvatar {
+    width: 28px;
+    height: 28px;
+  }
+
+  .headerSignOut {
+    padding: 4px;
+  }
+
+  .headerSignOut svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .headerAuth {
+    gap: 6px;
+  }
+
+  .headerLogin {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .headerSignUp {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .themeToggle {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  .themeToggle svg {
+    width: 18px;
+    height: 18px;
   }
 
   .headerCenter {
     display: none;
   }
 
+  .welcome {
+    padding: 40px 16px 30px;
+  }
+
+  .welcomeTitle {
+    font-size: 32px;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+
+  .welcomeSubtitle {
+    font-size: 16px;
+    line-height: 1.5;
+    padding: 0 8px;
+  }
+
+  .chatWelcome {
+    padding: 20px 16px;
+  }
 
   .chatInputBottomBar {
     flex-wrap: wrap;
@@ -2154,6 +2270,99 @@
   }
 
   .sectionToggleDropdown {
+    left: auto;
+    right: 0;
+  }
+
+  .headerSectionsDropdownMenu {
+    left: auto;
+    right: 0;
+    min-width: 180px;
+  }
+
+  .content {
+    padding: 16px;
+  }
+
+  .mainContainer {
+    min-height: calc(100vh - 100px);
+  }
+}
+
+@media (max-width: 480px) {
+  .header {
+    padding: 6px 10px;
+    width: calc(100% - 16px);
+    top: 8px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .headerLeft {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .headerTitle {
+    font-size: 14px;
+    max-width: 90px;
+  }
+
+  .headerNav {
+    margin-left: 4px;
+    flex-shrink: 0;
+  }
+
+  .headerNavButton {
+    padding: 5px 6px;
+    min-width: auto;
+  }
+
+  .headerRight {
+    flex-shrink: 0;
+    gap: 4px;
+  }
+
+  .headerAuth {
+    gap: 4px;
+  }
+
+  .headerLogin {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+
+  .headerSignUp {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+
+  .themeToggle {
+    width: 32px;
+    height: 32px;
+  }
+
+  .themeToggle svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .welcome {
+    padding: 30px 12px 24px;
+  }
+
+  .welcomeTitle {
+    font-size: 28px;
+    margin-bottom: 12px;
+  }
+
+  .welcomeSubtitle {
+    font-size: 14px;
+  }
+
+  .headerSectionsDropdownMenu {
+    min-width: 160px;
     left: auto;
     right: 0;
   }
