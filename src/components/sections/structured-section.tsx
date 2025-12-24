@@ -3,6 +3,7 @@
 import React from "react";
 import { SectionToggle } from "../section-toggle";
 import { ModelPreset } from "@/lib/ai/models";
+import { Loader3D } from "../loader-3d";
 import styles from "../../app/page.module.css";
 
 interface StructuredSectionProps {
@@ -99,10 +100,13 @@ export function StructuredSection({
       </div>
 
       <div className={styles.inputRow}>
-        {structuredResult && !structuredLoading && <span className={styles.badge}>Ready</span>}
+        {structuredResult && !structuredLoading && !isProcessing && <span className={styles.badge}>Ready</span>}
         {structuredError && <span className={styles.badgeMuted}>Error</span>}
         {copySuccess && <span className={styles.badge} style={{ background: "var(--accent-2)", color: "var(--bg)" }}>Copied!</span>}
       </div>
+      {(structuredLoading || isProcessing) && (
+        <Loader3D message="preparing json..." />
+      )}
       {structuredError && <p className={styles.errorText}>{structuredError}</p>}
       {structuredResult && (
         <div className={styles.jsonViewer}>

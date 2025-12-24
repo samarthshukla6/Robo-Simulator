@@ -27,6 +27,8 @@ interface ChatSectionProps {
   selectedPreset: ModelPreset;
   activeSection: string;
   onSectionChange: (section: string) => void;
+  modelLoading?: boolean;
+  modelProgress?: number;
 }
 
 export function ChatSection({
@@ -47,6 +49,8 @@ export function ChatSection({
   selectedPreset,
   activeSection,
   onSectionChange,
+  modelLoading,
+  modelProgress,
 }: ChatSectionProps) {
   const handleEnterSend = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -87,6 +91,8 @@ export function ChatSection({
         isProcessing={isProcessing}
         processingText={processingText}
         chatFeedRef={chatFeedRef}
+        modelLoading={modelLoading}
+        modelProgress={modelProgress}
       />
 
       <div className={`${styles.chatInputContainer} ${messages.length === 0 && !pending ? styles.centered : ""}`}>

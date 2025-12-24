@@ -75,6 +75,8 @@ export default function Home() {
               selectedPreset={model.selectedPreset}
               activeSection={activeSection}
               onSectionChange={setActiveSection}
+              modelLoading={model.modelLoading}
+              modelProgress={model.modelProgress}
             />
           )}
 
@@ -98,6 +100,8 @@ export default function Home() {
               selectedPreset={model.selectedPreset}
               activeSection={activeSection}
               onSectionChange={setActiveSection}
+              modelLoading={model.modelLoading}
+              modelProgress={model.modelProgress}
             />
           )}
 

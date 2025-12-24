@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { MarkdownRenderer } from "../markdown-renderer";
 import { ChatMessage } from "./types";
+import { Loader3D } from "../loader-3d";
 import styles from "../../app/page.module.css";
 
 interface ChatFeedProps {
@@ -8,9 +9,11 @@ interface ChatFeedProps {
   isProcessing: boolean;
   processingText: string;
   chatFeedRef: React.RefObject<HTMLDivElement | null>;
+  modelLoading?: boolean;
+  modelProgress?: number;
 }
 
-export function ChatFeed({ messages, isProcessing, processingText, chatFeedRef }: ChatFeedProps) {
+export function ChatFeed({ messages, isProcessing, processingText, chatFeedRef, modelLoading, modelProgress }: ChatFeedProps) {
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Auto-scroll to bottom when content changes or is being processed
@@ -41,7 +44,7 @@ export function ChatFeed({ messages, isProcessing, processingText, chatFeedRef }
         clearTimeout(scrollTimeoutRef.current);
       }
     };
-  }, [messages, isProcessing, chatFeedRef]);
+  }, [messages, isProcessing, modelLoading, chatFeedRef]);
 
   // Additional effect to handle continuous scrolling during streaming
   useEffect(() => {
@@ -62,7 +65,7 @@ export function ChatFeed({ messages, isProcessing, processingText, chatFeedRef }
   }, [isProcessing, chatFeedRef]);
 
   function renderMessages() {
-    if (messages.length === 0 && !isProcessing) {
+    if (messages.length === 0 && !isProcessing && !modelLoading) {
       return null;
     }
     
@@ -76,15 +79,12 @@ export function ChatFeed({ messages, isProcessing, processingText, chatFeedRef }
             </div>
           </div>
         ))}
-        {isProcessing && (
-          <div className={styles.loaderContainer}>
-            <div className={styles.loader}>
-              <div className={styles.loaderDot}></div>
-              <div className={styles.loaderDot}></div>
-              <div className={styles.loaderDot}></div>
-            </div>
-            <p className={styles.loaderText}>{processingText}</p>
-          </div>
+        {(isProcessing || modelLoading) && (
+          <Loader3D 
+            message={modelLoading ? "loading model..." : (processingText || "response is being processed...")} 
+            modelLoading={modelLoading}
+            modelProgress={modelProgress}
+          />
         )}
       </div>
     );

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { SectionToggle } from "../section-toggle";
+import { Loader3D } from "../loader-3d";
 import styles from "../../app/page.module.css";
 
 interface EmbeddingsSectionProps {
@@ -127,6 +128,10 @@ export function EmbeddingsSection({
               </div>
             </div>
           </div>
+          
+          {embedLoading && (
+            <Loader3D message="creating similarity matrix..." />
+          )}
           
           {comparisonResults && comparisonResults.length > 0 && (
             <div className={styles.comparisonResults}>
@@ -288,6 +293,10 @@ export function EmbeddingsSection({
               </div>
             </div>
             
+            {embedLoading && (
+              <Loader3D message="creating similarity matrix..." />
+            )}
+            
             {searchResults.length > 0 && (
               <div className={styles.searchResults}>
                 <h4 className={styles.resultsTitle}>Top Matches</h4>
@@ -390,6 +399,10 @@ export function EmbeddingsSection({
               </div>
             </div>
           </div>
+
+          {embedLoading && (
+            <Loader3D message="creating similarity matrix..." />
+          )}
 
           {comparisonResults && comparisonResults.length > 0 && (
             <div className={styles.visualizationResults}>

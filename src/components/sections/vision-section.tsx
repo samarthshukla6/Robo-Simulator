@@ -27,6 +27,8 @@ interface VisionSectionProps {
   selectedPreset: ModelPreset;
   activeSection: string;
   onSectionChange: (section: string) => void;
+  modelLoading?: boolean;
+  modelProgress?: number;
 }
 
 export function VisionSection({
@@ -48,6 +50,8 @@ export function VisionSection({
   selectedPreset,
   activeSection,
   onSectionChange,
+  modelLoading,
+  modelProgress,
 }: VisionSectionProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -137,6 +141,8 @@ export function VisionSection({
         isProcessing={isProcessing}
         processingText={processingText}
         chatFeedRef={chatFeedRef}
+        modelLoading={modelLoading}
+        modelProgress={modelProgress}
       />
 
       <div className={`${styles.chatInputContainer} ${messages.length === 0 && !pending ? styles.centered : ""}`}>
