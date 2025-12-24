@@ -13,7 +13,7 @@ interface ChatFeedProps {
 export function ChatFeed({ messages, isProcessing, processingText, chatFeedRef }: ChatFeedProps) {
   function renderMessages() {
     if (messages.length === 0 && !isProcessing) {
-      return <div className={styles.placeholder}>No messages yet. Try a quick prompt to start.</div>;
+      return null;
     }
     
     return (

@@ -1,0 +1,157 @@
+"use client";
+
+import React, { useState, useRef, useEffect } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useUser } from "@auth0/nextjs-auth0/client";
+import { ThemeToggle } from "../theme-toggle";
+import styles from "../../app/page.module.css";
+
+const navSections = [
+  { id: "chat", label: "Chat (text)", icon: "💬" },
+  { id: "vision", label: "Vision", icon: "👁️" },
+  { id: "structured", label: "Structured JSON", icon: "📋" },
+  { id: "embeddings", label: "Embeddings", icon: "🔍" },
+];
+
+interface HeaderProps {
+  theme: "light" | "dark";
+  onThemeChange: (theme: "light" | "dark") => void;
+  activeSection: string;
+  onSectionChange: (section: string) => void;
+}
+
+function getInitials(name: string | undefined | null): string {
+  if (!name) return "?";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+  return name.substring(0, 2).toUpperCase();
+}
+
+export function Header({ theme, onThemeChange, activeSection, onSectionChange }: HeaderProps) {
+  const { user, isLoading } = useUser();
+  const [sectionsDropdownOpen, setSectionsDropdownOpen] = useState(false);
+  const sectionsDropdownRef = useRef<HTMLDivElement>(null);
+
+  const currentSection = navSections.find((s) => s.id === activeSection) || navSections[0];
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (sectionsDropdownRef.current && !sectionsDropdownRef.current.contains(event.target as Node)) {
+        setSectionsDropdownOpen(false);
+      }
+    }
+
+    if (sectionsDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [sectionsDropdownOpen]);
+
+  return (
+    <>
+      <header className={styles.header}>
+        <div className={styles.headerLeft}>
+          <div className={styles.headerLogo}>
+            <Image src="/logo.jpg" alt="Solo-Start logo" width={32} height={32} className={styles.logoImage} />
+            <span className={styles.headerTitle}>Solo-Start</span>
+          </div>
+          <div className={styles.headerNav}>
+            <div className={styles.headerSectionsDropdown} ref={sectionsDropdownRef}>
+              <button
+                type="button"
+                className={styles.headerNavButton}
+                onClick={() => setSectionsDropdownOpen(!sectionsDropdownOpen)}
+                title="Switch section"
+              >
+                <span className={styles.headerNavIcon}>{currentSection.icon}</span>
+                <span className={styles.headerNavLabel}>{currentSection.label}</span>
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className={`${styles.headerNavArrow} ${sectionsDropdownOpen ? styles.headerNavArrowOpen : ""}`}
+                >
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+              {sectionsDropdownOpen && (
+                <div className={styles.headerSectionsDropdownMenu}>
+                  {navSections.map((section) => (
+                    <button
+                      key={section.id}
+                      type="button"
+                      className={`${styles.headerSectionsDropdownOption} ${
+                        activeSection === section.id ? styles.headerSectionsDropdownOptionActive : ""
+                      }`}
+                      onClick={() => {
+                        onSectionChange(section.id);
+                        setSectionsDropdownOpen(false);
+                      }}
+                    >
+                      <span className={styles.headerSectionsDropdownIcon}>{section.icon}</span>
+                      <span className={styles.headerSectionsDropdownLabel}>{section.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              className={`${styles.headerNavButton} ${activeSection === "guide" ? styles.headerNavButtonActive : ""}`}
+              onClick={() => onSectionChange("guide")}
+              title="User guide"
+            >
+              <span className={styles.headerNavIcon}>📖</span>
+              <span className={styles.headerNavLabel}>User Guide</span>
+            </button>
+          </div>
+        </div>
+
+        <div className={styles.headerRight}>
+          {isLoading ? (
+            <div className={styles.headerLoading}>Loading...</div>
+          ) : user ? (
+            <div className={styles.headerUser}>
+              <div className={styles.headerAvatar}>
+                {user.picture ? (
+                  <Image
+                    src={user.picture}
+                    alt={user.name || "User"}
+                    width={28}
+                    height={28}
+                    className={styles.avatarImage}
+                  />
+                ) : (
+                  <span className={styles.avatarInitials}>{getInitials(user.name || user.email)}</span>
+                )}
+              </div>
+              <Link href="/api/auth/logout" className={styles.headerSignOut} title="Sign out">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" strokeLinecap="round" />
+                  <polyline points="16 17 21 12 16 7" strokeLinecap="round" strokeLinejoin="round" />
+                  <line x1="21" y1="12" x2="9" y2="12" strokeLinecap="round" />
+                </svg>
+              </Link>
+            </div>
+          ) : (
+            <div className={styles.headerAuth}>
+              <Link href="/login" className={styles.headerLogin}>Log in</Link>
+              <Link href="/register" className={styles.headerSignUp}>Sign up</Link>
+            </div>
+          )}
+          <ThemeToggle theme={theme} onThemeChange={onThemeChange} />
+        </div>
+      </header>
+    </>
+  );
+}
+

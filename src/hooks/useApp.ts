@@ -9,13 +9,10 @@ import { useChat } from "./useChat";
 import { useVision } from "./useVision";
 import { useStructured } from "./useStructured";
 import { useEmbeddings } from "./useEmbeddings";
-import { useTranscription } from "./useTranscription";
 
 export function useApp() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [activeSection, setActiveSection] = useState<string>("chat");
-  const [systemInput, setSystemInput] = useState<string>("");
-  const [appliedSystemPrompt, setAppliedSystemPrompt] = useState<string>("");
 
   const auth = useAuth();
   const model = useModel(activeSection);
@@ -25,12 +22,7 @@ export function useApp() {
     model.systemPrompt ??
     "You are Solo-Start, a concise local-first copilot. Be clear, structured, and brief.";
 
-  useEffect(() => {
-    setAppliedSystemPrompt(model.systemPrompt ?? "");
-    setSystemInput(model.systemPrompt ?? "");
-  }, [model.systemPrompt]);
-
-  const effectiveSystemPrompt = appliedSystemPrompt || defaultSystemPrompt;
+  const effectiveSystemPrompt = defaultSystemPrompt;
 
   const chat = useChat({
     activeSection,
@@ -68,11 +60,6 @@ export function useApp() {
     incrementQueryCount: auth.incrementQueryCount,
   });
 
-  const transcription = useTranscription({
-    isFeatureDisabled: auth.isFeatureDisabled,
-    incrementQueryCount: auth.incrementQueryCount,
-  });
-
   useEffect(() => {
     setTheme("light");
   }, []);
@@ -88,18 +75,12 @@ export function useApp() {
     setTheme,
     activeSection,
     setActiveSection,
-    systemInput,
-    setSystemInput,
-    appliedSystemPrompt,
-    setAppliedSystemPrompt,
-    defaultSystemPrompt,
     auth,
     model,
     vision,
     chat,
     structured,
     embeddings,
-    transcription,
     handleQuickPrompt,
   };
 }

@@ -1,9 +1,12 @@
 "use client";
 
-import React from "react";
-import { Panel } from "../panel";
+import React, { useRef } from "react";
 import { ChatFeed } from "../chat/chat-feed";
 import { ChatMessage } from "../chat/types";
+import { Welcome } from "../hero/welcome";
+import { SectionToggle } from "../section-toggle";
+import { ModelSelector } from "../model-selector";
+import { ModelPreset } from "@/lib/ai/models";
 import styles from "../../app/page.module.css";
 
 interface VisionSectionProps {
@@ -20,6 +23,11 @@ interface VisionSectionProps {
   onVisionFileChange: (file: File | null) => void;
   chatFeedRef: React.RefObject<HTMLDivElement | null>;
   isFeatureDisabled: boolean;
+  modelId: string;
+  onModelChange: (modelId: string) => void;
+  selectedPreset: ModelPreset;
+  activeSection: string;
+  onSectionChange: (section: string) => void;
 }
 
 export function VisionSection({
@@ -36,89 +44,171 @@ export function VisionSection({
   onVisionFileChange,
   chatFeedRef,
   isFeatureDisabled,
+  modelId,
+  onModelChange,
+  selectedPreset,
+  activeSection,
+  onSectionChange,
 }: VisionSectionProps) {
-  const handleEnterSend = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter") {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleEnterSend = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       onSend();
     }
   };
 
+  const handleFileClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const showWelcome = messages.length === 0 && !pending;
+
   return (
-    <Panel
-      title="Vision"
-      caption="Upload an image + prompt"
-      actionSlot={
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <span className={styles.badgeMuted}>{pending ? "Responding..." : "Ready"}</span>
+    <div className={styles.visionSection}>
+      {showWelcome && (
+        <div className={styles.chatWelcome}>
+          <Welcome />
+        </div>
+      )}
+
+      {messages.length > 0 && (
+        <div className={styles.chatHeader}>
           <button
             type="button"
-            className={styles.secondaryButton}
+            className={styles.newChatButton}
             onClick={onReset}
-            disabled={messages.length === 0 && !input.trim() && !visionImage}
+            title="New chat"
           >
-            Clear chat
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            New chat
           </button>
         </div>
-      }
-    >
-      <div className={styles.inputRow}>
-        <label className={styles.fileInput}>
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => onVisionFileChange(e.target.files?.[0] ?? null)}
-            disabled={isFeatureDisabled}
-          />
-          <span>Upload image</span>
-        </label>
-        {visionImage && (
-          <div className={styles.imagePreview}>
+      )}
+
+      <div className={styles.visionImageSection}>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={(e) => onVisionFileChange(e.target.files?.[0] ?? null)}
+          disabled={isFeatureDisabled}
+          style={{ display: "none" }}
+        />
+        {visionImage ? (
+          <div className={styles.visionImagePreview}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={visionImage} alt="Uploaded" />
             <button
               type="button"
-              className={styles.secondaryButton}
+              className={styles.visionImageRemove}
               onClick={() => onVisionFileChange(null)}
+              title="Remove image"
             >
-              Remove
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
             </button>
           </div>
+        ) : (
+          <button
+            type="button"
+            className={styles.visionUploadButton}
+            onClick={handleFileClick}
+            disabled={isFeatureDisabled}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Upload image
+          </button>
         )}
       </div>
+
       <ChatFeed
         messages={messages}
         isProcessing={isProcessing}
         processingText={processingText}
         chatFeedRef={chatFeedRef}
       />
-      <div className={styles.inputRow}>
-        <input
-          className={styles.textInput}
-          value={input}
-          onChange={(e) => onInputChange(e.target.value)}
-          placeholder={isFeatureDisabled ? "Please login to continue..." : "Describe what you want from the image..."}
-          disabled={pending || isFeatureDisabled}
-          onKeyDown={handleEnterSend}
-        />
-        <button
-          type="button"
-          className={styles.primaryButton}
-          onClick={onSend}
-          disabled={pending || !input.trim() || isFeatureDisabled}
-        >
-          {pending ? "Streaming..." : "Send"}
-        </button>
-        <button
-          type="button"
-          className={styles.secondaryButton}
-          onClick={onStop}
-          disabled={!pending}
-        >
-          Stop
-        </button>
+
+      <div className={`${styles.chatInputContainer} ${messages.length === 0 && !pending ? styles.centered : ""}`}>
+        <div className={styles.chatInputWrapper}>
+          <div className={styles.chatInputInner}>
+            <textarea
+              className={styles.chatInput}
+              value={input}
+              onChange={(e) => onInputChange(e.target.value)}
+              placeholder={isFeatureDisabled ? "Please login to continue..." : "Describe what you want from the image..."}
+              disabled={pending || isFeatureDisabled}
+              onKeyDown={handleEnterSend}
+              rows={1}
+            />
+            <div className={styles.chatInputBottomBar}>
+              <div className={styles.chatInputLeftActions}>
+                <button
+                  type="button"
+                  className={styles.visionMediaButton}
+                  onClick={handleFileClick}
+                  disabled={isFeatureDisabled || pending}
+                  title="Add image"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                </button>
+                <SectionToggle activeSection={activeSection} onSectionChange={onSectionChange} />
+              </div>
+              <div className={styles.chatInputRightActions}>
+                <ModelSelector
+                  modelId={modelId}
+                  onModelChange={onModelChange}
+                  activeSection={activeSection}
+                  disabled={pending || isFeatureDisabled}
+                />
+                {pending && (
+                  <button
+                    type="button"
+                    className={styles.chatStopButton}
+                    onClick={onStop}
+                    title="Stop generation"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <rect x="6" y="6" width="12" height="12" />
+                    </svg>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={styles.chatSendButton}
+                  onClick={onSend}
+                  disabled={pending || !input.trim() || isFeatureDisabled}
+                  title="Send message"
+                >
+                  {pending ? (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M12 6v6l4 2" />
+                    </svg>
+                  ) : (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <line x1="22" y1="2" x2="11" y2="13" />
+                      <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                    </svg>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </Panel>
+    </div>
   );
 }
-

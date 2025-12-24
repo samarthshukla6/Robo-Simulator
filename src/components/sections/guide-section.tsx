@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { Panel } from "../panel";
 import styles from "../../app/page.module.css";
 
 interface GuideSectionProps {
@@ -52,16 +51,6 @@ export function GuideSection({ onNavigateToSection }: GuideSectionProps) {
       color: "#10b981",
       gradient: "linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(34, 211, 238, 0.15))",
     },
-    {
-      id: "transcription",
-      icon: "🎙️",
-      title: "Transcription",
-      subtitle: "Audio to text",
-      description: "Upload audio files or record with your microphone. Get accurate transcriptions powered by Whisper.",
-      highlights: ["File upload", "Live recording", "High accuracy"],
-      color: "#ef4444",
-      gradient: "linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(124, 58, 237, 0.15))",
-    },
   ];
 
   const handleCardClick = (sectionId: string) => {
@@ -71,14 +60,14 @@ export function GuideSection({ onNavigateToSection }: GuideSectionProps) {
   };
 
   return (
-    <Panel
-      title="User Guide"
-      caption="Explore all features in seconds"
-      actionSlot={<span className={styles.pill}>Interactive</span>}
-    >
+    <div className={styles.guideSection}>
+      <div className={styles.sectionHeader}>
+        <h2 className={styles.sectionTitle}>User Guide</h2>
+        <span className={styles.pill}>Interactive</span>
+      </div>
       <div className={styles.guideIntro}>
         <p className={styles.guideIntroText}>
-          Solo-Start offers 5 powerful AI features. Click any card below to jump to that section and start using it.
+          Solo-Start offers 4 powerful AI features. Click any card below to jump to that section and start using it.
         </p>
       </div>
       
@@ -139,7 +128,7 @@ export function GuideSection({ onNavigateToSection }: GuideSectionProps) {
           </div>
         </div>
       </div>
-    </Panel>
+    </div>
   );
 }
 

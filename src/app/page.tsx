@@ -2,14 +2,12 @@
 
 import React from "react";
 import { Notification } from "@/components/notification";
-import { Sidebar } from "@/components/sidebar/sidebar";
-import { Hero } from "@/components/hero/hero";
+import { Header } from "@/components/header/header";
 import { GuideSection } from "@/components/sections/guide-section";
 import { ChatSection } from "@/components/sections/chat-section";
 import { VisionSection } from "@/components/sections/vision-section";
 import { StructuredSection } from "@/components/sections/structured-section";
 import { EmbeddingsSection } from "@/components/sections/embeddings-section";
-import { TranscriptionSection } from "@/components/sections/transcription-section";
 import { useApp } from "@/hooks/useApp";
 import styles from "./page.module.css";
 
@@ -19,17 +17,12 @@ export default function Home() {
     setTheme,
     activeSection,
     setActiveSection,
-    systemInput,
-    setSystemInput,
-    appliedSystemPrompt,
-    setAppliedSystemPrompt,
     auth,
     model,
     vision,
     chat,
     structured,
     embeddings,
-    transcription,
     handleQuickPrompt,
   } = useApp();
 
@@ -42,15 +35,6 @@ export default function Home() {
     chat.stop();
   };
 
-  const handleApplySystemPrompt = () => {
-    setAppliedSystemPrompt(systemInput || "");
-  };
-
-  const handleResetSystemPrompt = () => {
-    setSystemInput(model.systemPrompt ?? "");
-    setAppliedSystemPrompt(model.systemPrompt ?? "");
-  };
-
   return (
     <div className={`${styles.page} ${styles[theme]}`}>
       {auth.showOnboardingNotification && (
@@ -60,31 +44,14 @@ export default function Home() {
           type="info"
         />
       )}
-      <div className={styles.shell}>
-        <Sidebar
-          theme={theme}
-          onThemeChange={setTheme}
-          modelId={model.modelId}
-          onModelChange={model.setModelId}
-          activeSection={activeSection}
-          onSectionChange={setActiveSection}
-          modelLoading={model.modelLoading}
-          modelProgress={model.modelProgress}
-        />
-
+      <Header
+        theme={theme}
+        onThemeChange={setTheme}
+        activeSection={activeSection}
+        onSectionChange={setActiveSection}
+      />
+      <div className={styles.mainContainer}>
         <main className={styles.content}>
-          <Hero
-            selectedPreset={model.selectedPreset}
-            modelLoading={model.modelLoading}
-            modelProgress={model.modelProgress}
-            systemInput={systemInput}
-            onSystemInputChange={setSystemInput}
-            onApplySystemPrompt={handleApplySystemPrompt}
-            onResetSystemPrompt={handleResetSystemPrompt}
-            appliedSystemPrompt={appliedSystemPrompt}
-            isFeatureDisabled={auth.isFeatureDisabled}
-          />
-
           {activeSection === "guide" && (
             <GuideSection onNavigateToSection={setActiveSection} />
           )}
@@ -103,6 +70,11 @@ export default function Home() {
               onStop={handleStop}
               chatFeedRef={chat.chatFeedRef}
               isFeatureDisabled={auth.isFeatureDisabled}
+              modelId={model.modelId}
+              onModelChange={model.setModelId}
+              selectedPreset={model.selectedPreset}
+              activeSection={activeSection}
+              onSectionChange={setActiveSection}
             />
           )}
 
@@ -121,6 +93,11 @@ export default function Home() {
               onVisionFileChange={vision.handleVisionFile}
               chatFeedRef={chat.chatFeedRef}
               isFeatureDisabled={auth.isFeatureDisabled}
+              modelId={model.modelId}
+              onModelChange={model.setModelId}
+              selectedPreset={model.selectedPreset}
+              activeSection={activeSection}
+              onSectionChange={setActiveSection}
             />
           )}
 
@@ -138,6 +115,8 @@ export default function Home() {
               onDownload={structured.downloadStructuredJSON}
               copySuccess={structured.copySuccess}
               isFeatureDisabled={auth.isFeatureDisabled}
+              activeSection={activeSection}
+              onSectionChange={setActiveSection}
             />
           )}
 
@@ -161,21 +140,11 @@ export default function Home() {
               storedTexts={embeddings.storedTexts}
               searchResults={embeddings.searchResults}
               isFeatureDisabled={auth.isFeatureDisabled}
+              activeSection={activeSection}
+              onSectionChange={setActiveSection}
             />
           )}
 
-          {activeSection === "transcription" && (
-            <TranscriptionSection
-              transcript={transcription.transcript}
-              transcriptError={transcription.transcriptError}
-              transcriptStatus={transcription.transcriptStatus}
-              recording={transcription.recording}
-              onStartRecording={transcription.startRecording}
-              onStopRecording={transcription.stopRecording}
-              onFileUpload={transcription.runTranscription}
-              isFeatureDisabled={auth.isFeatureDisabled}
-            />
-          )}
         </main>
       </div>
     </div>
