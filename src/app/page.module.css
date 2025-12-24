@@ -2031,10 +2031,15 @@
   overflow-y: auto;
   border-radius: 12px;
   border: 1px solid var(--border);
-  background: var(--panel-strong);
+  background: rgba(16, 24, 40, 0.95);
   backdrop-filter: blur(20px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
   z-index: 10000;
+}
+
+.light .modelSelectorDropdown {
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15);
 }
 
 .modelSelectorOption {
@@ -2047,19 +2052,31 @@
   background: transparent;
   color: var(--text-primary);
   font-size: 13px;
+  font-weight: 500;
   text-align: left;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .modelSelectorOption:hover {
-  background: var(--panel-strong);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+
+.light .modelSelectorOption:hover {
+  background: rgba(15, 23, 42, 0.08);
 }
 
 .modelSelectorOptionActive {
   background: linear-gradient(120deg, rgba(124, 58, 237, 0.15), rgba(34, 211, 238, 0.1));
   color: var(--accent);
-  font-weight: 500;
+  font-weight: 600;
+  opacity: 1;
+}
+
+.light .modelSelectorOptionActive {
+  background: linear-gradient(120deg, rgba(107, 33, 168, 0.12), rgba(8, 145, 178, 0.08));
+  color: var(--accent);
 }
 
 .modelSelectorOptionLabel {
@@ -2194,11 +2211,16 @@
   min-width: 200px;
   border-radius: 12px;
   border: 1px solid var(--border);
-  background: var(--panel-strong);
+  background: rgba(16, 24, 40, 0.95);
   backdrop-filter: blur(20px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
   overflow: hidden;
   z-index: 10000;
+}
+
+.light .sectionToggleDropdown {
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15);
 }
 
 .sectionToggleOption {
@@ -2211,19 +2233,31 @@
   background: transparent;
   color: var(--text-primary);
   font-size: 13px;
+  font-weight: 500;
   text-align: left;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .sectionToggleOption:hover {
-  background: var(--panel-strong);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+
+.light .sectionToggleOption:hover {
+  background: rgba(15, 23, 42, 0.08);
 }
 
 .sectionToggleOptionActive {
   background: linear-gradient(120deg, rgba(124, 58, 237, 0.15), rgba(34, 211, 238, 0.1));
   color: var(--accent);
-  font-weight: 500;
+  font-weight: 600;
+  opacity: 1;
+}
+
+.light .sectionToggleOptionActive {
+  background: linear-gradient(120deg, rgba(107, 33, 168, 0.12), rgba(8, 145, 178, 0.08));
+  color: var(--accent);
 }
 
 .sectionToggleOptionIcon {
