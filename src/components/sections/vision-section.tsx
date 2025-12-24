@@ -3,7 +3,6 @@
 import React, { useRef } from "react";
 import { ChatFeed } from "../chat/chat-feed";
 import { ChatMessage } from "../chat/types";
-import { Welcome } from "../hero/welcome";
 import { SectionToggle } from "../section-toggle";
 import { ModelSelector } from "../model-selector";
 import { ModelPreset } from "@/lib/ai/models";
@@ -68,8 +67,10 @@ export function VisionSection({
   return (
     <div className={styles.visionSection}>
       {showWelcome && (
-        <div className={styles.chatWelcome}>
-          <Welcome />
+        <div className={styles.visionInfo}>
+          <p className={styles.visionInfoText}>
+            Upload images and get local results
+          </p>
         </div>
       )}
 
