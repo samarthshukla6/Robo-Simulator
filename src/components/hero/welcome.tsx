@@ -95,7 +95,7 @@ export function Welcome({
       <div className={styles.welcomeContent}>
         <h1 className={styles.welcomeTitle}>Private AI, Your Way</h1>
         <p className={styles.welcomeSubtitle}>
-          Experience the power of local AI models running directly in your web browser. Private, secure, and completely on-device—no API keys needed.
+          Experience the power of local AI models running directly in your web browser.
         </p>
       </div>
       
