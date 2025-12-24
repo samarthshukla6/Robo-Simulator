@@ -4,7 +4,6 @@ import React, { useState, useRef, useEffect } from "react";
 import styles from "../app/page.module.css";
 
 const navSections = [
-  { id: "guide", label: "User guide", icon: "📖" },
   { id: "chat", label: "Chat (text)", icon: "💬" },
   { id: "vision", label: "Vision", icon: "👁️" },
   { id: "structured", label: "Structured JSON", icon: "📋" },

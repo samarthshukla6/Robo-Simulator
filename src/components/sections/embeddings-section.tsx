@@ -350,7 +350,6 @@ export function EmbeddingsSection({
                 />
                 <div className={styles.chatInputBottomBar}>
                   <div className={styles.chatInputLeftActions}>
-                    <SectionToggle activeSection={activeSection} onSectionChange={onSectionChange} />
                   </div>
                   <div className={styles.chatInputRightActions}>
                     {allEmbeddings.length > 0 && (
