@@ -14,161 +14,43 @@ interface ChatFeedProps {
 }
 
 export function ChatFeed({ messages, isProcessing, processingText, chatFeedRef, modelLoading, modelProgress }: ChatFeedProps) {
-  const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const userScrolledUpRef = useRef(false);
-  const lastScrollTopRef = useRef(0);
-  const lastScrollHeightRef = useRef(0);
-  const isScrollingProgrammaticallyRef = useRef(false);
-  const programmaticScrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const previousMessagesLengthRef = useRef(0);
+  const messageRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
-  // Track user scroll behavior - simpler and more reliable approach
+  // Scroll to latest query when user sends a new message
   useEffect(() => {
     if (!chatFeedRef.current) return;
 
-    const handleScroll = () => {
-      if (!chatFeedRef.current) return;
+    // Check if a new user message was added
+    const currentMessagesLength = messages.length;
+    const lastMessage = messages[messages.length - 1];
+    const isNewUserMessage = 
+      currentMessagesLength > previousMessagesLengthRef.current && 
+      lastMessage?.role === "user";
+
+    if (isNewUserMessage) {
+      // Find the index of the last user message
+      const lastUserMessageIndex = messages.length - 1;
       
-      const { scrollTop, scrollHeight, clientHeight } = chatFeedRef.current;
-      const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
-      const isAtBottom = distanceFromBottom < 50;
-      
-      // If this scroll was triggered programmatically, just update refs
-      // DO NOT change userScrolledUpRef - only user actions should change it
-      if (isScrollingProgrammaticallyRef.current) {
-        isScrollingProgrammaticallyRef.current = false;
-        lastScrollTopRef.current = scrollTop;
-        lastScrollHeightRef.current = scrollHeight;
-        return;
-      }
-      
-      // This is a user-initiated scroll
-      // Simple logic: if user is NOT at bottom, they've scrolled up
-      if (!isAtBottom) {
-        userScrolledUpRef.current = true;
-      } else {
-        // User manually scrolled back to bottom, allow auto-scroll again
-        userScrolledUpRef.current = false;
-      }
-      
-      lastScrollTopRef.current = scrollTop;
-      lastScrollHeightRef.current = scrollHeight;
-    };
-
-    const container = chatFeedRef.current;
-    container.addEventListener('scroll', handleScroll, { passive: true });
-
-    return () => {
-      container.removeEventListener('scroll', handleScroll);
-    };
-  }, [chatFeedRef]);
-
-  // Auto-scroll to bottom when content changes or is being processed
-  useEffect(() => {
-    if (!chatFeedRef.current) return;
-
-    const scrollToBottom = () => {
-      // Don't auto-scroll if user has scrolled up
-      if (userScrolledUpRef.current) {
-        return;
-      }
-
-      if (chatFeedRef.current) {
-        // Double-check user is at bottom before scrolling
-        const { scrollTop, scrollHeight, clientHeight } = chatFeedRef.current;
-        const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
-        
-        // Only scroll if user is at or very near bottom (within 50px)
-        // This ensures we don't force scroll when user has scrolled up
-        if (distanceFromBottom < 50) {
-          // Mark as programmatic scroll before doing it
-          isScrollingProgrammaticallyRef.current = true;
+      // Scroll to that message so it appears at the top
+      // Use a small delay to ensure DOM is updated
+      setTimeout(() => {
+        const messageElement = messageRefs.current.get(lastUserMessageIndex);
+        if (messageElement && chatFeedRef.current) {
+          const container = chatFeedRef.current;
+          const containerRect = container.getBoundingClientRect();
+          const messageRect = messageElement.getBoundingClientRect();
           
-          // Clear any existing timeout for programmatic scroll flag
-          if (programmaticScrollTimeoutRef.current) {
-            clearTimeout(programmaticScrollTimeoutRef.current);
-          }
+          // Calculate scroll position: current scroll + (message top relative to container top)
+          const scrollTop = container.scrollTop + (messageRect.top - containerRect.top);
           
-          chatFeedRef.current.scrollTop = chatFeedRef.current.scrollHeight;
-          lastScrollTopRef.current = chatFeedRef.current.scrollTop;
-          lastScrollHeightRef.current = chatFeedRef.current.scrollHeight;
-          
-          // Reset the flag after a short delay to allow scroll event to process
-          programmaticScrollTimeoutRef.current = setTimeout(() => {
-            isScrollingProgrammaticallyRef.current = false;
-          }, 50);
+          container.scrollTop = scrollTop;
         }
-      }
-    };
-
-    // Clear any existing timeout
-    if (scrollTimeoutRef.current) {
-      clearTimeout(scrollTimeoutRef.current);
+      }, 10);
     }
 
-    // Use requestAnimationFrame for smooth scrolling during streaming
-    const rafId = requestAnimationFrame(() => {
-      scrollToBottom();
-      // Also set a small timeout to ensure scroll happens after DOM updates
-      scrollTimeoutRef.current = setTimeout(scrollToBottom, 50);
-    });
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      if (scrollTimeoutRef.current) {
-        clearTimeout(scrollTimeoutRef.current);
-      }
-      if (programmaticScrollTimeoutRef.current) {
-        clearTimeout(programmaticScrollTimeoutRef.current);
-      }
-    };
-  }, [messages, isProcessing, modelLoading, chatFeedRef]);
-
-  // Additional effect to handle continuous scrolling during streaming
-  useEffect(() => {
-    if (!isProcessing || !chatFeedRef.current) return;
-
-    const interval = setInterval(() => {
-      // Completely stop auto-scrolling if user has scrolled up
-      if (userScrolledUpRef.current) {
-        return;
-      }
-
-      if (chatFeedRef.current) {
-        const { scrollTop, scrollHeight, clientHeight } = chatFeedRef.current;
-        const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
-        
-        // Only auto-scroll if user is at the bottom (within 50px)
-        // This ensures we don't force scroll when user has scrolled up
-        const isNearBottom = distanceFromBottom < 50;
-        
-        if (isNearBottom) {
-          // Mark as programmatic scroll before doing it
-          isScrollingProgrammaticallyRef.current = true;
-          
-          // Clear any existing timeout for programmatic scroll flag
-          if (programmaticScrollTimeoutRef.current) {
-            clearTimeout(programmaticScrollTimeoutRef.current);
-          }
-          
-          chatFeedRef.current.scrollTop = scrollHeight;
-          lastScrollTopRef.current = chatFeedRef.current.scrollTop;
-          lastScrollHeightRef.current = chatFeedRef.current.scrollHeight;
-          
-          // Reset the flag after a short delay to allow scroll event to process
-          programmaticScrollTimeoutRef.current = setTimeout(() => {
-            isScrollingProgrammaticallyRef.current = false;
-          }, 50);
-        }
-      }
-    }, 100);
-
-    return () => {
-      clearInterval(interval);
-      if (programmaticScrollTimeoutRef.current) {
-        clearTimeout(programmaticScrollTimeoutRef.current);
-      }
-    };
-  }, [isProcessing, chatFeedRef]);
+    previousMessagesLengthRef.current = currentMessagesLength;
+  }, [messages, chatFeedRef]);
 
   function renderMessages() {
     if (messages.length === 0 && !isProcessing && !modelLoading) {
@@ -182,6 +64,13 @@ export function ChatFeed({ messages, isProcessing, processingText, chatFeedRef, 
           return (
             <div 
               key={`${m.role}-${i}`} 
+              ref={(el) => {
+                if (el) {
+                  messageRefs.current.set(i, el);
+                } else {
+                  messageRefs.current.delete(i);
+                }
+              }}
               className={`${styles.messageRow} ${isUser ? styles.messageRowUser : styles.messageRowAssistant}`}
             >
               {!isUser && (
