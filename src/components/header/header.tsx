@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useUser } from "@auth0/nextjs-auth0/client";
+import { useAuth0 } from "@/lib/auth0/auth0-context";
 import { ThemeToggle } from "../theme-toggle";
 import styles from "../../app/page.module.css";
 
@@ -31,7 +31,7 @@ function getInitials(name: string | undefined | null): string {
 }
 
 export function Header({ theme, onThemeChange, activeSection, onSectionChange }: HeaderProps) {
-  const { user, isLoading } = useUser();
+  const { user, isLoading, logout } = useAuth0();
   const [sectionsDropdownOpen, setSectionsDropdownOpen] = useState(false);
   const sectionsDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -125,13 +125,17 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
                   <span className={styles.avatarInitials}>{getInitials(user.name || user.email)}</span>
                 )}
               </div>
-              <Link href="/api/auth/logout" className={styles.headerSignOut} title="Sign out">
+              <button
+                onClick={() => logout({ returnTo: window.location.origin })}
+                className={styles.headerSignOut}
+                title="Sign out"
+              >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" strokeLinecap="round" />
                   <polyline points="16 17 21 12 16 7" strokeLinecap="round" strokeLinejoin="round" />
                   <line x1="21" y1="12" x2="9" y2="12" strokeLinecap="round" />
                 </svg>
-              </Link>
+              </button>
             </div>
           ) : (
             <div className={styles.headerAuth}>

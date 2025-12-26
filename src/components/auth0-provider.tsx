@@ -1,8 +1,12 @@
 'use client';
 
-import { UserProvider } from '@auth0/nextjs-auth0/client';
+import { Auth0Provider as CustomAuth0Provider } from '@/lib/auth0/auth0-context';
+import { ReactNode } from 'react';
 
-export function Auth0Provider({ children }: { children: React.ReactNode }) {
-  return <UserProvider>{children}</UserProvider>;
+interface Auth0ProviderProps {
+  children: ReactNode;
 }
 
+export function Auth0Provider({ children }: Auth0ProviderProps) {
+  return <CustomAuth0Provider>{children}</CustomAuth0Provider>;
+}
