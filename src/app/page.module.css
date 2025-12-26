@@ -1413,6 +1413,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.headerAvatar:hover {
+  background: var(--panel);
+  transform: scale(1.05);
 }
 
 .avatarImage {

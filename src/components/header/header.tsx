@@ -112,7 +112,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
             <div className={styles.headerLoading}>Loading...</div>
           ) : user ? (
             <div className={styles.headerUser}>
-              <div className={styles.headerAvatar}>
+              <Link href="/profile" className={styles.headerAvatar} title="View profile">
                 {user.picture ? (
                   <Image
                     src={user.picture}
@@ -124,7 +124,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
                 ) : (
                   <span className={styles.avatarInitials}>{getInitials(user.name || user.email)}</span>
                 )}
-              </div>
+              </Link>
               <Link href="/api/auth/logout" className={styles.headerSignOut} title="Sign out">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" strokeLinecap="round" />
