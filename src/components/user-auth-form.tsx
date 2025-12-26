@@ -16,8 +16,6 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
 
   async function handleEmailLogin() {
     setIsLoading(true);
-    // Use Auth0 SPA SDK login method with prompt=login to force showing login form
-    // This ensures users always see the login screen to manually enter credentials
     await loginWithRedirect({
       authorizationParams: {
         connection: defaultConnection,
@@ -28,7 +26,6 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
 
   async function onSignInGithub() {
     setIsGitHubLoading(true);
-    // Use Auth0 SPA SDK login method with GitHub connection
     await loginWithRedirect({
       authorizationParams: {
         connection: 'github',
@@ -38,7 +35,6 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
 
   async function onSignInGoogle() {
     setIsGoogleLoading(true);
-    // Use Auth0 SPA SDK login method with Google connection
     await loginWithRedirect({
       authorizationParams: {
         connection: 'google-oauth2',

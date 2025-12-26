@@ -34,6 +34,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
   const { user, isLoading, logout } = useAuth0();
   const [sectionsDropdownOpen, setSectionsDropdownOpen] = useState(false);
   const sectionsDropdownRef = useRef<HTMLDivElement>(null);
+  const [imageError, setImageError] = useState(false);
 
   const currentSection = navSections.find((s) => s.id === activeSection) || (activeSection === "home" ? navSections[0] : navSections[0]);
 
@@ -52,6 +53,11 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [sectionsDropdownOpen]);
+
+  // Reset image error when user changes
+  useEffect(() => {
+    setImageError(false);
+  }, [user?.picture]);
 
   return (
     <>
@@ -113,22 +119,25 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
           ) : user ? (
             <div className={styles.headerUser}>
               <div className={styles.headerAvatar}>
-                {user.picture ? (
+                {user.picture && !imageError ? (
                   <Image
                     src={user.picture}
                     alt={user.name || "User"}
                     width={28}
                     height={28}
                     className={styles.avatarImage}
+                    onError={() => setImageError(true)}
                   />
                 ) : (
                   <span className={styles.avatarInitials}>{getInitials(user.name || user.email)}</span>
                 )}
               </div>
               <button
+                type="button"
                 onClick={() => logout({ returnTo: window.location.origin })}
                 className={styles.headerSignOut}
                 title="Sign out"
+                style={{ background: 'none', border: 'none', cursor: 'pointer' }}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" strokeLinecap="round" />

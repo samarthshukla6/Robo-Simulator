@@ -14,19 +14,19 @@ export function UserSignupForm({ className, ...props }: UserSignupFormProps) {
 
   const defaultConnection = process.env.NEXT_PUBLIC_AUTH0_CONNECTION || 'Username-Password-Authentication';
 
-  async function handleEmailSignup() {
-    setIsLoading(true);
-    // Set flag to indicate user is signing up
+  const setSigningUpFlag = () => {
     try {
       if (typeof window !== 'undefined') {
         sessionStorage.setItem('is_signing_up', 'true');
       }
-    } catch (error) {
+    } catch {
       // sessionStorage might be disabled, continue anyway
-      console.warn('sessionStorage not available:', error);
     }
-    // Use Auth0 SPA SDK login method with screen_hint=signup
-    // screen_hint=signup tells Auth0 to show the signup screen instead of login
+  };
+
+  async function handleEmailSignup() {
+    setIsLoading(true);
+    setSigningUpFlag();
     await loginWithRedirect({
       authorizationParams: {
         connection: defaultConnection,
@@ -37,16 +37,7 @@ export function UserSignupForm({ className, ...props }: UserSignupFormProps) {
 
   async function onSignUpGithub() {
     setIsGitHubLoading(true);
-    // Set flag to indicate user is signing up
-    try {
-      if (typeof window !== 'undefined') {
-        sessionStorage.setItem('is_signing_up', 'true');
-      }
-    } catch (error) {
-      // sessionStorage might be disabled, continue anyway
-      console.warn('sessionStorage not available:', error);
-    }
-    // Use Auth0 SPA SDK login method with GitHub connection
+    setSigningUpFlag();
     await loginWithRedirect({
       authorizationParams: {
         connection: 'github',
@@ -57,16 +48,7 @@ export function UserSignupForm({ className, ...props }: UserSignupFormProps) {
 
   async function onSignUpGoogle() {
     setIsGoogleLoading(true);
-    // Set flag to indicate user is signing up
-    try {
-      if (typeof window !== 'undefined') {
-        sessionStorage.setItem('is_signing_up', 'true');
-      }
-    } catch (error) {
-      // sessionStorage might be disabled, continue anyway
-      console.warn('sessionStorage not available:', error);
-    }
-    // Use Auth0 SPA SDK login method with Google connection
+    setSigningUpFlag();
     await loginWithRedirect({
       authorizationParams: {
         connection: 'google-oauth2',

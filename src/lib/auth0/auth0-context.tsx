@@ -21,7 +21,6 @@ interface Auth0ProviderProps {
 }
 
 let auth0Client: Auth0Client | null = null;
-let isHandlingCallback = false;
 
 export function Auth0Provider({ children }: Auth0ProviderProps) {
   const [user, setUser] = useState<User | null | undefined>(undefined);
@@ -40,7 +39,6 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
       const url = new URL(issuerBaseUrl);
       domain = url.hostname;
     } catch {
-      // If it's not a valid URL, assume it's already a domain
       domain = issuerBaseUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
     }
   }
@@ -49,7 +47,6 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
   const audience = process.env.NEXT_PUBLIC_AUTH0_AUDIENCE;
   const redirectUri = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000';
 
-  // Initialize Auth0Client
   useEffect(() => {
     if (!domain || !clientId) {
       console.error('Auth0 configuration is missing. Please set NEXT_PUBLIC_AUTH0_DOMAIN (or NEXT_PUBLIC_AUTH0_ISSUER_BASE_URL) and NEXT_PUBLIC_AUTH0_CLIENT_ID');
@@ -59,7 +56,6 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
 
     const initAuth0 = async () => {
       try {
-        // Create or reuse existing client instance
         if (!auth0Client) {
           auth0Client = await createAuth0Client({
             domain,
@@ -74,107 +70,43 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
           });
         }
 
-        // Check if we're handling a callback by checking URL parameters
         const urlParams = new URLSearchParams(window.location.search);
         const hasCode = urlParams.has('code');
         const hasState = urlParams.has('state');
         const hasError = urlParams.has('error');
 
         if (hasError) {
-          // Handle error from Auth0
           const errorDescription = urlParams.get('error_description') || urlParams.get('error');
-          console.error('Auth0 error:', errorDescription);
           setError(new Error(errorDescription || 'Authentication failed'));
           setUser(null);
-          // Clean up URL
           router.replace(window.location.pathname);
-        } else if (hasCode && hasState && !isHandlingCallback) {
-          // We're handling a callback - set flag to prevent multiple attempts
-          isHandlingCallback = true;
-          
-          // Log callback details for debugging
-          const code = urlParams.get('code');
-          const state = urlParams.get('state');
-          console.log('Handling Auth0 callback:', {
-            hasCode: !!code,
-            hasState: !!state,
-            redirectUri,
-            domain,
-            clientId: clientId.substring(0, 10) + '...',
-          });
-          
+        } else if (hasCode && hasState) {
           try {
-            // Use the SDK's method to check if we can handle the callback
             const appState = await auth0Client.handleRedirectCallback();
-            
-            console.log('Callback handled successfully');
-            
-            // Get user after successful callback
             const authenticatedUser = await auth0Client.getUser();
             setUser(authenticatedUser || null);
-            
-            // Clean up URL parameters and navigate
             const targetPath = appState?.appState?.returnTo || '/';
             router.replace(targetPath);
           } catch (callbackError: any) {
-            console.error('Error handling redirect callback:', {
-              error: callbackError,
-              message: callbackError?.message,
-              error_description: callbackError?.error_description,
-              error_code: callbackError?.error,
-              stack: callbackError?.stack,
-            });
+            console.error('Error handling redirect callback:', callbackError);
+            router.replace(window.location.pathname);
             
-            // Log the full error details
-            if (callbackError?.error_description) {
-              console.error('Auth0 error description:', callbackError.error_description);
-            }
-            
-            // If it's an unauthorized error, it might mean:
-            // 1. The redirect_uri doesn't match what's in Auth0 dashboard
-            // 2. The state doesn't match (already processed)
-            // 3. The code has expired
-            if (callbackError?.error === 'unauthorized' || callbackError?.message?.includes('Unauthorized')) {
-              console.warn('Unauthorized error - possible causes:');
-              console.warn('1. redirect_uri mismatch - check Auth0 dashboard');
-              console.warn('2. Callback already processed');
-              console.warn('3. Code expired');
-              console.warn('Current redirect_uri:', redirectUri);
-              console.warn('Make sure this EXACT URL is in Auth0 Allowed Callback URLs');
-              
-              // Clean up URL first
-              router.replace(window.location.pathname);
-              
-              // Then check if user is authenticated (might have succeeded before error)
-              try {
-                const isAuthenticated = await auth0Client.isAuthenticated();
-                if (isAuthenticated) {
-                  console.log('User is authenticated despite callback error');
-                  const authenticatedUser = await auth0Client.getUser();
-                  setUser(authenticatedUser || null);
-                } else {
-                  console.warn('User is not authenticated');
-                  setUser(null);
-                  // Set a more helpful error message
-                  setError(new Error(`Authentication failed: ${callbackError?.error_description || 'Unauthorized. Please check that your redirect_uri (${redirectUri}) exactly matches the one in your Auth0 dashboard.'}`));
-                }
-              } catch (checkError) {
-                console.error('Error checking authentication status:', checkError);
+            // Check if user is authenticated despite the error
+            try {
+              const isAuthenticated = await auth0Client.isAuthenticated();
+              if (isAuthenticated) {
+                const authenticatedUser = await auth0Client.getUser();
+                setUser(authenticatedUser || null);
+              } else {
                 setUser(null);
-                setError(new Error(`Authentication failed: ${callbackError?.error_description || 'Unauthorized'}`));
+                setError(new Error(callbackError?.error_description || 'Authentication failed'));
               }
-            } else {
-              setError(callbackError as Error);
-              // Clean up URL
-              router.replace(window.location.pathname);
+            } catch {
               setUser(null);
+              setError(new Error('Authentication failed'));
             }
-          } finally {
-            // Reset flag after callback handling attempt
-            isHandlingCallback = false;
           }
         } else {
-          // Not a callback, check if user is already authenticated
           const isAuthenticated = await auth0Client.isAuthenticated();
           if (isAuthenticated) {
             const authenticatedUser = await auth0Client.getUser();
@@ -200,21 +132,13 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
       throw new Error('Auth0 client not initialized');
     }
     
-    // Ensure redirect_uri is consistent with initialization
-    const loginOptions = {
+    await auth0Client.loginWithRedirect({
       ...options,
       authorizationParams: {
         ...options?.authorizationParams,
-        redirect_uri: redirectUri, // Always use the same redirect_uri
+        redirect_uri: redirectUri,
       },
-    };
-    
-    console.log('Initiating login with redirect:', {
-      redirect_uri: redirectUri,
-      connection: loginOptions?.authorizationParams?.connection,
     });
-    
-    await auth0Client.loginWithRedirect(loginOptions);
   };
 
   const logout = async (options?: any) => {
@@ -253,4 +177,3 @@ export function useAuth0(): Auth0ContextType {
   }
   return context;
 }
-
