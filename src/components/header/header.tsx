@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useAuth0 } from "@/lib/auth0/auth0-context";
 import { ThemeToggle } from "../theme-toggle";
+import { ProfileModal } from "../profile/profile-modal";
 import styles from "../../app/page.module.css";
 
 const navSections = [
@@ -35,6 +36,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
   const [sectionsDropdownOpen, setSectionsDropdownOpen] = useState(false);
   const sectionsDropdownRef = useRef<HTMLDivElement>(null);
   const [imageError, setImageError] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
 
   const currentSection = navSections.find((s) => s.id === activeSection) || (activeSection === "home" ? navSections[0] : navSections[0]);
 
@@ -61,6 +63,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
 
   return (
     <>
+      <ProfileModal isOpen={profileModalOpen} onClose={() => setProfileModalOpen(false)} theme={theme} />
       <header className={styles.header}>
         <div className={styles.headerLeft}>
           <div className={styles.headerLogo}>
@@ -118,7 +121,14 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
             <div className={styles.headerLoading}>Loading...</div>
           ) : user ? (
             <div className={styles.headerUser}>
-              <div className={styles.headerAvatar}>
+              <button
+                type="button"
+                onClick={() => setProfileModalOpen(true)}
+                className={styles.headerAvatar}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                title="View profile"
+                aria-label="View profile"
+              >
                 {user.picture && !imageError ? (
                   <Image
                     src={user.picture}
@@ -131,7 +141,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
                 ) : (
                   <span className={styles.avatarInitials}>{getInitials(user.name || user.email)}</span>
                 )}
-              </div>
+              </button>
               <button
                 type="button"
                 onClick={() => logout({ returnTo: window.location.origin })}
