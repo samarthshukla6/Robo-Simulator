@@ -149,18 +149,11 @@ export function useChat({
         );
       }
 
-      if (process.env.NODE_ENV === 'development') {
-        console.log("[Vision Model] Initializing with WebGPU device for optimal performance");
-      }
       model = transformersJS(selectedPreset.modelId, {
         isVisionModel: true,
         device: "webgpu",
         worker: transformersJSWorkerRef.current,
       });
-      
-      if (process.env.NODE_ENV === 'development') {
-        console.log("[Vision Model] Model initialized, device:", "webgpu");
-      }
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (model as any).modelId = selectedPreset.modelId;

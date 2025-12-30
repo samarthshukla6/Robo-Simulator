@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { SectionToggle } from "../section-toggle";
 import { Loader3D } from "../loader-3d";
 import styles from "../../app/page.module.css";

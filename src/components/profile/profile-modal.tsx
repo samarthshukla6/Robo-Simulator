@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useProfile } from "@/hooks/useProfile";
 import styles from "./profile-modal.module.css";
@@ -22,6 +22,14 @@ export function ProfileModal({ isOpen, onClose, theme = "dark" }: ProfileModalPr
     return () => setMounted(false);
   }, []);
 
+  const handleClose = useCallback(() => {
+    setIsClosing(true);
+    setTimeout(() => {
+      onClose();
+      setIsClosing(false);
+    }, 200);
+  }, [onClose]);
+
   // Fetch profile when modal opens
   useEffect(() => {
     if (isOpen && !profile && !loading) {
@@ -31,37 +39,29 @@ export function ProfileModal({ isOpen, onClose, theme = "dark" }: ProfileModalPr
 
   // Handle ESC key to close
   useEffect(() => {
+    if (!isOpen) return;
+
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
+      if (e.key === "Escape") {
         handleClose();
       }
     };
 
-    if (isOpen) {
-      document.addEventListener("keydown", handleEscape);
-      document.body.style.overflow = "hidden";
-      setIsClosing(false);
-    }
+    document.addEventListener("keydown", handleEscape);
+    document.body.style.overflow = "hidden";
+    setIsClosing(false);
 
     return () => {
       document.removeEventListener("keydown", handleEscape);
       document.body.style.overflow = "unset";
     };
-  }, [isOpen]);
+  }, [isOpen, handleClose]);
 
   // Handle click outside to close
   const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget) {
       handleClose();
     }
-  };
-
-  const handleClose = () => {
-    setIsClosing(true);
-    setTimeout(() => {
-      onClose();
-      setIsClosing(false);
-    }, 200);
   };
 
   if (!isOpen || !mounted) return null;
@@ -546,7 +546,7 @@ export function ProfileModal({ isOpen, onClose, theme = "dark" }: ProfileModalPr
                           No organizations found
                         </p>
                         <p className={styles.emptyStateDescription}>
-                          You haven't joined any organizations yet
+                          You haven&apos;t joined any organizations yet
                         </p>
                 </div>
               )}

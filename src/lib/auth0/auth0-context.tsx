@@ -1,16 +1,16 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { createAuth0Client, Auth0Client, User } from '@auth0/auth0-spa-js';
+import { createAuth0Client, Auth0Client, User, RedirectLoginOptions, LogoutOptions, GetTokenSilentlyOptions } from '@auth0/auth0-spa-js';
 import { useRouter } from 'next/navigation';
 
 interface Auth0ContextType {
   user: User | null | undefined;
   isLoading: boolean;
   isAuthenticated: boolean;
-  loginWithRedirect: (options?: any) => Promise<void>;
-  logout: (options?: any) => Promise<void>;
-  getAccessTokenSilently: (options?: any) => Promise<string>;
+  loginWithRedirect: (options?: RedirectLoginOptions) => Promise<void>;
+  logout: (options?: LogoutOptions) => Promise<void>;
+  getAccessTokenSilently: (options?: GetTokenSilentlyOptions) => Promise<string>;
   error: Error | null;
 }
 
@@ -87,7 +87,7 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
             setUser(authenticatedUser || null);
             const targetPath = appState?.appState?.returnTo || '/';
             router.replace(targetPath);
-          } catch (callbackError: any) {
+          } catch (callbackError: unknown) {
             console.error('Error handling redirect callback:', callbackError);
             router.replace(window.location.pathname);
             
@@ -99,7 +99,10 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
                 setUser(authenticatedUser || null);
               } else {
                 setUser(null);
-                setError(new Error(callbackError?.error_description || 'Authentication failed'));
+                const errorMessage = callbackError && typeof callbackError === 'object' && 'error_description' in callbackError
+                  ? String(callbackError.error_description)
+                  : 'Authentication failed';
+                setError(new Error(errorMessage));
               }
             } catch {
               setUser(null);
@@ -127,7 +130,7 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
     initAuth0();
   }, [domain, clientId, audience, redirectUri, router]);
 
-  const loginWithRedirect = async (options?: any) => {
+  const loginWithRedirect = async (options?: RedirectLoginOptions) => {
     if (!auth0Client) {
       throw new Error('Auth0 client not initialized');
     }
@@ -141,7 +144,7 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
     });
   };
 
-  const logout = async (options?: any) => {
+  const logout = async (options?: LogoutOptions) => {
     if (!auth0Client) {
       throw new Error('Auth0 client not initialized');
     }
@@ -149,12 +152,21 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
     await auth0Client.logout(options);
   };
 
-  const getAccessTokenSilently = async (options?: any): Promise<string> => {
+  const getAccessTokenSilently = async (options?: GetTokenSilentlyOptions): Promise<string> => {
     if (!auth0Client) {
       throw new Error('Auth0 client not initialized');
     }
     const token = await auth0Client.getTokenSilently(options);
-    return typeof token === 'string' ? token : token.access_token;
+    if (typeof token === 'string') {
+      return token;
+    }
+    if (token && typeof token === 'object') {
+      const tokenObj = token as { access_token?: string };
+      if (tokenObj.access_token) {
+        return tokenObj.access_token;
+      }
+    }
+    throw new Error('Failed to retrieve access token');
   };
 
   const value: Auth0ContextType = {

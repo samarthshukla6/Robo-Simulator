@@ -1,6 +1,4 @@
 "use client";
-
-import React from "react";
 import { SectionToggle } from "../section-toggle";
 import { ModelPreset } from "@/lib/ai/models";
 import { Loader3D } from "../loader-3d";

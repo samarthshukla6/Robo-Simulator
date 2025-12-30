@@ -144,7 +144,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
               </button>
               <button
                 type="button"
-                onClick={() => logout({ returnTo: window.location.origin })}
+                onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}
                 className={styles.headerSignOut}
                 title="Sign out"
                 style={{ background: 'none', border: 'none', cursor: 'pointer' }}

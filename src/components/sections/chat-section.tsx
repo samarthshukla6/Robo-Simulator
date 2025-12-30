@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { ChatFeed } from "../chat/chat-feed";
 import { ChatMessage } from "../chat/types";
 import { Welcome } from "../hero/welcome";
