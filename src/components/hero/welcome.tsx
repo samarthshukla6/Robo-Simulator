@@ -56,9 +56,9 @@ export function Welcome({
   };
 
   const firstName = getFirstName();
-  const personalizedPlaceholder = firstName 
-    ? `Hello ${firstName}, How can I HELP YOU TODAY?`
-    : "How can I help you today?";
+  // const personalizedPlaceholder = firstName 
+  //   ? `Hello ${firstName}, How can I HELP YOU TODAY?`
+  //   : "How can I help you today?";
 
   const handleEnterSend = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey) {
