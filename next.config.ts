@@ -26,14 +26,15 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   
-  // Exclude large AI packages from output file tracing (Next.js 15.5.9+)
-  // This prevents these packages from being included in the serverless function package size calculation
-  // Note: Packages are still available at runtime from node_modules (installed by Vercel)
-  // Dynamic imports in API routes will load these packages from node_modules at runtime
+  // Exclude large AI packages from file tracing to keep serverless function size manageable
+  // Embeddings now run client-side in the browser, so server-side exclusions are safe
   outputFileTracingExcludes: {
     '*': [
+      // Exclude @built-in-ai - dynamically imported, models downloaded at runtime
       'node_modules/@built-in-ai/**',
+      // Exclude @huggingface from server bundle - embeddings run client-side in browser
       'node_modules/@huggingface/**',
+      // Exclude other non-essential packages
       'node_modules/@mlc-ai/**',
       'node_modules/@napi-rs/**',
       'node_modules/@tybys/**',
@@ -41,11 +42,37 @@ const nextConfig: NextConfig = {
       'node_modules/@emnapi/**',
     ],
   },
+
+  // Webpack configuration for browser transformers.js
+  // Aliases Node.js-specific modules that aren't needed in the browser
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+      // Browser-specific webpack config for transformers.js
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        // Disable Node.js-specific modules in browser
+        'sharp': false,
+        'onnxruntime-node': false,
+        'canvas': false,
+      };
+
+      // Handle @huggingface/transformers in browser
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        path: false,
+        crypto: false,
+      };
+    }
+    return config;
+  },
   
-  // Note: We rely on dynamic imports in API routes + outputFileTracingExcludes
-  // Dynamic imports prevent bundling at build time
-  // outputFileTracingExcludes prevents packages from being included in serverless function size
-  // No webpack externals needed - they cause issues with client-side SSR code
+  // Strategy for embeddings (client-side approach):
+  // 1. Embeddings run entirely in the browser using @huggingface/transformers
+  // 2. Models are downloaded and cached in browser's IndexedDB/cache
+  // 3. No server-side bundle size issues - everything runs client-side
+  // 4. @huggingface/transformers is excluded from server bundle but available in browser
+  // 5. Better user experience - models cached locally after first download
   
   // Security headers
   async headers() {
