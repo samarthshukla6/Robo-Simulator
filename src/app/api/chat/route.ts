@@ -1,5 +1,4 @@
 import { streamText } from "ai";
-import { transformersJS } from "@built-in-ai/transformers-js";
 import { MODEL_PRESETS, buildDomainSystemPrompt } from "@/lib/ai/models";
 
 export const runtime = "nodejs";
@@ -44,6 +43,9 @@ export async function POST(req: Request) {
     }
   }
 
+  // Dynamic import to prevent bundling large transformers.js package
+  // This loads the package at runtime instead of bundling it, reducing serverless function size
+  const { transformersJS } = await import("@built-in-ai/transformers-js");
   const model = transformersJS(preset.modelId, {
     isVisionModel: preset.isVision ?? false,
     device: "cpu", // stabilize server inference (avoid WebGPU shape issues)

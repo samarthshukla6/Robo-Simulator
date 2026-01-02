@@ -46,7 +46,9 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
   
   const clientId = process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID || '';
   const audience = process.env.NEXT_PUBLIC_AUTH0_AUDIENCE;
-  const redirectUri = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000';
+  const redirectUri = typeof window !== 'undefined' 
+    ? window.location.origin 
+    : (process.env.NEXT_PUBLIC_AUTH0_BASE_URL || process.env.AUTH0_BASE_URL || 'http://localhost:3000');
 
   useEffect(() => {
     if (!domain || !clientId) {

@@ -39,3 +39,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.env*.local
+.env.production
+
+# AI model caches
+.cache/
+*.cache
+**/.cache/
+**/models/
+**/model-cache/
+~/.cache/huggingface/
