@@ -55,21 +55,23 @@ export function useChat({
   const previousSectionRef = useRef<string>(activeSection);
 
   const resetChat = useCallback(() => {
-    if (streamController) {
-      streamController.abort();
-      setStreamController(null);
-    }
+    setStreamController((current) => {
+      if (current) {
+        current.abort();
+      }
+      return null;
+    });
     setPending(false);
     setMessages([]);
     setInput("");
-  }, [streamController]);
+  }, []);
 
-  // Reset chat when switching between chat and vision sections
+  // Reset chat when switching between home and vision sections
   useEffect(() => {
     const previous = previousSectionRef.current;
     if (
-      (previous === "chat" && activeSection === "vision") ||
-      (previous === "vision" && activeSection === "chat")
+      (previous === "home" && activeSection === "vision") ||
+      (previous === "vision" && activeSection === "home")
     ) {
       resetChat();
     }
@@ -149,18 +151,11 @@ export function useChat({
         );
       }
 
-      if (process.env.NODE_ENV === 'development') {
-        console.log("[Vision Model] Initializing with WebGPU device for optimal performance");
-      }
       model = transformersJS(selectedPreset.modelId, {
         isVisionModel: true,
         device: "webgpu",
         worker: transformersJSWorkerRef.current,
       });
-      
-      if (process.env.NODE_ENV === 'development') {
-        console.log("[Vision Model] Model initialized, device:", "webgpu");
-      }
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (model as any).modelId = selectedPreset.modelId;

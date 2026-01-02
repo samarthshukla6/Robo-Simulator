@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
-import { Panel } from "../panel";
+import { SectionToggle } from "../section-toggle";
+import { Loader3D } from "../loader-3d";
+import { SendIcon, LoadingIcon, CloseIcon } from "../icons";
 import styles from "../../app/page.module.css";
 
 interface EmbeddingsSectionProps {
@@ -23,6 +24,8 @@ interface EmbeddingsSectionProps {
   storedTexts: Array<{ id: string; text: string; embedding: number[]; timestamp: number }>;
   searchResults: Array<{ text: string; similarity: number; id: string }>;
   isFeatureDisabled: boolean;
+  activeSection: string;
+  onSectionChange: (section: string) => void;
 }
 
 export function EmbeddingsSection({
@@ -44,12 +47,15 @@ export function EmbeddingsSection({
   storedTexts,
   searchResults,
   isFeatureDisabled,
+  activeSection,
+  onSectionChange,
 }: EmbeddingsSectionProps) {
   return (
-    <Panel
-      title="Embeddings"
-      caption="Semantic search, comparison & visualization"
-    >
+    <div className={styles.embeddingsSection}>
+      <div className={styles.sectionHeader}>
+        <h2 className={styles.sectionTitle}>Embeddings</h2>
+        <span className={styles.badgeMuted}>Semantic search, comparison & visualization</span>
+      </div>
       {/* Tab Navigation */}
       <div className={styles.tabContainer}>
         <button
@@ -82,24 +88,44 @@ export function EmbeddingsSection({
             Enter multiple texts (one per line) to generate embeddings and compare their similarity. 
             Similarity scores range from -1 (opposite) to 1 (identical).
           </p>
-          <textarea
-            className={styles.textArea}
-            value={embedText}
-            onChange={(e) => onEmbedTextChange(e.target.value)}
-            disabled={isFeatureDisabled}
-            placeholder={isFeatureDisabled ? "Please login to continue..." : "The cat sat on the mat\nA feline rested on a rug\nDogs are loyal pets"}
-            rows={6}
-          />
-          <div className={styles.inputRow}>
-            <button 
-              type="button" 
-              className={styles.primaryButton} 
-              onClick={onRunEmbeddings} 
-              disabled={isFeatureDisabled || embedLoading}
-            >
-              {embedLoading ? "Processing..." : "Compare"}
-            </button>
+          <div className={styles.chatInputContainer}>
+            <div className={styles.chatInputWrapper}>
+              <div className={styles.chatInputInner}>
+                <textarea
+                  className={styles.chatInput}
+                  value={embedText}
+                  onChange={(e) => onEmbedTextChange(e.target.value)}
+                  disabled={isFeatureDisabled}
+                  placeholder={isFeatureDisabled ? "Please login to continue..." : "The cat sat on the mat\nA feline rested on a rug\nDogs are loyal pets"}
+                  rows={4}
+                />
+                <div className={styles.chatInputBottomBar}>
+                  <div className={styles.chatInputLeftActions}>
+                    <SectionToggle activeSection={activeSection} onSectionChange={onSectionChange} />
+                  </div>
+                  <div className={styles.chatInputRightActions}>
+                    <button 
+                      type="button" 
+                      className={styles.chatSendButton} 
+                      onClick={onRunEmbeddings} 
+                      disabled={isFeatureDisabled || embedLoading}
+                      title="Compare embeddings"
+                    >
+                      {embedLoading ? (
+                        <LoadingIcon size={18} />
+                      ) : (
+                        <SendIcon size={18} />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
+          
+          {embedLoading && (
+            <Loader3D message="creating similarity matrix..." />
+          )}
           
           {comparisonResults && comparisonResults.length > 0 && (
             <div className={styles.comparisonResults}>
@@ -173,24 +199,45 @@ export function EmbeddingsSection({
             <p className={styles.panelHelper}>
               Add texts to your searchable library. Each line will be stored with its embedding.
             </p>
-            <textarea
-              className={styles.textArea}
-              value={embedText}
-              onChange={(e) => onEmbedTextChange(e.target.value)}
-              disabled={isFeatureDisabled}
-              placeholder="Python tutorial\nJavaScript guide\nReact documentation"
-              rows={4}
-            />
-            <div className={styles.inputRow}>
-              <button 
-                type="button" 
-                className={styles.primaryButton} 
-                onClick={onAddToLibrary} 
-                disabled={isFeatureDisabled || embedLoading}
-              >
-                {embedLoading ? "Adding..." : "Add to Library"}
-              </button>
-              <span className={styles.badge}>{storedTexts.length} items stored</span>
+            <div className={styles.chatInputContainer}>
+              <div className={styles.chatInputWrapper}>
+                <div className={styles.chatInputInner}>
+                  <textarea
+                    className={styles.chatInput}
+                    value={embedText}
+                    onChange={(e) => onEmbedTextChange(e.target.value)}
+                    disabled={isFeatureDisabled}
+                    placeholder="Python tutorial\nJavaScript guide\nReact documentation"
+                    rows={3}
+                  />
+                  <div className={styles.chatInputBottomBar}>
+                    <div className={styles.chatInputLeftActions}>
+                    </div>
+                    <div className={styles.chatInputRightActions}>
+                      <span className={styles.badge} style={{ fontSize: '11px', padding: '4px 8px' }}>{storedTexts.length} items</span>
+                      <button 
+                        type="button" 
+                        className={styles.chatSendButton} 
+                        onClick={onAddToLibrary} 
+                        disabled={isFeatureDisabled || embedLoading}
+                        title="Add to Library"
+                      >
+                        {embedLoading ? (
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 6v6l4 2" />
+                          </svg>
+                        ) : (
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <line x1="22" y1="2" x2="11" y2="13" />
+                            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                          </svg>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -199,25 +246,50 @@ export function EmbeddingsSection({
             <p className={styles.panelHelper}>
               Enter a query to find the most similar texts in your library.
             </p>
-            <div className={styles.searchInputRow}>
-              <input
-                type="text"
-                className={styles.searchInput}
-                value={searchQuery}
-                onChange={(e) => onSearchQueryChange(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && onRunSearch()}
-                disabled={isFeatureDisabled || storedTexts.length === 0}
-                placeholder={storedTexts.length === 0 ? "Add texts to library first..." : "learn programming"}
-              />
-              <button 
-                type="button" 
-                className={styles.primaryButton} 
-                onClick={onRunSearch} 
-                disabled={isFeatureDisabled || storedTexts.length === 0 || embedLoading}
-              >
-                {embedLoading ? "Searching..." : "Search"}
-              </button>
+            <div className={styles.chatInputContainer}>
+              <div className={styles.chatInputWrapper}>
+                <div className={styles.chatInputInner}>
+                  <textarea
+                    className={styles.chatInput}
+                    value={searchQuery}
+                    onChange={(e) => onSearchQueryChange(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && onRunSearch()}
+                    disabled={isFeatureDisabled || storedTexts.length === 0}
+                    placeholder={storedTexts.length === 0 ? "Add texts to library first..." : "learn programming"}
+                    rows={1}
+                  />
+                  <div className={styles.chatInputBottomBar}>
+                    <div className={styles.chatInputLeftActions}>
+                    </div>
+                    <div className={styles.chatInputRightActions}>
+                      <button 
+                        type="button" 
+                        className={styles.chatSendButton} 
+                        onClick={onRunSearch} 
+                        disabled={isFeatureDisabled || storedTexts.length === 0 || embedLoading}
+                        title="Search"
+                      >
+                        {embedLoading ? (
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 6v6l4 2" />
+                          </svg>
+                        ) : (
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <line x1="22" y1="2" x2="11" y2="13" />
+                            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                          </svg>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
+            
+            {embedLoading && (
+              <Loader3D message="creating similarity matrix..." />
+            )}
             
             {searchResults.length > 0 && (
               <div className={styles.searchResults}>
@@ -252,7 +324,7 @@ export function EmbeddingsSection({
                       onClick={() => onRemoveFromLibrary(item.id)}
                       disabled={isFeatureDisabled}
                     >
-                      ×
+                      <CloseIcon size={16} />
                     </button>
                   </div>
                 ))}
@@ -268,33 +340,57 @@ export function EmbeddingsSection({
           <p className={styles.panelHelper}>
             Enter multiple texts to visualize their embeddings and similarity relationships.
           </p>
-          <textarea
-            className={styles.textArea}
-            value={embedText}
-            onChange={(e) => onEmbedTextChange(e.target.value)}
-            disabled={isFeatureDisabled}
-            placeholder="Machine learning\nArtificial intelligence\nDeep learning\nNeural networks"
-            rows={6}
-          />
-          <div className={styles.inputRow}>
-            <button 
-              type="button" 
-              className={styles.primaryButton} 
-              onClick={onRunEmbeddings} 
-              disabled={isFeatureDisabled || embedLoading}
-            >
-              {embedLoading ? "Processing..." : "Visualize"}
-            </button>
-            {allEmbeddings.length > 0 && (
-              <button 
-                type="button" 
-                className={styles.secondaryButton} 
-                onClick={onExportEmbeddings}
-              >
-                Export JSON
-              </button>
-            )}
+          <div className={styles.chatInputContainer}>
+            <div className={styles.chatInputWrapper}>
+              <div className={styles.chatInputInner}>
+                <textarea
+                  className={styles.chatInput}
+                  value={embedText}
+                  onChange={(e) => onEmbedTextChange(e.target.value)}
+                  disabled={isFeatureDisabled}
+                  placeholder="Machine learning\nArtificial intelligence\nDeep learning\nNeural networks"
+                  rows={4}
+                />
+                <div className={styles.chatInputBottomBar}>
+                  <div className={styles.chatInputLeftActions}>
+                  </div>
+                  <div className={styles.chatInputRightActions}>
+                    {allEmbeddings.length > 0 && (
+                      <button 
+                        type="button" 
+                        className={styles.chatStopButton} 
+                        onClick={onExportEmbeddings}
+                        title="Export JSON"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                          <polyline points="7 10 12 15 17 10" />
+                          <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                      </button>
+                    )}
+                    <button 
+                      type="button" 
+                      className={styles.chatSendButton} 
+                      onClick={onRunEmbeddings} 
+                      disabled={isFeatureDisabled || embedLoading}
+                      title="Visualize"
+                    >
+                      {embedLoading ? (
+                        <LoadingIcon size={18} />
+                      ) : (
+                        <SendIcon size={18} />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
+
+          {embedLoading && (
+            <Loader3D message="creating similarity matrix..." />
+          )}
 
           {comparisonResults && comparisonResults.length > 0 && (
             <div className={styles.visualizationResults}>
@@ -361,7 +457,7 @@ export function EmbeddingsSection({
           )}
         </div>
       )}
-    </Panel>
+    </div>
   );
 }
 

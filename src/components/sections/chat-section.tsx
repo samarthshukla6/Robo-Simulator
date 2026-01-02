@@ -1,10 +1,14 @@
 "use client";
 
-import React from "react";
-import { Panel } from "../panel";
-import { QuickPrompts } from "../chat/quick-prompts";
+import { useEffect } from "react";
+import { useProfile } from "@/hooks/useProfile";
+import { useAuth0 } from "@/lib/auth0/auth0-context";
 import { ChatFeed } from "../chat/chat-feed";
 import { ChatMessage } from "../chat/types";
+import { Welcome } from "../hero/welcome";
+import { SectionToggle } from "../section-toggle";
+import { ModelSelector } from "../model-selector";
+import { PlusIcon, StopIcon, LoadingIcon, SendIcon } from "../icons";
 import styles from "../../app/page.module.css";
 
 interface ChatSectionProps {
@@ -12,7 +16,6 @@ interface ChatSectionProps {
   input: string;
   onInputChange: (value: string) => void;
   onSend: () => void;
-  onQuickPrompt: (prompt: string) => void;
   pending: boolean;
   isProcessing: boolean;
   processingText: string;
@@ -20,6 +23,12 @@ interface ChatSectionProps {
   onStop: () => void;
   chatFeedRef: React.RefObject<HTMLDivElement | null>;
   isFeatureDisabled: boolean;
+  modelId: string;
+  onModelChange: (modelId: string) => void;
+  activeSection: string;
+  onSectionChange: (section: string) => void;
+  modelLoading?: boolean;
+  modelProgress?: number;
 }
 
 export function ChatSection({
@@ -27,7 +36,6 @@ export function ChatSection({
   input,
   onInputChange,
   onSend,
-  onQuickPrompt,
   pending,
   isProcessing,
   processingText,
@@ -35,66 +43,132 @@ export function ChatSection({
   onStop,
   chatFeedRef,
   isFeatureDisabled,
+  modelId,
+  onModelChange,
+  activeSection,
+  onSectionChange,
+  modelLoading,
+  modelProgress,
 }: ChatSectionProps) {
-  const handleEnterSend = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter") {
+  const { profile, fetchProfile } = useProfile();
+  const { user, isAuthenticated } = useAuth0();
+
+  // Fetch profile when authenticated
+  useEffect(() => {
+    if (isAuthenticated && !profile) {
+      fetchProfile();
+    }
+  }, [isAuthenticated, profile, fetchProfile]);
+
+  // Extract first name
+  const getFirstName = () => {
+    if (profile?.name) {
+      return profile.name.split(' ')[0];
+    }
+    if (user?.name) {
+      return user.name.split(' ')[0];
+    }
+    return null;
+  };
+
+  const firstName = getFirstName();
+
+  const handleEnterSend = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       onSend();
     }
   };
 
+  const showWelcome = messages.length === 0 && !pending;
+
   return (
-    <Panel
-      title="Chat"
-      caption="Tool-calling friendly text chat"
-      actionSlot={
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <span className={styles.badgeMuted}>{pending ? "Responding..." : "Ready"}</span>
+    <div className={styles.chatSection}>
+      {showWelcome && (
+        <div className={styles.chatWelcome}>
+          <Welcome />
+        </div>
+      )}
+      
+      {messages.length > 0 && (
+        <div className={styles.chatHeader}>
           <button
             type="button"
-            className={styles.secondaryButton}
+            className={styles.newChatButton}
             onClick={onReset}
-            disabled={messages.length === 0 && !input.trim()}
+            title="New chat"
           >
-            Clear chat
+            <PlusIcon size={16} />
+            New chat
           </button>
         </div>
-      }
-    >
-      <QuickPrompts onPromptClick={onQuickPrompt} disabled={pending || isFeatureDisabled} />
+      )}
+
       <ChatFeed
         messages={messages}
         isProcessing={isProcessing}
         processingText={processingText}
         chatFeedRef={chatFeedRef}
+        modelLoading={modelLoading}
+        modelProgress={modelProgress}
       />
-      <div className={styles.inputRow}>
-        <input
-          className={styles.textInput}
-          value={input}
-          onChange={(e) => onInputChange(e.target.value)}
-          placeholder={isFeatureDisabled ? "Please login to continue..." : "Type a message or pick a quick prompt..."}
-          disabled={pending || isFeatureDisabled}
-          onKeyDown={handleEnterSend}
-        />
-        <button
-          type="button"
-          className={styles.primaryButton}
-          onClick={onSend}
-          disabled={pending || !input.trim() || isFeatureDisabled}
-        >
-          {pending ? "Streaming..." : "Send"}
-        </button>
-        <button
-          type="button"
-          className={styles.secondaryButton}
-          onClick={onStop}
-          disabled={!pending}
-        >
-          Stop
-        </button>
+
+      <div className={`${styles.chatInputContainer} ${messages.length === 0 && !pending ? styles.centered : ""}`}>
+        <div className={styles.chatInputWrapper}>
+          <div className={styles.chatInputInner}>
+            {!isFeatureDisabled && firstName && !input && (
+              <label className={styles.chatInputGreeting}>
+                <span className={styles.chatInputGreetingHighlight}>Hello {firstName}</span>, How can I help you today?
+              </label>
+            )}
+            <textarea
+              className={styles.chatInput}
+              value={input}
+              onChange={(e) => onInputChange(e.target.value)}
+              placeholder={isFeatureDisabled ? "Please login to continue..." : (!firstName ? "How can I help you today?" : "")}
+              disabled={pending || isFeatureDisabled}
+              onKeyDown={handleEnterSend}
+              rows={1}
+            />
+            <div className={styles.chatInputBottomBar}>
+              <div className={styles.chatInputLeftActions}>
+                <SectionToggle activeSection={activeSection} onSectionChange={onSectionChange} />
+              </div>
+              <div className={styles.chatInputRightActions}>
+                <ModelSelector
+                  modelId={modelId}
+                  onModelChange={onModelChange}
+                  activeSection={activeSection}
+                  disabled={pending || isFeatureDisabled}
+                />
+                {pending && (
+                  <button
+                    type="button"
+                    className={styles.chatStopButton}
+                    onClick={onStop}
+                    title="Stop generation"
+                  >
+                    <StopIcon size={16} />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={styles.chatSendButton}
+                  onClick={onSend}
+                  disabled={pending || !input.trim() || isFeatureDisabled}
+                  title="Send message"
+                >
+                  {pending ? (
+                    <LoadingIcon size={18} />
+                  ) : (
+                    <SendIcon size={18} />
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </Panel>
+    </div>
   );
 }
-

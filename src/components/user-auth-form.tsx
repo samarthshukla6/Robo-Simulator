@@ -1,32 +1,45 @@
 'use client';
 
 import * as React from 'react';
+import { useAuth0 } from '@/lib/auth0/auth0-context';
 import styles from './user-auth-form.module.css';
 
 type UserAuthFormProps = React.HTMLAttributes<HTMLDivElement>;
 
 export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
+  const { loginWithRedirect } = useAuth0();
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const [isGitHubLoading, setIsGitHubLoading] = React.useState<boolean>(false);
   const [isGoogleLoading, setIsGoogleLoading] = React.useState<boolean>(false);
 
+  const defaultConnection = process.env.NEXT_PUBLIC_AUTH0_CONNECTION || 'Username-Password-Authentication';
+
   async function handleEmailLogin() {
     setIsLoading(true);
-    // Use Auth0 SDK login method with prompt=login to force showing login form
-    // This ensures users always see the login screen to manually enter credentials
-    window.location.href = '/api/auth/login?prompt=login';
+    await loginWithRedirect({
+      authorizationParams: {
+        connection: defaultConnection,
+        prompt: 'login',
+      },
+    });
   }
 
   async function onSignInGithub() {
     setIsGitHubLoading(true);
-    // Use Auth0 SDK login method with GitHub connection
-    window.location.href = '/api/auth/login?connection=github';
+    await loginWithRedirect({
+      authorizationParams: {
+        connection: 'github',
+      },
+    });
   }
 
   async function onSignInGoogle() {
     setIsGoogleLoading(true);
-    // Use Auth0 SDK login method with Google connection
-    window.location.href = '/api/auth/login?connection=google-oauth2';
+    await loginWithRedirect({
+      authorizationParams: {
+        connection: 'google-oauth2',
+      },
+    });
   }
 
   return (

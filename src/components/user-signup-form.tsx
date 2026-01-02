@@ -1,60 +1,60 @@
 'use client';
 
 import * as React from 'react';
+import { useAuth0 } from '@/lib/auth0/auth0-context';
 import styles from './user-auth-form.module.css';
 
 type UserSignupFormProps = React.HTMLAttributes<HTMLDivElement>;
 
 export function UserSignupForm({ className, ...props }: UserSignupFormProps) {
+  const { loginWithRedirect } = useAuth0();
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const [isGitHubLoading, setIsGitHubLoading] = React.useState<boolean>(false);
   const [isGoogleLoading, setIsGoogleLoading] = React.useState<boolean>(false);
 
-  async function handleEmailSignup() {
-    setIsLoading(true);
-    // Set flag to indicate user is signing up
+  const defaultConnection = process.env.NEXT_PUBLIC_AUTH0_CONNECTION || 'Username-Password-Authentication';
+
+  const setSigningUpFlag = () => {
     try {
       if (typeof window !== 'undefined') {
         sessionStorage.setItem('is_signing_up', 'true');
       }
-    } catch (error) {
+    } catch {
       // sessionStorage might be disabled, continue anyway
-      console.warn('sessionStorage not available:', error);
     }
-    // Redirect to Auth0 login with screen_hint=signup
-    // screen_hint=signup tells Auth0 to show the signup screen instead of login
-    // If user is already logged in, they'll need to logout first, but Auth0 will handle the signup flow
-    window.location.href = '/api/auth/login?screen_hint=signup';
+  };
+
+  async function handleEmailSignup() {
+    setIsLoading(true);
+    setSigningUpFlag();
+    await loginWithRedirect({
+      authorizationParams: {
+        connection: defaultConnection,
+        screen_hint: 'signup',
+      },
+    });
   }
 
   async function onSignUpGithub() {
     setIsGitHubLoading(true);
-    // Set flag to indicate user is signing up
-    try {
-      if (typeof window !== 'undefined') {
-        sessionStorage.setItem('is_signing_up', 'true');
-      }
-    } catch (error) {
-      // sessionStorage might be disabled, continue anyway
-      console.warn('sessionStorage not available:', error);
-    }
-    // Use Auth0 SDK login method with GitHub connection
-    window.location.href = '/api/auth/login?connection=github&screen_hint=signup';
+    setSigningUpFlag();
+    await loginWithRedirect({
+      authorizationParams: {
+        connection: 'github',
+        screen_hint: 'signup',
+      },
+    });
   }
 
   async function onSignUpGoogle() {
     setIsGoogleLoading(true);
-    // Set flag to indicate user is signing up
-    try {
-      if (typeof window !== 'undefined') {
-        sessionStorage.setItem('is_signing_up', 'true');
-      }
-    } catch (error) {
-      // sessionStorage might be disabled, continue anyway
-      console.warn('sessionStorage not available:', error);
-    }
-    // Use Auth0 SDK login method with Google connection
-    window.location.href = '/api/auth/login?connection=google-oauth2&screen_hint=signup';
+    setSigningUpFlag();
+    await loginWithRedirect({
+      authorizationParams: {
+        connection: 'google-oauth2',
+        screen_hint: 'signup',
+      },
+    });
   }
 
   return (

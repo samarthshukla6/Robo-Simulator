@@ -1,15 +1,15 @@
 "use client";
 
-import React from "react";
+import { useEffect } from "react";
+import Link from "next/link";
 import { Notification } from "@/components/notification";
-import { Sidebar } from "@/components/sidebar/sidebar";
-import { Hero } from "@/components/hero/hero";
-import { GuideSection } from "@/components/sections/guide-section";
+import { Header } from "@/components/header/header";
+import { Welcome } from "@/components/hero/welcome";
 import { ChatSection } from "@/components/sections/chat-section";
 import { VisionSection } from "@/components/sections/vision-section";
 import { StructuredSection } from "@/components/sections/structured-section";
 import { EmbeddingsSection } from "@/components/sections/embeddings-section";
-import { TranscriptionSection } from "@/components/sections/transcription-section";
+import { ErrorBoundary } from "@/components/error-boundary";
 import { useApp } from "@/hooks/useApp";
 import styles from "./page.module.css";
 
@@ -19,18 +19,12 @@ export default function Home() {
     setTheme,
     activeSection,
     setActiveSection,
-    systemInput,
-    setSystemInput,
-    appliedSystemPrompt,
-    setAppliedSystemPrompt,
     auth,
     model,
     vision,
     chat,
     structured,
     embeddings,
-    transcription,
-    handleQuickPrompt,
   } = useApp();
 
   const handleResetChat = () => {
@@ -42,14 +36,21 @@ export default function Home() {
     chat.stop();
   };
 
-  const handleApplySystemPrompt = () => {
-    setAppliedSystemPrompt(systemInput || "");
+  const handleHomeSend = () => {
+    chat.sendChat();
   };
 
-  const handleResetSystemPrompt = () => {
-    setSystemInput(model.systemPrompt ?? "");
-    setAppliedSystemPrompt(model.systemPrompt ?? "");
-  };
+  // Scroll to top when switching to home section to maintain consistent position
+  useEffect(() => {
+    if (activeSection === "home" && chat.messages.length === 0) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [activeSection, chat.messages.length]);
+
+  // Show hero section only when on home and no messages (and not pending)
+  const showHero = activeSection === "home" && chat.messages.length === 0 && !chat.pending;
+  // Show chat section when on home with messages
+  const showChat = activeSection === "home" && chat.messages.length > 0;
 
   return (
     <div className={`${styles.page} ${styles[theme]}`}>
@@ -60,122 +61,142 @@ export default function Home() {
           type="info"
         />
       )}
-      <div className={styles.shell}>
-        <Sidebar
-          theme={theme}
-          onThemeChange={setTheme}
-          modelId={model.modelId}
-          onModelChange={model.setModelId}
-          activeSection={activeSection}
-          onSectionChange={setActiveSection}
-          modelLoading={model.modelLoading}
-          modelProgress={model.modelProgress}
+      {auth.showQueryLimitNotification && (
+        <Notification
+          message={
+            <>
+              You&apos;ve reached the limit of 3 queries. Please{" "}
+              <Link href="/login" style={{ textDecoration: "underline", fontWeight: 600 }}>
+                log in
+              </Link>{" "}
+              to access more features.
+            </>
+          }
+          onClose={() => auth.setShowQueryLimitNotification(false)}
+          type="warning"
         />
-
+      )}
+      <Header
+        theme={theme}
+        onThemeChange={setTheme}
+        activeSection={activeSection}
+        onSectionChange={setActiveSection}
+      />
+      <div className={styles.mainContainer}>
         <main className={styles.content}>
-          <Hero
-            selectedPreset={model.selectedPreset}
-            modelLoading={model.modelLoading}
-            modelProgress={model.modelProgress}
-            systemInput={systemInput}
-            onSystemInputChange={setSystemInput}
-            onApplySystemPrompt={handleApplySystemPrompt}
-            onResetSystemPrompt={handleResetSystemPrompt}
-            appliedSystemPrompt={appliedSystemPrompt}
-            isFeatureDisabled={auth.isFeatureDisabled}
-          />
-
-          {activeSection === "guide" && (
-            <GuideSection onNavigateToSection={setActiveSection} />
-          )}
-
-          {activeSection === "chat" && (
-            <ChatSection
-              messages={chat.messages}
+          {showHero && (
+            <Welcome 
+              onNavigateToSection={setActiveSection}
               input={chat.input}
               onInputChange={chat.setInput}
-              onSend={() => chat.sendChat()}
-              onQuickPrompt={handleQuickPrompt}
+              onSend={handleHomeSend}
               pending={chat.pending}
-              isProcessing={chat.isProcessing}
-              processingText={chat.processingText}
-              onReset={handleResetChat}
-              onStop={handleStop}
-              chatFeedRef={chat.chatFeedRef}
               isFeatureDisabled={auth.isFeatureDisabled}
+              modelId={model.modelId}
+              onModelChange={model.setModelId}
+              activeSection={activeSection}
+              onStop={handleStop}
             />
+          )}
+
+          {showChat && (
+            <ErrorBoundary>
+              <ChatSection
+                messages={chat.messages}
+                input={chat.input}
+                onInputChange={chat.setInput}
+                onSend={() => chat.sendChat()}
+                pending={chat.pending}
+                isProcessing={chat.isProcessing}
+                processingText={chat.processingText}
+                onReset={handleResetChat}
+                onStop={handleStop}
+                chatFeedRef={chat.chatFeedRef}
+                isFeatureDisabled={auth.isFeatureDisabled}
+                modelId={model.modelId}
+                onModelChange={model.setModelId}
+                activeSection={activeSection}
+                onSectionChange={setActiveSection}
+                modelLoading={model.modelLoading}
+                modelProgress={model.modelProgress}
+              />
+            </ErrorBoundary>
           )}
 
           {activeSection === "vision" && (
-            <VisionSection
-              messages={chat.messages}
-              input={chat.input}
-              onInputChange={chat.setInput}
-              onSend={() => chat.sendChat()}
-              pending={chat.pending}
-              isProcessing={chat.isProcessing}
-              processingText={chat.processingText}
-              onReset={handleResetChat}
-              onStop={handleStop}
-              visionImage={vision.visionImage}
-              onVisionFileChange={vision.handleVisionFile}
-              chatFeedRef={chat.chatFeedRef}
-              isFeatureDisabled={auth.isFeatureDisabled}
-            />
+            <ErrorBoundary>
+              <VisionSection
+                messages={chat.messages}
+                input={chat.input}
+                onInputChange={chat.setInput}
+                onSend={() => chat.sendChat()}
+                pending={chat.pending}
+                isProcessing={chat.isProcessing}
+                processingText={chat.processingText}
+                onReset={handleResetChat}
+                onStop={handleStop}
+                visionImage={vision.visionImage}
+                onVisionFileChange={vision.handleVisionFile}
+                chatFeedRef={chat.chatFeedRef}
+                isFeatureDisabled={auth.isFeatureDisabled}
+                modelId={model.modelId}
+                onModelChange={model.setModelId}
+                activeSection={activeSection}
+                onSectionChange={setActiveSection}
+                modelLoading={model.modelLoading}
+                modelProgress={model.modelProgress}
+              />
+            </ErrorBoundary>
           )}
 
           {activeSection === "structured" && (
-            <StructuredSection
-              structuredPrompt={structured.structuredPrompt}
-              onStructuredPromptChange={structured.setStructuredPrompt}
-              onRunStructured={structured.runStructured}
-              structuredResult={structured.structuredResult}
-              structuredError={structured.structuredError}
-              structuredLoading={structured.structuredLoading}
-              isProcessing={chat.isProcessing}
-              selectedPreset={model.selectedPreset}
-              onCopy={structured.copyStructuredJSON}
-              onDownload={structured.downloadStructuredJSON}
-              copySuccess={structured.copySuccess}
-              isFeatureDisabled={auth.isFeatureDisabled}
-            />
+            <ErrorBoundary>
+              <StructuredSection
+                structuredPrompt={structured.structuredPrompt}
+                onStructuredPromptChange={structured.setStructuredPrompt}
+                onRunStructured={structured.runStructured}
+                structuredResult={structured.structuredResult}
+                structuredError={structured.structuredError}
+                structuredLoading={structured.structuredLoading}
+                isProcessing={chat.isProcessing}
+                selectedPreset={model.selectedPreset}
+                onCopy={structured.copyStructuredJSON}
+                onDownload={structured.downloadStructuredJSON}
+                copySuccess={structured.copySuccess}
+                isFeatureDisabled={auth.isFeatureDisabled}
+                activeSection={activeSection}
+                onSectionChange={setActiveSection}
+              />
+            </ErrorBoundary>
           )}
 
           {activeSection === "embeddings" && (
-            <EmbeddingsSection
-              embedMode={embeddings.embedMode}
-              onEmbedModeChange={embeddings.setEmbedMode}
-              embedText={embeddings.embedText}
-              onEmbedTextChange={embeddings.setEmbedText}
-              onRunEmbeddings={embeddings.runEmbeddings}
-              onAddToLibrary={embeddings.addToLibrary}
-              onRunSearch={embeddings.runSearch}
-              searchQuery={embeddings.searchQuery}
-              onSearchQueryChange={embeddings.setSearchQuery}
-              onRemoveFromLibrary={embeddings.removeFromLibrary}
-              onExportEmbeddings={embeddings.exportEmbeddings}
-              embedLoading={embeddings.embedLoading}
-              embedTexts={embeddings.embedTexts}
-              allEmbeddings={embeddings.allEmbeddings}
-              comparisonResults={embeddings.comparisonResults}
-              storedTexts={embeddings.storedTexts}
-              searchResults={embeddings.searchResults}
-              isFeatureDisabled={auth.isFeatureDisabled}
-            />
+            <ErrorBoundary>
+              <EmbeddingsSection
+                embedMode={embeddings.embedMode}
+                onEmbedModeChange={embeddings.setEmbedMode}
+                embedText={embeddings.embedText}
+                onEmbedTextChange={embeddings.setEmbedText}
+                onRunEmbeddings={embeddings.runEmbeddings}
+                onAddToLibrary={embeddings.addToLibrary}
+                onRunSearch={embeddings.runSearch}
+                searchQuery={embeddings.searchQuery}
+                onSearchQueryChange={embeddings.setSearchQuery}
+                onRemoveFromLibrary={embeddings.removeFromLibrary}
+                onExportEmbeddings={embeddings.exportEmbeddings}
+                embedLoading={embeddings.embedLoading}
+                embedTexts={embeddings.embedTexts}
+                allEmbeddings={embeddings.allEmbeddings}
+                comparisonResults={embeddings.comparisonResults}
+                storedTexts={embeddings.storedTexts}
+                searchResults={embeddings.searchResults}
+                isFeatureDisabled={auth.isFeatureDisabled}
+                activeSection={activeSection}
+                onSectionChange={setActiveSection}
+              />
+            </ErrorBoundary>
           )}
 
-          {activeSection === "transcription" && (
-            <TranscriptionSection
-              transcript={transcription.transcript}
-              transcriptError={transcription.transcriptError}
-              transcriptStatus={transcription.transcriptStatus}
-              recording={transcription.recording}
-              onStartRecording={transcription.startRecording}
-              onStopRecording={transcription.stopRecording}
-              onFileUpload={transcription.runTranscription}
-              isFeatureDisabled={auth.isFeatureDisabled}
-            />
-          )}
         </main>
       </div>
     </div>

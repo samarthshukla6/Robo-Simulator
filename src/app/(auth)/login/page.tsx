@@ -1,4 +1,5 @@
 import { UserAuthForm } from '@/components/user-auth-form';
+import { AuthRedirect } from '@/components/auth-redirect';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -11,31 +12,33 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <div className={styles.container}>
-      <Link href="/" className={styles.backButton}>
-        <span>←</span> Back
-      </Link>
-      <div className={styles.authCard}>
-        <div className={styles.brandSection}>
-          <div className={styles.brandMark}>
-            <Image src="/logo.jpg" alt="Solo-Start logo" width={48} height={48} className={styles.brandLogo} />
+    <AuthRedirect>
+      <div className={styles.container}>
+        <Link href="/" className={styles.backButton}>
+          <span>←</span> Back
+        </Link>
+        <div className={styles.authCard}>
+          <div className={styles.brandSection}>
+            <div className={styles.brandMark}>
+              <Image src="/logo.jpg" alt="Solo-Start logo" width={48} height={48} className={styles.brandLogo} />
+            </div>
+            <p className={styles.brandName}>Solo-Start</p>
           </div>
-          <p className={styles.brandName}>Solo-Start</p>
-        </div>
-        <div className={styles.header}>
-          <h1 className={styles.title}>Welcome back</h1>
-          <p className={styles.subtitle}>
-            Sign in to continue to your workspace
+          <div className={styles.header}>
+            <h1 className={styles.title}>Welcome back</h1>
+            <p className={styles.subtitle}>
+              Sign in to continue to your workspace
+            </p>
+          </div>
+          <UserAuthForm />
+          <p className={styles.footer}>
+            <Link href="/register" className={styles.link}>
+              Don&apos;t have an account? <span className={styles.linkHighlight}>Sign Up</span>
+            </Link>
           </p>
         </div>
-        <UserAuthForm />
-        <p className={styles.footer}>
-          <Link href="/register" className={styles.link}>
-            Don&apos;t have an account? <span className={styles.linkHighlight}>Sign Up</span>
-          </Link>
-        </p>
       </div>
-    </div>
+    </AuthRedirect>
   );
 }
 

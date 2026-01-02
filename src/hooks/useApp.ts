@@ -9,13 +9,10 @@ import { useChat } from "./useChat";
 import { useVision } from "./useVision";
 import { useStructured } from "./useStructured";
 import { useEmbeddings } from "./useEmbeddings";
-import { useTranscription } from "./useTranscription";
 
 export function useApp() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [activeSection, setActiveSection] = useState<string>("chat");
-  const [systemInput, setSystemInput] = useState<string>("");
-  const [appliedSystemPrompt, setAppliedSystemPrompt] = useState<string>("");
+  const [activeSection, setActiveSection] = useState<string>("home");
 
   const auth = useAuth();
   const model = useModel(activeSection);
@@ -25,12 +22,7 @@ export function useApp() {
     model.systemPrompt ??
     "You are Solo-Start, a concise local-first copilot. Be clear, structured, and brief.";
 
-  useEffect(() => {
-    setAppliedSystemPrompt(model.systemPrompt ?? "");
-    setSystemInput(model.systemPrompt ?? "");
-  }, [model.systemPrompt]);
-
-  const effectiveSystemPrompt = appliedSystemPrompt || defaultSystemPrompt;
+  const effectiveSystemPrompt = defaultSystemPrompt;
 
   const chat = useChat({
     activeSection,
@@ -68,39 +60,41 @@ export function useApp() {
     incrementQueryCount: auth.incrementQueryCount,
   });
 
-  const transcription = useTranscription({
-    isFeatureDisabled: auth.isFeatureDisabled,
-    incrementQueryCount: auth.incrementQueryCount,
-  });
-
+  // Load theme from localStorage or system preference on mount
   useEffect(() => {
-    setTheme("light");
+    if (typeof window !== 'undefined') {
+      const savedTheme = localStorage.getItem('theme') as "light" | "dark" | null;
+      if (savedTheme && (savedTheme === "light" || savedTheme === "dark")) {
+        setTheme(savedTheme);
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } else {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const systemTheme = prefersDark ? "dark" : "light";
+        setTheme(systemTheme);
+        document.documentElement.setAttribute('data-theme', systemTheme);
+      }
+    }
   }, []);
 
-  function handleQuickPrompt(prompt: string) {
-    setActiveSection("chat");
-    chat.setInput(prompt);
-    void chat.sendChat(prompt, { preserveInput: true });
-  }
+  // Persist theme changes to localStorage
+  useEffect(() => {
+    if (typeof window !== 'undefined' && theme) {
+      localStorage.setItem('theme', theme);
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+  }, [theme]);
 
   return {
     theme,
     setTheme,
     activeSection,
     setActiveSection,
-    systemInput,
-    setSystemInput,
-    appliedSystemPrompt,
-    setAppliedSystemPrompt,
-    defaultSystemPrompt,
     auth,
     model,
     vision,
     chat,
     structured,
     embeddings,
-    transcription,
-    handleQuickPrompt,
   };
 }
 

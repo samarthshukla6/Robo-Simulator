@@ -2,6 +2,7 @@
 
 import React from "react";
 import dynamic from "next/dynamic";
+import { logger } from "@/lib/utils/logger";
 
 // Dynamically import react-markdown with no SSR to avoid React 19 compatibility issues
 const ReactMarkdown = dynamic(() => import("react-markdown"), { 
@@ -23,7 +24,7 @@ class MarkdownErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error) {
-    console.warn("Markdown rendering error:", error);
+    logger.warn("Markdown rendering error:", error);
   }
 
   render() {

@@ -1,8 +1,8 @@
 "use client";
-
-import React from "react";
-import { Panel } from "../panel";
+import { SectionToggle } from "../section-toggle";
 import { ModelPreset } from "@/lib/ai/models";
+import { Loader3D } from "../loader-3d";
+import { LoadingIcon, SendIcon } from "../icons";
 import styles from "../../app/page.module.css";
 
 interface StructuredSectionProps {
@@ -18,6 +18,8 @@ interface StructuredSectionProps {
   onDownload: () => void;
   copySuccess: boolean;
   isFeatureDisabled: boolean;
+  activeSection: string;
+  onSectionChange: (section: string) => void;
 }
 
 export function StructuredSection({
@@ -33,37 +35,71 @@ export function StructuredSection({
   onDownload,
   copySuccess,
   isFeatureDisabled,
+  activeSection,
+  onSectionChange,
 }: StructuredSectionProps) {
+  const handleEnterSend = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === "Enter" && event.ctrlKey) {
+      event.preventDefault();
+      onRunStructured();
+    }
+  };
+
   return (
-    <Panel
-      title="Structured JSON"
-      caption="generateObject playground"
-      actionSlot={<span className={styles.badgeMuted}>{selectedPreset.label}</span>}
-    >
+    <div className={styles.structuredSection}>
+      <div className={styles.sectionHeader}>
+        <h2 className={styles.sectionTitle}>Structured JSON</h2>
+        <span className={styles.badgeMuted}>{selectedPreset.label}</span>
+      </div>
       <p className={styles.panelHelper}>
         Describe the JSON you want. The model returns a typed object (title, summary, steps)
-        using your current system prompt.
+        using your current system prompt. Press Ctrl+Enter to generate.
       </p>
-      <textarea
-        className={styles.textArea}
-        value={structuredPrompt}
-        onChange={(e) => onStructuredPromptChange(e.target.value)}
-        disabled={isFeatureDisabled || structuredLoading}
-        placeholder={isFeatureDisabled ? "Please login to continue using this feature..." : undefined}
-      />
+      
+      <div className={styles.chatInputContainer}>
+        <div className={styles.chatInputWrapper}>
+          <div className={styles.chatInputInner}>
+            <textarea
+              className={styles.chatInput}
+              value={structuredPrompt}
+              onChange={(e) => onStructuredPromptChange(e.target.value)}
+              disabled={isFeatureDisabled || structuredLoading}
+              placeholder={isFeatureDisabled ? "Please login to continue..." : "Describe the JSON structure you want (e.g., 'Create a project plan with title, summary, and steps')..."}
+              onKeyDown={handleEnterSend}
+              rows={3}
+            />
+            <div className={styles.chatInputBottomBar}>
+              <div className={styles.chatInputLeftActions}>
+                <SectionToggle activeSection={activeSection} onSectionChange={onSectionChange} />
+              </div>
+              <div className={styles.chatInputRightActions}>
+                <button 
+                  type="button" 
+                  className={styles.chatSendButton} 
+                  onClick={onRunStructured} 
+                  disabled={isFeatureDisabled || structuredLoading || isProcessing}
+                  title="Generate JSON (Ctrl+Enter)"
+                >
+                  {structuredLoading || isProcessing ? (
+                    <LoadingIcon size={18} />
+                  ) : (
+                    <SendIcon size={18} />
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div className={styles.inputRow}>
-        <button 
-          type="button" 
-          className={styles.primaryButton} 
-          onClick={onRunStructured} 
-          disabled={isFeatureDisabled || structuredLoading || isProcessing}
-        >
-          {structuredLoading || isProcessing ? "Generating..." : "Generate JSON"}
-        </button>
-        {structuredResult && !structuredLoading && <span className={styles.badge}>Ready</span>}
+        {structuredResult && !structuredLoading && !isProcessing && <span className={styles.badge}>Ready</span>}
         {structuredError && <span className={styles.badgeMuted}>Error</span>}
         {copySuccess && <span className={styles.badge} style={{ background: "var(--accent-2)", color: "var(--bg)" }}>Copied!</span>}
       </div>
+      {(structuredLoading || isProcessing) && (
+        <Loader3D message="preparing json..." />
+      )}
       {structuredError && <p className={styles.errorText}>{structuredError}</p>}
       {structuredResult && (
         <div className={styles.jsonViewer}>
@@ -90,7 +126,7 @@ export function StructuredSection({
           </pre>
         </div>
       )}
-    </Panel>
+    </div>
   );
 }
 

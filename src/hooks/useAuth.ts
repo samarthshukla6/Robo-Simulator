@@ -3,15 +3,17 @@
  */
 
 import { useEffect, useState } from "react";
-import { useUser } from "@auth0/nextjs-auth0/client";
+import { useAuth0 } from "@/lib/auth0/auth0-context";
 import { getGuestQueryCount, setGuestQueryCount, removeGuestQueryCount, getSigningUpFlag, removeSigningUpFlag, setHasSeenOnboarding } from "@/lib/utils/storage";
+import { logger } from "@/lib/utils/logger";
 
 const QUERY_LIMIT = 3;
 
 export function useAuth() {
-  const { user, isLoading: authLoading } = useUser();
+  const { user, isLoading: authLoading } = useAuth0();
   const [queryCount, setQueryCount] = useState(0);
   const [showOnboardingNotification, setShowOnboardingNotification] = useState(false);
+  const [showQueryLimitNotification, setShowQueryLimitNotification] = useState(false);
 
   // Check for new signup and show onboarding notification
   useEffect(() => {
@@ -26,7 +28,7 @@ export function useAuth() {
         removeSigningUpFlag();
       }
     } catch (error) {
-      console.warn('sessionStorage not available:', error);
+      logger.warn('sessionStorage not available:', error);
     }
   }, [user, authLoading]);
 
@@ -41,13 +43,21 @@ export function useAuth() {
       } else {
         removeGuestQueryCount();
         setQueryCount(0);
+        setShowQueryLimitNotification(false);
       }
     } catch (error) {
-      console.warn('localStorage not available:', error);
+      logger.warn('localStorage not available:', error);
     }
   }, [user, authLoading]);
 
   const isFeatureDisabled = !user && queryCount >= QUERY_LIMIT;
+
+  // Show query limit notification when limit is reached
+  useEffect(() => {
+    if (!authLoading && !user && queryCount >= QUERY_LIMIT) {
+      setShowQueryLimitNotification(true);
+    }
+  }, [queryCount, user, authLoading]);
 
   const incrementQueryCount = () => {
     if (!user) {
@@ -64,6 +74,8 @@ export function useAuth() {
     isFeatureDisabled,
     showOnboardingNotification,
     setShowOnboardingNotification,
+    showQueryLimitNotification,
+    setShowQueryLimitNotification,
     incrementQueryCount,
   };
 }

@@ -34,47 +34,27 @@ export function useModel(activeSection: string) {
 
   // Auto-switch model when section changes
   useEffect(() => {
-    if (previousSectionRef.current === activeSection && previousSectionRef.current === "chat") {
-      const targetKind = activeSection === "vision" ? "vision" : "webllm";
-      const currentPreset = MODEL_PRESETS.find((p) => p.id === modelId);
-      const isValidForSection = currentPreset?.kind === targetKind;
-      
-      if (!isValidForSection) {
-        const modelToUse = lastModelBySectionRef.current[activeSection] || 
-          MODEL_PRESETS.find((p) => p.kind === targetKind)?.id ||
-          MODEL_PRESETS[0].id;
-        setModelId(modelToUse);
-        lastModelBySectionRef.current[activeSection] = modelToUse;
-      }
-    }
+    const targetKind = activeSection === "vision" ? "vision" : "webllm";
+    const currentPreset = MODEL_PRESETS.find((p) => p.id === modelId);
+    const isValidForSection = currentPreset?.kind === targetKind;
     
-    const previousSection = previousSectionRef.current;
-    
-    if (previousSection !== activeSection) {
-      const targetKind = activeSection === "vision" ? "vision" : "webllm";
+    if (!isValidForSection) {
       const lastModelForSection = lastModelBySectionRef.current[activeSection];
-      
-      const currentPreset = MODEL_PRESETS.find((p) => p.id === modelId);
-      const isValidForSection = currentPreset?.kind === targetKind;
-      
-      if (!isValidForSection) {
-        const modelToUse = lastModelForSection || 
-          MODEL_PRESETS.find((p) => p.kind === targetKind)?.id ||
-          MODEL_PRESETS[0].id;
-        setModelId(modelToUse);
-        lastModelBySectionRef.current[activeSection] = modelToUse;
-      } else {
-        lastModelBySectionRef.current[activeSection] = modelId;
-      }
-      
-      previousSectionRef.current = activeSection;
+      const modelToUse = lastModelForSection || 
+        MODEL_PRESETS.find((p) => p.kind === targetKind)?.id ||
+        MODEL_PRESETS[0].id;
+      setModelId(modelToUse);
+      lastModelBySectionRef.current[activeSection] = modelToUse;
     } else {
       lastModelBySectionRef.current[activeSection] = modelId;
     }
+    
+    previousSectionRef.current = activeSection;
   }, [activeSection, modelId]);
 
   // Initialize WebLLM support
   useEffect(() => {
+    const controller = new AbortController();
     const supported = doesBrowserSupportWebLLM();
     setWebLLMSupported(supported);
     if (supported && !webLLMWorkerRef.current) {
@@ -82,6 +62,7 @@ export function useModel(activeSection: string) {
       webLLMWorkerRef.current = worker;
     }
     return () => {
+      controller.abort();
       webLLMWorkerRef.current?.terminate();
       webLLMWorkerRef.current = null;
     };
@@ -89,6 +70,7 @@ export function useModel(activeSection: string) {
 
   // Initialize TransformersJS support
   useEffect(() => {
+    const controller = new AbortController();
     const supported = doesBrowserSupportTransformersJS();
     setTransformersJSSupported(supported);
     if (supported && !transformersJSWorkerRef.current) {
@@ -96,6 +78,7 @@ export function useModel(activeSection: string) {
       transformersJSWorkerRef.current = worker;
     }
     return () => {
+      controller.abort();
       transformersJSWorkerRef.current?.terminate();
       transformersJSWorkerRef.current = null;
       visionModelRef.current = null;

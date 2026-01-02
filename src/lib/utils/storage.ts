@@ -2,6 +2,8 @@
  * Utility functions for localStorage operations
  */
 
+import { logger } from './logger';
+
 export type StoredText = {
   id: string;
   text: string;
@@ -15,12 +17,12 @@ export function saveToStorage(texts: StoredText[]): void {
       const data = JSON.stringify(texts);
       const sizeInMB = new Blob([data]).size / (1024 * 1024);
       if (sizeInMB > 4.5) {
-        console.warn('Storage approaching 5MB limit');
+        logger.warn('Storage approaching 5MB limit');
       }
       localStorage.setItem('embedding_library', data);
     }
   } catch (error) {
-    console.warn('Failed to save to localStorage:', error);
+    logger.warn('Failed to save to localStorage:', error);
   }
 }
 
@@ -33,7 +35,7 @@ export function loadFromStorage(): StoredText[] {
       }
     }
   } catch (error) {
-    console.warn('Failed to load from localStorage:', error);
+    logger.warn('Failed to load from localStorage:', error);
   }
   return [];
 }
@@ -50,7 +52,7 @@ export function getGuestQueryCount(): number {
       }
     }
   } catch (error) {
-    console.warn('localStorage not available:', error);
+    logger.warn('localStorage not available:', error);
   }
   return 0;
 }
@@ -61,7 +63,7 @@ export function setGuestQueryCount(count: number): void {
       localStorage.setItem('guest_query_count', count.toString());
     }
   } catch (error) {
-    console.warn('localStorage not available:', error);
+    logger.warn('localStorage not available:', error);
   }
 }
 
@@ -71,7 +73,7 @@ export function removeGuestQueryCount(): void {
       localStorage.removeItem('guest_query_count');
     }
   } catch (error) {
-    console.warn('localStorage not available:', error);
+    logger.warn('localStorage not available:', error);
   }
 }
 
@@ -81,7 +83,7 @@ export function getSigningUpFlag(): boolean {
       return sessionStorage.getItem('is_signing_up') === 'true';
     }
   } catch (error) {
-    console.warn('sessionStorage not available:', error);
+    logger.warn('sessionStorage not available:', error);
   }
   return false;
 }
@@ -92,7 +94,7 @@ export function removeSigningUpFlag(): void {
       sessionStorage.removeItem('is_signing_up');
     }
   } catch (error) {
-    console.warn('sessionStorage not available:', error);
+    logger.warn('sessionStorage not available:', error);
   }
 }
 
@@ -102,7 +104,7 @@ export function setHasSeenOnboarding(): void {
       localStorage.setItem('has_seen_onboarding', 'true');
     }
   } catch (error) {
-    console.warn('localStorage not available:', error);
+    logger.warn('localStorage not available:', error);
   }
 }
 

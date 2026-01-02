@@ -1,6 +1,6 @@
 import { transformersJS } from "@built-in-ai/transformers-js";
 
-export type ModelKind = "text" | "vision" | "embedding" | "transcription" | "webllm";
+export type ModelKind = "text" | "vision" | "embedding" | "webllm";
 
 export type ModelPreset = {
   id: string;
@@ -44,7 +44,6 @@ export const MODEL_IDS = {
   
   // Utility models
   gteSmall: "Supabase/gte-small",
-  whisperBase: "Xenova/whisper-base",
 } as const;
 
 export const MODEL_PRESETS: ModelPreset[] = [
@@ -90,7 +89,6 @@ export const MODEL_PRESETS: ModelPreset[] = [
 
   // ========== UTILITY MODELS ==========
   { id: "embed-gte-small", label: "Embeddings (gte-small)", kind: "embedding", modelId: MODEL_IDS.gteSmall },
-  { id: "transcribe-whisper-base", label: "Transcription (whisper-base)", kind: "transcription", modelId: MODEL_IDS.whisperBase },
 ];
 
 export function buildDomainSystemPrompt(domain?: string, isVision?: boolean) {
