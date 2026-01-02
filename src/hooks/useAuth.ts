@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { useAuth0 } from "@/lib/auth0/auth0-context";
 import { getGuestQueryCount, setGuestQueryCount, removeGuestQueryCount, getSigningUpFlag, removeSigningUpFlag, setHasSeenOnboarding } from "@/lib/utils/storage";
+import { logger } from "@/lib/utils/logger";
 
 const QUERY_LIMIT = 3;
 
@@ -27,7 +28,7 @@ export function useAuth() {
         removeSigningUpFlag();
       }
     } catch (error) {
-      console.warn('sessionStorage not available:', error);
+      logger.warn('sessionStorage not available:', error);
     }
   }, [user, authLoading]);
 
@@ -45,7 +46,7 @@ export function useAuth() {
         setShowQueryLimitNotification(false);
       }
     } catch (error) {
-      console.warn('localStorage not available:', error);
+      logger.warn('localStorage not available:', error);
     }
   }, [user, authLoading]);
 

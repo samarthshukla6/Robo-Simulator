@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { MarkdownRenderer } from "../markdown-renderer";
 import { ChatMessage } from "./types";
 import { Loader3D } from "../loader-3d";
@@ -8,7 +8,7 @@ interface ChatFeedProps {
   messages: ChatMessage[];
   isProcessing: boolean;
   processingText: string;
-  chatFeedRef: React.RefObject<HTMLDivElement | null>;
+  chatFeedRef: RefObject<HTMLDivElement | null>;
   modelLoading?: boolean;
   modelProgress?: number;
 }

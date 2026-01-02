@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { CloseIcon } from './icons';
 import styles from './notification.module.css';
 
 type NotificationProps = {
@@ -20,10 +21,7 @@ export function Notification({ message, onClose, type = 'info' }: NotificationPr
           onClick={onClose}
           aria-label="Close notification"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <line x1="18" y1="6" x2="6" y2="18" strokeLinecap="round" />
-            <line x1="6" y1="6" x2="18" y2="18" strokeLinecap="round" />
-          </svg>
+          <CloseIcon size={16} />
         </button>
       </div>
     </div>

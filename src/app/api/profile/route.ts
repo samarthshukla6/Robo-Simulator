@@ -1,5 +1,7 @@
 export const runtime = "nodejs";
 
+import { logger } from "@/lib/utils/logger";
+
 const PROFILE_API_URL = "https://devhub.getsolo.tech/api/v1/user/my-profile";
 
 export async function POST(req: Request) {
@@ -70,7 +72,7 @@ export async function POST(req: Request) {
       }
     );
   } catch (error) {
-    console.error("Error in profile API route:", error);
+    logger.error("Error in profile API route:", error);
     return new Response(
       JSON.stringify({ 
         error: error instanceof Error ? error.message : "Unknown error occurred" 

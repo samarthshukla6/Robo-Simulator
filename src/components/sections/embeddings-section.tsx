@@ -2,6 +2,7 @@
 
 import { SectionToggle } from "../section-toggle";
 import { Loader3D } from "../loader-3d";
+import { SendIcon, LoadingIcon, CloseIcon } from "../icons";
 import styles from "../../app/page.module.css";
 
 interface EmbeddingsSectionProps {
@@ -111,15 +112,9 @@ export function EmbeddingsSection({
                       title="Compare embeddings"
                     >
                       {embedLoading ? (
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <circle cx="12" cy="12" r="10" />
-                          <path d="M12 6v6l4 2" />
-                        </svg>
+                        <LoadingIcon size={18} />
                       ) : (
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <line x1="22" y1="2" x2="11" y2="13" />
-                          <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                        </svg>
+                        <SendIcon size={18} />
                       )}
                     </button>
                   </div>
@@ -329,7 +324,7 @@ export function EmbeddingsSection({
                       onClick={() => onRemoveFromLibrary(item.id)}
                       disabled={isFeatureDisabled}
                     >
-                      ×
+                      <CloseIcon size={16} />
                     </button>
                   </div>
                 ))}
@@ -382,15 +377,9 @@ export function EmbeddingsSection({
                       title="Visualize"
                     >
                       {embedLoading ? (
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <circle cx="12" cy="12" r="10" />
-                          <path d="M12 6v6l4 2" />
-                        </svg>
+                        <LoadingIcon size={18} />
                       ) : (
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <line x1="22" y1="2" x2="11" y2="13" />
-                          <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                        </svg>
+                        <SendIcon size={18} />
                       )}
                     </button>
                   </div>

@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { useAuth0 } from "@/lib/auth0/auth0-context";
+import { logger } from "@/lib/utils/logger";
 
 interface ProfileData {
   id: string;
@@ -103,7 +104,7 @@ export function useProfile() {
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Unknown error occurred";
       setError(errorMessage);
-      console.error("Error fetching profile:", err);
+      logger.error("Error fetching profile:", err);
     } finally {
       setLoading(false);
     }

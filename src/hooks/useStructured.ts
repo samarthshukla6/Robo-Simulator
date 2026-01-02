@@ -7,6 +7,7 @@ import { generateObject } from "ai";
 import { z } from "zod";
 import { webLLM } from "@built-in-ai/web-llm";
 import { ModelPreset, buildDomainSystemPrompt } from "@/lib/ai/models";
+import { logger } from "@/lib/utils/logger";
 
 interface UseStructuredProps {
   selectedPreset: ModelPreset;
@@ -142,7 +143,7 @@ Return ONLY valid JSON, no other text.`;
         setStructuredError(errorMessage);
       }
       
-      console.error("Structured JSON generation error:", error);
+      logger.error("Structured JSON generation error:", error);
     }
   }
 
@@ -154,7 +155,7 @@ Return ONLY valid JSON, no other text.`;
       setCopySuccess(true);
       setTimeout(() => setCopySuccess(false), 2000);
     }).catch((error) => {
-      console.error('Failed to copy:', error);
+      logger.error('Failed to copy:', error);
       setStructuredError("Failed to copy to clipboard");
     });
   }

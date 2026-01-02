@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { ChatFeed } from "../chat/chat-feed";
 import { ChatMessage } from "../chat/types";
 import { SectionToggle } from "../section-toggle";
 import { ModelSelector } from "../model-selector";
+import { PlusIcon, StopIcon, LoadingIcon, SendIcon, CloseIcon } from "../icons";
 import styles from "../../app/page.module.css";
 
 interface VisionSectionProps {
@@ -83,10 +84,7 @@ export function VisionSection({
             onClick={onReset}
             title="New chat"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
+            <PlusIcon size={16} />
             New chat
           </button>
         </div>
@@ -111,10 +109,7 @@ export function VisionSection({
               onClick={() => onVisionFileChange(null)}
               title="Remove image"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
+              <CloseIcon size={16} />
             </button>
           </div>
         ) : (
@@ -124,10 +119,7 @@ export function VisionSection({
             onClick={handleFileClick}
             disabled={isFeatureDisabled}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
+            <PlusIcon size={20} />
             Upload image
           </button>
         )}
@@ -163,10 +155,7 @@ export function VisionSection({
                   disabled={isFeatureDisabled || pending}
                   title="Add image"
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <line x1="12" y1="5" x2="12" y2="19" />
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                  </svg>
+                  <PlusIcon size={16} />
                 </button>
                 <SectionToggle activeSection={activeSection} onSectionChange={onSectionChange} />
               </div>
@@ -184,9 +173,7 @@ export function VisionSection({
                     onClick={onStop}
                     title="Stop generation"
                   >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                      <rect x="6" y="6" width="12" height="12" />
-                    </svg>
+                    <StopIcon size={16} />
                   </button>
                 )}
                 <button
@@ -197,15 +184,9 @@ export function VisionSection({
                   title="Send message"
                 >
                   {pending ? (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M12 6v6l4 2" />
-                    </svg>
+                    <LoadingIcon size={18} />
                   ) : (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <line x1="22" y1="2" x2="11" y2="13" />
-                      <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                    </svg>
+                    <SendIcon size={18} />
                   )}
                 </button>
               </div>

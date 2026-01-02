@@ -60,9 +60,29 @@ export function useApp() {
     incrementQueryCount: auth.incrementQueryCount,
   });
 
+  // Load theme from localStorage or system preference on mount
   useEffect(() => {
-    setTheme("light");
+    if (typeof window !== 'undefined') {
+      const savedTheme = localStorage.getItem('theme') as "light" | "dark" | null;
+      if (savedTheme && (savedTheme === "light" || savedTheme === "dark")) {
+        setTheme(savedTheme);
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } else {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const systemTheme = prefersDark ? "dark" : "light";
+        setTheme(systemTheme);
+        document.documentElement.setAttribute('data-theme', systemTheme);
+      }
+    }
   }, []);
+
+  // Persist theme changes to localStorage
+  useEffect(() => {
+    if (typeof window !== 'undefined' && theme) {
+      localStorage.setItem('theme', theme);
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+  }, [theme]);
 
   return {
     theme,

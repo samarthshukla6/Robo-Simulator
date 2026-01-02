@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useProfile } from "@/hooks/useProfile";
 import { useAuth0 } from "@/lib/auth0/auth0-context";
 import { SectionToggle } from "../section-toggle";
 import { ModelSelector } from "../model-selector";
+import { StopIcon, LoadingIcon, SendIcon } from "../icons";
 import styles from "../../app/page.module.css";
 
 interface WelcomeProps {
@@ -165,7 +166,7 @@ export function Welcome({
             <div className={styles.chatInputInner}>
               {!isFeatureDisabled && firstName && !input && (
                 <label className={styles.chatInputGreeting}>
-                  <span className={styles.chatInputGreetingHighlight}>hello {firstName}</span>, How can I help you today?
+                  <span className={styles.chatInputGreetingHighlight}>Hello {firstName}</span>, How can I help you today?
                 </label>
               )}
               <textarea
@@ -199,9 +200,7 @@ export function Welcome({
                       onClick={onStop}
                       title="Stop generation"
                     >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                        <rect x="6" y="6" width="12" height="12" />
-                      </svg>
+                      <StopIcon size={16} />
                     </button>
                   )}
                   <button
@@ -212,15 +211,9 @@ export function Welcome({
                     title="Send message"
                   >
                     {pending ? (
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M12 6v6l4 2" />
-                      </svg>
+                      <LoadingIcon size={18} />
                     ) : (
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <line x1="22" y1="2" x2="11" y2="13" />
-                        <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                      </svg>
+                      <SendIcon size={18} />
                     )}
                   </button>
                 </div>

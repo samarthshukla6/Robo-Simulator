@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { generateEmbeddings, generateSimilarityMatrix, findSimilarTexts } from "@/lib/utils/embeddings";
 import { loadFromStorage, saveToStorage, StoredText } from "@/lib/utils/storage";
+import { logger } from "@/lib/utils/logger";
 
 interface UseEmbeddingsProps {
   isFeatureDisabled: boolean;
@@ -59,7 +60,7 @@ export function useEmbeddings({ isFeatureDisabled, incrementQueryCount }: UseEmb
         }
       }
     } catch (error) {
-      console.error('Failed to generate embeddings:', error);
+      logger.error('Failed to generate embeddings:', error);
     } finally {
       setEmbedLoading(false);
     }
@@ -94,7 +95,7 @@ export function useEmbeddings({ isFeatureDisabled, incrementQueryCount }: UseEmb
       saveToStorage(updated);
       setEmbedText("");
     } catch (error) {
-      console.error('Failed to add to library:', error);
+      logger.error('Failed to add to library:', error);
     } finally {
       setEmbedLoading(false);
     }
@@ -114,7 +115,7 @@ export function useEmbeddings({ isFeatureDisabled, incrementQueryCount }: UseEmb
         setSearchResults(results);
       }
     } catch (error) {
-      console.error('Failed to search:', error);
+      logger.error('Failed to search:', error);
     } finally {
       setEmbedLoading(false);
     }

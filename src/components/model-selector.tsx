@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { MODEL_PRESETS } from "@/lib/ai/models";
 import styles from "../app/page.module.css";

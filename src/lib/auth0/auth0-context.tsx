@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { createAuth0Client, Auth0Client, User, RedirectLoginOptions, LogoutOptions, GetTokenSilentlyOptions } from '@auth0/auth0-spa-js';
 import { useRouter } from 'next/navigation';
+import { logger } from '@/lib/utils/logger';
 
 interface Auth0ContextType {
   user: User | null | undefined;
@@ -49,7 +50,7 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
 
   useEffect(() => {
     if (!domain || !clientId) {
-      console.error('Auth0 configuration is missing. Please set NEXT_PUBLIC_AUTH0_DOMAIN (or NEXT_PUBLIC_AUTH0_ISSUER_BASE_URL) and NEXT_PUBLIC_AUTH0_CLIENT_ID');
+      logger.error('Auth0 configuration is missing. Please set NEXT_PUBLIC_AUTH0_DOMAIN (or NEXT_PUBLIC_AUTH0_ISSUER_BASE_URL) and NEXT_PUBLIC_AUTH0_CLIENT_ID');
       setIsLoading(false);
       return;
     }
@@ -88,7 +89,7 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
             const targetPath = appState?.appState?.returnTo || '/';
             router.replace(targetPath);
           } catch (callbackError: unknown) {
-            console.error('Error handling redirect callback:', callbackError);
+            logger.error('Error handling redirect callback:', callbackError);
             router.replace(window.location.pathname);
             
             // Check if user is authenticated despite the error
@@ -119,7 +120,7 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
           }
         }
       } catch (err) {
-        console.error('Error initializing Auth0:', err);
+        logger.error('Error initializing Auth0:', err);
         setError(err as Error);
         setUser(null);
       } finally {

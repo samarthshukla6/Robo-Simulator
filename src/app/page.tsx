@@ -9,6 +9,7 @@ import { ChatSection } from "@/components/sections/chat-section";
 import { VisionSection } from "@/components/sections/vision-section";
 import { StructuredSection } from "@/components/sections/structured-section";
 import { EmbeddingsSection } from "@/components/sections/embeddings-section";
+import { ErrorBoundary } from "@/components/error-boundary";
 import { useApp } from "@/hooks/useApp";
 import styles from "./page.module.css";
 
@@ -99,93 +100,101 @@ export default function Home() {
           )}
 
           {showChat && (
-            <ChatSection
-              messages={chat.messages}
-              input={chat.input}
-              onInputChange={chat.setInput}
-              onSend={() => chat.sendChat()}
-              pending={chat.pending}
-              isProcessing={chat.isProcessing}
-              processingText={chat.processingText}
-              onReset={handleResetChat}
-              onStop={handleStop}
-              chatFeedRef={chat.chatFeedRef}
-              isFeatureDisabled={auth.isFeatureDisabled}
-              modelId={model.modelId}
-              onModelChange={model.setModelId}
-              activeSection={activeSection}
-              onSectionChange={setActiveSection}
-              modelLoading={model.modelLoading}
-              modelProgress={model.modelProgress}
-            />
+            <ErrorBoundary>
+              <ChatSection
+                messages={chat.messages}
+                input={chat.input}
+                onInputChange={chat.setInput}
+                onSend={() => chat.sendChat()}
+                pending={chat.pending}
+                isProcessing={chat.isProcessing}
+                processingText={chat.processingText}
+                onReset={handleResetChat}
+                onStop={handleStop}
+                chatFeedRef={chat.chatFeedRef}
+                isFeatureDisabled={auth.isFeatureDisabled}
+                modelId={model.modelId}
+                onModelChange={model.setModelId}
+                activeSection={activeSection}
+                onSectionChange={setActiveSection}
+                modelLoading={model.modelLoading}
+                modelProgress={model.modelProgress}
+              />
+            </ErrorBoundary>
           )}
 
           {activeSection === "vision" && (
-            <VisionSection
-              messages={chat.messages}
-              input={chat.input}
-              onInputChange={chat.setInput}
-              onSend={() => chat.sendChat()}
-              pending={chat.pending}
-              isProcessing={chat.isProcessing}
-              processingText={chat.processingText}
-              onReset={handleResetChat}
-              onStop={handleStop}
-              visionImage={vision.visionImage}
-              onVisionFileChange={vision.handleVisionFile}
-              chatFeedRef={chat.chatFeedRef}
-              isFeatureDisabled={auth.isFeatureDisabled}
-              modelId={model.modelId}
-              onModelChange={model.setModelId}
-              activeSection={activeSection}
-              onSectionChange={setActiveSection}
-              modelLoading={model.modelLoading}
-              modelProgress={model.modelProgress}
-            />
+            <ErrorBoundary>
+              <VisionSection
+                messages={chat.messages}
+                input={chat.input}
+                onInputChange={chat.setInput}
+                onSend={() => chat.sendChat()}
+                pending={chat.pending}
+                isProcessing={chat.isProcessing}
+                processingText={chat.processingText}
+                onReset={handleResetChat}
+                onStop={handleStop}
+                visionImage={vision.visionImage}
+                onVisionFileChange={vision.handleVisionFile}
+                chatFeedRef={chat.chatFeedRef}
+                isFeatureDisabled={auth.isFeatureDisabled}
+                modelId={model.modelId}
+                onModelChange={model.setModelId}
+                activeSection={activeSection}
+                onSectionChange={setActiveSection}
+                modelLoading={model.modelLoading}
+                modelProgress={model.modelProgress}
+              />
+            </ErrorBoundary>
           )}
 
           {activeSection === "structured" && (
-            <StructuredSection
-              structuredPrompt={structured.structuredPrompt}
-              onStructuredPromptChange={structured.setStructuredPrompt}
-              onRunStructured={structured.runStructured}
-              structuredResult={structured.structuredResult}
-              structuredError={structured.structuredError}
-              structuredLoading={structured.structuredLoading}
-              isProcessing={chat.isProcessing}
-              selectedPreset={model.selectedPreset}
-              onCopy={structured.copyStructuredJSON}
-              onDownload={structured.downloadStructuredJSON}
-              copySuccess={structured.copySuccess}
-              isFeatureDisabled={auth.isFeatureDisabled}
-              activeSection={activeSection}
-              onSectionChange={setActiveSection}
-            />
+            <ErrorBoundary>
+              <StructuredSection
+                structuredPrompt={structured.structuredPrompt}
+                onStructuredPromptChange={structured.setStructuredPrompt}
+                onRunStructured={structured.runStructured}
+                structuredResult={structured.structuredResult}
+                structuredError={structured.structuredError}
+                structuredLoading={structured.structuredLoading}
+                isProcessing={chat.isProcessing}
+                selectedPreset={model.selectedPreset}
+                onCopy={structured.copyStructuredJSON}
+                onDownload={structured.downloadStructuredJSON}
+                copySuccess={structured.copySuccess}
+                isFeatureDisabled={auth.isFeatureDisabled}
+                activeSection={activeSection}
+                onSectionChange={setActiveSection}
+              />
+            </ErrorBoundary>
           )}
 
           {activeSection === "embeddings" && (
-            <EmbeddingsSection
-              embedMode={embeddings.embedMode}
-              onEmbedModeChange={embeddings.setEmbedMode}
-              embedText={embeddings.embedText}
-              onEmbedTextChange={embeddings.setEmbedText}
-              onRunEmbeddings={embeddings.runEmbeddings}
-              onAddToLibrary={embeddings.addToLibrary}
-              onRunSearch={embeddings.runSearch}
-              searchQuery={embeddings.searchQuery}
-              onSearchQueryChange={embeddings.setSearchQuery}
-              onRemoveFromLibrary={embeddings.removeFromLibrary}
-              onExportEmbeddings={embeddings.exportEmbeddings}
-              embedLoading={embeddings.embedLoading}
-              embedTexts={embeddings.embedTexts}
-              allEmbeddings={embeddings.allEmbeddings}
-              comparisonResults={embeddings.comparisonResults}
-              storedTexts={embeddings.storedTexts}
-              searchResults={embeddings.searchResults}
-              isFeatureDisabled={auth.isFeatureDisabled}
-              activeSection={activeSection}
-              onSectionChange={setActiveSection}
-            />
+            <ErrorBoundary>
+              <EmbeddingsSection
+                embedMode={embeddings.embedMode}
+                onEmbedModeChange={embeddings.setEmbedMode}
+                embedText={embeddings.embedText}
+                onEmbedTextChange={embeddings.setEmbedText}
+                onRunEmbeddings={embeddings.runEmbeddings}
+                onAddToLibrary={embeddings.addToLibrary}
+                onRunSearch={embeddings.runSearch}
+                searchQuery={embeddings.searchQuery}
+                onSearchQueryChange={embeddings.setSearchQuery}
+                onRemoveFromLibrary={embeddings.removeFromLibrary}
+                onExportEmbeddings={embeddings.exportEmbeddings}
+                embedLoading={embeddings.embedLoading}
+                embedTexts={embeddings.embedTexts}
+                allEmbeddings={embeddings.allEmbeddings}
+                comparisonResults={embeddings.comparisonResults}
+                storedTexts={embeddings.storedTexts}
+                searchResults={embeddings.searchResults}
+                isFeatureDisabled={auth.isFeatureDisabled}
+                activeSection={activeSection}
+                onSectionChange={setActiveSection}
+              />
+            </ErrorBoundary>
           )}
 
         </main>

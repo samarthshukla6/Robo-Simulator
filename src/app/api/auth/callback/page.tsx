@@ -2,7 +2,8 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth0 } from '@/hooks/useAuth0';
+import { useAuth0 } from '@/lib/auth0/auth0-context';
+import { logger } from '@/lib/utils/logger';
 
 /**
  * Auth0 Callback Page
@@ -21,7 +22,7 @@ export default function CallbackPage() {
         router.push('/');
       } else if (error) {
         // Authentication failed, redirect to login with error
-        console.error('Authentication error:', error);
+        logger.error('Authentication error:', error);
         router.push('/login?error=auth_failed');
       } else {
         // No error but not authenticated - might still be processing

@@ -55,14 +55,16 @@ export function useChat({
   const previousSectionRef = useRef<string>(activeSection);
 
   const resetChat = useCallback(() => {
-    if (streamController) {
-      streamController.abort();
-      setStreamController(null);
-    }
+    setStreamController((current) => {
+      if (current) {
+        current.abort();
+      }
+      return null;
+    });
     setPending(false);
     setMessages([]);
     setInput("");
-  }, [streamController]);
+  }, []);
 
   // Reset chat when switching between home and vision sections
   useEffect(() => {
