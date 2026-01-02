@@ -2,6 +2,8 @@ import { embedMany } from "ai";
 import { MODEL_PRESETS } from "@/lib/ai/models";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
 
 export async function POST(req: Request) {
   const body = await req.json();
