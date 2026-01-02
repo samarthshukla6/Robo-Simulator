@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useProfile } from "@/hooks/useProfile";
+import { useAuth0 } from "@/lib/auth0/auth0-context";
 import { SectionToggle } from "../section-toggle";
 import { ModelSelector } from "../model-selector";
 import styles from "../../app/page.module.css";
@@ -31,6 +33,31 @@ export function Welcome({
   onStop,
 }: WelcomeProps) {
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
+  const { profile, fetchProfile } = useProfile();
+  const { user, isAuthenticated } = useAuth0();
+
+  // Fetch profile when authenticated
+  useEffect(() => {
+    if (isAuthenticated && !profile) {
+      fetchProfile();
+    }
+  }, [isAuthenticated, profile, fetchProfile]);
+
+  // Extract first name
+  const getFirstName = () => {
+    if (profile?.name) {
+      return profile.name.split(' ')[0];
+    }
+    if (user?.name) {
+      return user.name.split(' ')[0];
+    }
+    return null;
+  };
+
+  const firstName = getFirstName();
+  const personalizedPlaceholder = firstName 
+    ? `Hello ${firstName}, How can I HELP YOU TODAY?`
+    : "How can I help you today?";
 
   const handleEnterSend = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -136,11 +163,16 @@ export function Welcome({
         <div className={styles.heroChatInputContainer}>
           <div className={styles.chatInputWrapper}>
             <div className={styles.chatInputInner}>
+              {!isFeatureDisabled && firstName && !input && (
+                <label className={styles.chatInputGreeting}>
+                  <span className={styles.chatInputGreetingHighlight}>hello {firstName}</span>, How can I help you today?
+                </label>
+              )}
               <textarea
                 className={styles.chatInput}
                 value={input}
                 onChange={(e) => onInputChange(e.target.value)}
-                placeholder={isFeatureDisabled ? "Please login to continue..." : "How can I help you today?"}
+                placeholder={isFeatureDisabled ? "Please login to continue..." : (!firstName ? "How can I help you today?" : "")}
                 disabled={pending || isFeatureDisabled}
                 onKeyDown={handleEnterSend}
                 rows={1}

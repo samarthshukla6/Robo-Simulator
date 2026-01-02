@@ -1417,6 +1417,10 @@
   border: 2px solid transparent;
 }
 
+.headerAvatarWithInitials {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+}
+
 .headerAvatar:hover {
   border-color: var(--accent);
   transform: scale(1.05);
@@ -1436,7 +1440,7 @@
 .avatarInitials {
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: white;
 }
 
 .headerSignOut {
@@ -1841,6 +1845,7 @@
 }
 
 .chatInputInner {
+  position: relative;
   border-radius: 16px;
   border: 1px solid var(--border);
   background: var(--panel);
@@ -1855,6 +1860,24 @@
   border-color: var(--accent);
 }
 
+.chatInputGreeting {
+  position: absolute;
+  top: 18px;
+  left: 24px;
+  pointer-events: none;
+  font-size: 15px;
+  color: var(--text-secondary);
+  z-index: 1;
+  transition: opacity 0.2s ease;
+}
+
+.chatInputGreetingHighlight {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
 .chatInput {
   width: 100%;
   min-height: 60px;
@@ -1866,6 +1889,8 @@
   font-size: 15px;
   font-family: inherit;
   resize: none;
+  position: relative;
+  z-index: 2;
   overflow-y: auto;
   transition: all 0.2s ease;
 }

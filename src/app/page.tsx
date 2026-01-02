@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { Notification } from "@/components/notification";
 import { Header } from "@/components/header/header";
 import { Welcome } from "@/components/hero/welcome";
@@ -57,6 +58,21 @@ export default function Home() {
           message="Check the link on email to complete onboarding to access all features"
           onClose={() => auth.setShowOnboardingNotification(false)}
           type="info"
+        />
+      )}
+      {auth.showQueryLimitNotification && (
+        <Notification
+          message={
+            <>
+              You&apos;ve reached the limit of 3 queries. Please{" "}
+              <Link href="/login" style={{ textDecoration: "underline", fontWeight: 600 }}>
+                log in
+              </Link>{" "}
+              to access more features.
+            </>
+          }
+          onClose={() => auth.setShowQueryLimitNotification(false)}
+          type="warning"
         />
       )}
       <Header

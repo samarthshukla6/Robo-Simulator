@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useAuth0 } from "@/lib/auth0/auth0-context";
+import { useProfile } from "@/hooks/useProfile";
 import { ThemeToggle } from "../theme-toggle";
 import { ProfileModal } from "../profile/profile-modal";
 import styles from "../../app/page.module.css";
@@ -32,11 +33,19 @@ function getInitials(name: string | undefined | null): string {
 }
 
 export function Header({ theme, onThemeChange, activeSection, onSectionChange }: HeaderProps) {
-  const { user, isLoading, logout } = useAuth0();
+  const { user, isLoading, logout, isAuthenticated } = useAuth0();
+  const { profile, fetchProfile } = useProfile();
   const [sectionsDropdownOpen, setSectionsDropdownOpen] = useState(false);
   const sectionsDropdownRef = useRef<HTMLDivElement>(null);
   const [imageError, setImageError] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
+
+  // Fetch profile when authenticated
+  useEffect(() => {
+    if (isAuthenticated && !profile) {
+      fetchProfile();
+    }
+  }, [isAuthenticated, profile, fetchProfile]);
 
   const currentSection = navSections.find((s) => s.id === activeSection) || (activeSection === "home" ? navSections[0] : navSections[0]);
 
@@ -124,8 +133,8 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
               <button
                 type="button"
                 onClick={() => setProfileModalOpen(true)}
-                className={styles.headerAvatar}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                className={`${styles.headerAvatar} ${!user.picture || imageError ? styles.headerAvatarWithInitials : ""}`}
+                style={{ border: 'none', cursor: 'pointer', padding: 0 }}
                 title="View profile"
                 aria-label="View profile"
               >
@@ -139,7 +148,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
                     onError={() => setImageError(true)}
                   />
                 ) : (
-                  <span className={styles.avatarInitials}>{getInitials(user.name || user.email)}</span>
+                  <span className={styles.avatarInitials}>{getInitials(profile?.name || user.name || user.email)}</span>
                 )}
               </button>
               <button

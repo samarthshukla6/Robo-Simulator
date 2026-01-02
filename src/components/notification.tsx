@@ -4,7 +4,7 @@ import * as React from 'react';
 import styles from './notification.module.css';
 
 type NotificationProps = {
-  message: string;
+  message: React.ReactNode;
   onClose: () => void;
   type?: 'info' | 'warning' | 'error';
 };

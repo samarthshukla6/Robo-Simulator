@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
+import { useProfile } from "@/hooks/useProfile";
+import { useAuth0 } from "@/lib/auth0/auth0-context";
 import { ChatFeed } from "../chat/chat-feed";
 import { ChatMessage } from "../chat/types";
 import { Welcome } from "../hero/welcome";
@@ -46,6 +49,29 @@ export function ChatSection({
   modelLoading,
   modelProgress,
 }: ChatSectionProps) {
+  const { profile, fetchProfile } = useProfile();
+  const { user, isAuthenticated } = useAuth0();
+
+  // Fetch profile when authenticated
+  useEffect(() => {
+    if (isAuthenticated && !profile) {
+      fetchProfile();
+    }
+  }, [isAuthenticated, profile, fetchProfile]);
+
+  // Extract first name
+  const getFirstName = () => {
+    if (profile?.name) {
+      return profile.name.split(' ')[0];
+    }
+    if (user?.name) {
+      return user.name.split(' ')[0];
+    }
+    return null;
+  };
+
+  const firstName = getFirstName();
+
   const handleEnterSend = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
@@ -92,11 +118,16 @@ export function ChatSection({
       <div className={`${styles.chatInputContainer} ${messages.length === 0 && !pending ? styles.centered : ""}`}>
         <div className={styles.chatInputWrapper}>
           <div className={styles.chatInputInner}>
+            {!isFeatureDisabled && firstName && !input && (
+              <label className={styles.chatInputGreeting}>
+                <span className={styles.chatInputGreetingHighlight}>hello {firstName}</span>, How can I help you today?
+              </label>
+            )}
             <textarea
               className={styles.chatInput}
               value={input}
               onChange={(e) => onInputChange(e.target.value)}
-              placeholder={isFeatureDisabled ? "Please login to continue..." : "How can I help you today?"}
+              placeholder={isFeatureDisabled ? "Please login to continue..." : (!firstName ? "How can I help you today?" : "")}
               disabled={pending || isFeatureDisabled}
               onKeyDown={handleEnterSend}
               rows={1}
