@@ -95,19 +95,21 @@
 .messageRowUser {
   grid-template-columns: 1fr 40px;
   justify-items: end;
-  background: linear-gradient(135deg, rgba(100, 116, 139, 0.08), rgba(71, 85, 105, 0.04));
-  border: 1px solid rgba(148, 163, 184, 0.15);
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(34, 211, 238, 0.15));
+  border: 1px solid rgba(124, 58, 237, 0.35);
   margin-left: auto;
   max-width: 80%;
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.1);
 }
 
 .messageRowAssistant {
   grid-template-columns: 40px 1fr;
   justify-items: start;
-  background: linear-gradient(135deg, rgba(51, 65, 85, 0.08), rgba(30, 41, 59, 0.04));
-  border: 1px solid rgba(71, 85, 105, 0.15);
+  background: linear-gradient(135deg, rgba(51, 65, 85, 0.35), rgba(30, 41, 59, 0.28));
+  border: 1px solid rgba(71, 85, 105, 0.4);
   margin-right: auto;
   max-width: 80%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .messageIcon {
@@ -124,36 +126,38 @@
 }
 
 .messageRowUser .messageIcon {
-  background: linear-gradient(135deg, rgba(148, 163, 184, 0.12), rgba(100, 116, 139, 0.06));
-  border-color: rgba(148, 163, 184, 0.2);
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(34, 211, 238, 0.25));
+  border-color: rgba(124, 58, 237, 0.45);
   color: var(--text-primary);
 }
 
 .messageRowAssistant .messageIcon {
-  background: linear-gradient(135deg, rgba(71, 85, 105, 0.12), rgba(51, 65, 85, 0.06));
-  border-color: rgba(71, 85, 105, 0.2);
+  background: linear-gradient(135deg, rgba(71, 85, 105, 0.4), rgba(51, 65, 85, 0.3));
+  border-color: rgba(71, 85, 105, 0.45);
   color: var(--text-primary);
 }
 
 /* Light theme overrides for messages */
 .light .messageRowUser {
-  background: linear-gradient(135deg, rgba(148, 163, 184, 0.06), rgba(203, 213, 225, 0.03));
-  border-color: rgba(148, 163, 184, 0.12);
+  background: linear-gradient(135deg, rgba(107, 33, 168, 0.18), rgba(8, 145, 178, 0.14));
+  border-color: rgba(107, 33, 168, 0.3);
+  box-shadow: 0 2px 8px rgba(107, 33, 168, 0.08);
 }
 
 .light .messageRowAssistant {
-  background: linear-gradient(135deg, rgba(100, 116, 139, 0.06), rgba(148, 163, 184, 0.03));
-  border-color: rgba(100, 116, 139, 0.12);
+  background: linear-gradient(135deg, rgba(148, 163, 184, 0.28), rgba(203, 213, 225, 0.22));
+  border-color: rgba(100, 116, 139, 0.35);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
 }
 
 .light .messageRowUser .messageIcon {
-  background: linear-gradient(135deg, rgba(148, 163, 184, 0.1), rgba(203, 213, 225, 0.05));
-  border-color: rgba(148, 163, 184, 0.15);
+  background: linear-gradient(135deg, rgba(107, 33, 168, 0.3), rgba(8, 145, 178, 0.22));
+  border-color: rgba(107, 33, 168, 0.4);
 }
 
 .light .messageRowAssistant .messageIcon {
-  background: linear-gradient(135deg, rgba(100, 116, 139, 0.1), rgba(148, 163, 184, 0.05));
-  border-color: rgba(100, 116, 139, 0.15);
+  background: linear-gradient(135deg, rgba(148, 163, 184, 0.32), rgba(203, 213, 225, 0.25));
+  border-color: rgba(100, 116, 139, 0.4);
 }
 
 .messageText {
