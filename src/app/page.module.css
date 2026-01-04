@@ -1739,9 +1739,9 @@
 
 /* Hero Chat Input */
 .heroChatInputContainer {
-  margin-top: 48px;
+  margin-top: 86px;
   width: 100%;
-  max-width: 800px;
+  max-width: 1200px;
   padding: 0 20px;
 }
 
@@ -1839,7 +1839,7 @@
 }
 
 .chatInputWrapper {
-  max-width: 800px;
+  max-width: 1200px;
   margin: 0 auto;
   width: 100%;
 }
