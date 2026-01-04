@@ -7,7 +7,7 @@ import { useAuth0 } from "@/lib/auth0/auth0-context";
 import { getGuestQueryCount, setGuestQueryCount, removeGuestQueryCount, getSigningUpFlag, removeSigningUpFlag, setHasSeenOnboarding } from "@/lib/utils/storage";
 import { logger } from "@/lib/utils/logger";
 
-const QUERY_LIMIT = 3;
+const QUERY_LIMIT = 10;
 
 export function useAuth() {
   const { user, isLoading: authLoading } = useAuth0();

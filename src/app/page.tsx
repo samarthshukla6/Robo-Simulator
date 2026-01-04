@@ -65,7 +65,7 @@ export default function Home() {
         <Notification
           message={
             <>
-              You&apos;ve reached the limit of 3 queries. Please{" "}
+              You&apos;ve reached the limit of 10 queries. Please{" "}
               <Link href="/login" style={{ textDecoration: "underline", fontWeight: 600 }}>
                 log in
               </Link>{" "}

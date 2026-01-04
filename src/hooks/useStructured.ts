@@ -42,7 +42,7 @@ export function useStructured({
 
   async function runStructured() {
     if (isFeatureDisabled) {
-      setStructuredError("You&apos;ve reached the limit of 3 queries. Please login to continue using all features.");
+      setStructuredError("You&apos;ve reached the limit of 10 queries. Please login to continue using all features.");
       return;
     }
 
