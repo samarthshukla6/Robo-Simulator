@@ -75,10 +75,17 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
       <ProfileModal isOpen={profileModalOpen} onClose={() => setProfileModalOpen(false)} theme={theme} />
       <header className={styles.header}>
         <div className={styles.headerLeft}>
-          <div className={styles.headerLogo}>
+          <button
+            type="button"
+            className={styles.headerLogo}
+            onClick={() => onSectionChange("home")}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+            title="Go to home"
+            aria-label="Go to home"
+          >
             <Image src="/logo.jpg" alt="Solo-Start logo" width={32} height={32} className={styles.logoImage} />
             <span className={styles.headerTitle}>Solo-Start</span>
-          </div>
+          </button>
           <div className={styles.headerNav}>
             <div className={styles.headerSectionsDropdown} ref={sectionsDropdownRef}>
               <button
