@@ -14,7 +14,7 @@ interface UseEmbeddingsProps {
 
 export function useEmbeddings({ isFeatureDisabled, incrementQueryCount }: UseEmbeddingsProps) {
   const [embedMode, setEmbedMode] = useState<"compare" | "search" | "visualize">("compare");
-  const [embedText, setEmbedText] = useState("");
+  const [embedText, setEmbedText] = useState("The cat sat on the mat\nA feline rested on a rug\nDogs are loyal pets\nCats are independent animals\nPets bring joy to families");
   const [allEmbeddings, setAllEmbeddings] = useState<number[][]>([]);
   const [embedTexts, setEmbedTexts] = useState<string[]>([]);
   const [comparisonResults, setComparisonResults] = useState<number[][] | null>(null);

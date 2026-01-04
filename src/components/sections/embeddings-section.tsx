@@ -67,17 +67,17 @@ export function EmbeddingsSection({
         </button>
         <button
           type="button"
-          className={`${styles.tab} ${embedMode === "search" ? styles.tabActive : ""}`}
-          onClick={() => onEmbedModeChange("search")}
-        >
-          Semantic Search
-        </button>
-        <button
-          type="button"
           className={`${styles.tab} ${embedMode === "visualize" ? styles.tabActive : ""}`}
           onClick={() => onEmbedModeChange("visualize")}
         >
           Visualization
+        </button>
+        <button
+          type="button"
+          className={`${styles.tab} ${embedMode === "search" ? styles.tabActive : ""}`}
+          onClick={() => onEmbedModeChange("search")}
+        >
+          Semantic Search
         </button>
       </div>
 
@@ -95,9 +95,15 @@ export function EmbeddingsSection({
                   className={styles.chatInput}
                   value={embedText}
                   onChange={(e) => onEmbedTextChange(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey && !isFeatureDisabled && !embedLoading) {
+                      e.preventDefault();
+                      onRunEmbeddings();
+                    }
+                  }}
                   disabled={isFeatureDisabled}
-                  placeholder={isFeatureDisabled ? "Please login to continue..." : "The cat sat on the mat\nA feline rested on a rug\nDogs are loyal pets"}
-                  rows={4}
+                  placeholder={isFeatureDisabled ? "Please login to continue..." : "Enter multiple texts (one per line) or press Enter to execute"}
+                  rows={5}
                 />
                 <div className={styles.chatInputBottomBar}>
                   <div className={styles.chatInputLeftActions}>
