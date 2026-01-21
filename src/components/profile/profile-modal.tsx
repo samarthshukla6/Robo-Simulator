@@ -330,7 +330,7 @@ export function ProfileModal({ isOpen, onClose, theme = "dark" }: ProfileModalPr
                         Update your profile settings, preferences, and more on Solo Hub
                       </p>
                 <a
-                  href="https://devhub.getsolo.tech"
+                  href={process.env.NEXT_PUBLIC_PROFILE_API_BASE_URL || process.env.NEXT_PUBLIC_APP_BASE_URL || "#"}
                   target="_blank"
                   rel="noopener noreferrer"
                         className={styles.ctaButton}

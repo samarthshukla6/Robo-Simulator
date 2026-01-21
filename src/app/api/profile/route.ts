@@ -2,10 +2,19 @@ export const runtime = "nodejs";
 
 import { logger } from "@/lib/utils/logger";
 
-const PROFILE_API_URL = "https://devhub.getsolo.tech/api/v1/user/my-profile";
+const PROFILE_API_BASE_URL = process.env.NEXT_PUBLIC_PROFILE_API_BASE_URL || process.env.PROFILE_API_BASE_URL || "";
+const PROFILE_API_URL = `${PROFILE_API_BASE_URL}/api/v1/user/my-profile`;
 
 export async function POST(req: Request) {
   try {
+    if (!PROFILE_API_BASE_URL) {
+      logger.error("PROFILE_API_BASE_URL is not configured");
+      return new Response(
+        JSON.stringify({ error: "Profile API base URL is not configured" }),
+        { status: 500, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
     const body = await req.json();
     const { token } = body as { token: string };
 
