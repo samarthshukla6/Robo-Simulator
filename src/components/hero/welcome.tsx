@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { useProfile } from "@/hooks/useProfile";
 import { useAuth0 } from "@/lib/auth0/auth0-context";
 import { SectionToggle } from "../section-toggle";
@@ -72,7 +73,7 @@ export function Welcome({
   const features = [
     {
       id: "chat",
-      icon: "💬",
+      icon: "/chat.png",
       title: "Chat",
       subtitle: "Text conversations",
       description: "Natural AI conversations with real-time streaming responses.",
@@ -82,7 +83,7 @@ export function Welcome({
     },
     {
       id: "vision",
-      icon: "👁️",
+      icon: "/vision.png",
       title: "Vision",
       subtitle: "Image understanding",
       description: "Upload images and ask questions. AI analyzes visual content.",
@@ -92,7 +93,7 @@ export function Welcome({
     },
     {
       id: "structured",
-      icon: "📋",
+      icon: "/json.webp",
       title: "Structured JSON",
       subtitle: "Generate typed objects",
       description: "Turn prompts into structured JSON objects for plans and specs.",
@@ -102,7 +103,7 @@ export function Welcome({
     },
     {
       id: "embeddings",
-      icon: "🔍",
+      icon: "/embed.webp",
       title: "Embeddings",
       subtitle: "Semantic search & vectors",
       description: "Convert text to vectors for semantic search and visualization.",
@@ -141,7 +142,15 @@ export function Welcome({
               '--feature-gradient': feature.gradient,
             } as React.CSSProperties & { '--feature-color': string; '--feature-gradient': string }}
           >
-            <div className={styles.heroFeatureIcon}>{feature.icon}</div>
+            <div className={styles.heroFeatureIcon}>
+              <Image 
+                src={feature.icon} 
+                alt={feature.title}
+                width={40}
+                height={40}
+                style={{ objectFit: "contain" }}
+              />
+            </div>
             <div className={styles.heroFeatureContent}>
               <div className={styles.heroFeatureHeader}>
                 <h4 className={styles.heroFeatureTitle}>{feature.title}</h4>
