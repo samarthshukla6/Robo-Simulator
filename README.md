@@ -277,6 +277,10 @@ npm install
    AUTH0_CLIENT_SECRET='your-client-secret'
    AUTH0_AUDIENCE='your-api-audience' # Optional
    AUTH0_CONNECTION='Username-Password-Authentication' # Optional
+   
+   # Auto-Logout Configuration
+   NEXT_PUBLIC_AUTO_LOGOUT_TIMEOUT_MS=30000 # 30 seconds for testing (default)
+   # For production: NEXT_PUBLIC_AUTO_LOGOUT_TIMEOUT_MS=43200000 # 12 hours (12 * 60 * 60 * 1000ms)
    ```
 
 4. **Run the development server**
