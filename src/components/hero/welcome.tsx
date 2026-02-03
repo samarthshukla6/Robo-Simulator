@@ -142,6 +142,33 @@ export function Welcome({
               '--feature-gradient': feature.gradient,
             } as React.CSSProperties & { '--feature-color': string; '--feature-gradient': string }}
           >
+            {/* Video Background */}
+            <video
+              className={styles.heroFeatureVideo}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="auto"
+            >
+              <source 
+                src={
+                  feature.id === "chat"
+                    ? "https://res.cloudinary.com/dieqeeczp/video/upload/v1770055176/chatting_zhv2xa.mp4"
+                    : feature.id === "vision"
+                    ? "https://res.cloudinary.com/dieqeeczp/video/upload/v1770055008/vision_cxntw4.mp4"
+                    : feature.id === "embeddings"
+                    ? "https://res.cloudinary.com/dieqeeczp/video/upload/v1770054239/embedvideo_osgzjr.mp4"
+                    : "https://res.cloudinary.com/dieqeeczp/video/upload/v1770053532/video1_yqkwwr.mp4"
+                } 
+                type="video/mp4" 
+              />
+            </video>
+            
+            {/* Overlay for text readability */}
+            <div className={styles.heroFeatureOverlay} />
+            
+            {/* Content */}
             <div className={styles.heroFeatureIcon}>
               <Image 
                 src={feature.icon} 
