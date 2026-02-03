@@ -16,9 +16,6 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Solo-Start | Local AI cockpit",
   description: "Solo-Start : your sleek local-first AI copilot for chat, planning, and media.",
-  icons: {
-    icon: "/logo.jpg",
-  },
 };
 
 export default function RootLayout({

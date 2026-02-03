@@ -83,7 +83,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
             title="Go to home"
             aria-label="Go to home"
           >
-            <Image src="/logo.jpg" alt="Solo-Start logo" width={32} height={32} className={styles.logoImage} />
+            <Image src="/logo.png" alt="Solo-Start logo" width={32} height={32} className={styles.logoImage} />
             <span className={styles.headerTitle}>Solo-Start</span>
           </button>
           <div className={styles.headerNav}>
