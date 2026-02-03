@@ -108,3 +108,41 @@ export function setHasSeenOnboarding(): void {
   }
 }
 
+export function setLoginTimestamp(): void {
+  try {
+    if (typeof window !== 'undefined') {
+      const timestamp = Date.now();
+      localStorage.setItem('login_timestamp', timestamp.toString());
+    }
+  } catch (error) {
+    logger.warn('localStorage not available:', error);
+  }
+}
+
+export function getLoginTimestamp(): number | null {
+  try {
+    if (typeof window !== 'undefined') {
+      const storedTimestamp = localStorage.getItem('login_timestamp');
+      if (storedTimestamp) {
+        const timestamp = parseInt(storedTimestamp, 10);
+        if (!Number.isNaN(timestamp)) {
+          return timestamp;
+        }
+      }
+    }
+  } catch (error) {
+    logger.warn('localStorage not available:', error);
+  }
+  return null;
+}
+
+export function removeLoginTimestamp(): void {
+  try {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('login_timestamp');
+    }
+  } catch (error) {
+    logger.warn('localStorage not available:', error);
+  }
+}
+

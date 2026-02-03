@@ -1,9 +1,10 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, useRef, useCallback, useMemo, ReactNode } from 'react';
 import { createAuth0Client, Auth0Client, User, RedirectLoginOptions, LogoutOptions, GetTokenSilentlyOptions } from '@auth0/auth0-spa-js';
 import { useRouter } from 'next/navigation';
 import { logger } from '@/lib/utils/logger';
+import { setLoginTimestamp, removeLoginTimestamp, getLoginTimestamp } from '@/lib/utils/storage';
 
 interface Auth0ContextType {
   user: User | null | undefined;
@@ -22,6 +23,161 @@ interface Auth0ProviderProps {
 }
 
 let auth0Client: Auth0Client | null = null;
+
+// Get timeout from env var, default to 30 seconds for testing
+const getAutoLogoutTimeout = (): number => {
+  if (typeof process === 'undefined') return 30000;
+  const timeout = process.env.NEXT_PUBLIC_AUTO_LOGOUT_TIMEOUT_MS;
+  if (!timeout) return 30000;
+  const parsed = parseInt(timeout, 10);
+  return Number.isNaN(parsed) ? 30000 : parsed;
+};
+
+// Internal component to handle auto-logout (needs to be inside the provider context)
+function AutoLogoutHandler() {
+  const { user, logout, isAuthenticated } = useAuth0();
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const pausedTimeRef = useRef<number | null>(null);
+  const remainingTimeRef = useRef<number | null>(null);
+
+  // Memoize timeout value to avoid recalculation
+  const AUTO_LOGOUT_TIMEOUT_MS = useMemo(() => getAutoLogoutTimeout(), []);
+
+  const clearTimer = useCallback(() => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    pausedTimeRef.current = null;
+    remainingTimeRef.current = null;
+  }, []);
+
+  const startTimer = useCallback((timeRemaining: number) => {
+    clearTimer();
+    
+    if (typeof window === 'undefined') {
+      return;
+    }
+    
+    if (timeRemaining <= 0) {
+      // Timeout already expired, logout immediately
+      logger.log('Auto-logout: Session timeout expired, logging out');
+      logout({ logoutParams: { returnTo: window.location.origin } });
+      return;
+    }
+
+    remainingTimeRef.current = timeRemaining;
+    timeoutRef.current = setTimeout(() => {
+      logger.log('Auto-logout: Session timeout reached, logging out');
+      logout({ logoutParams: { returnTo: window.location.origin } });
+      clearTimer();
+    }, timeRemaining);
+  }, [clearTimer, logout]);
+
+  const pauseTimer = useCallback(() => {
+    if (timeoutRef.current && remainingTimeRef.current !== null) {
+      clearTimeout(timeoutRef.current);
+      pausedTimeRef.current = Date.now();
+      timeoutRef.current = null;
+    }
+  }, []);
+
+  // Helper function to recalculate and restart timer
+  const recalculateAndStartTimer = useCallback(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      return;
+    }
+
+    const currentLoginTimestamp = getLoginTimestamp();
+    if (!currentLoginTimestamp) {
+      return;
+    }
+
+    const currentElapsed = Date.now() - currentLoginTimestamp;
+    const currentTimeRemaining = AUTO_LOGOUT_TIMEOUT_MS - currentElapsed;
+    
+    if (currentTimeRemaining > 0) {
+      startTimer(currentTimeRemaining);
+    } else {
+      logger.log('Auto-logout: Session timeout expired, logging out');
+      logout({ logoutParams: { returnTo: window.location.origin } });
+      clearTimer();
+    }
+  }, [AUTO_LOGOUT_TIMEOUT_MS, startTimer, logout, clearTimer]);
+
+  // Handle tab visibility changes
+  const handleVisibilityChange = useCallback(() => {
+    if (typeof document === 'undefined') return;
+    
+    if (document.hidden) {
+      // Tab became inactive, pause timer
+      pauseTimer();
+    } else {
+      // Tab became active, recalculate and resume
+      recalculateAndStartTimer();
+    }
+  }, [pauseTimer, recalculateAndStartTimer]);
+
+  // Handle window focus (additional check for edge cases)
+  const handleFocus = useCallback(() => {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return;
+    
+    if (!document.hidden) {
+      recalculateAndStartTimer();
+    }
+  }, [recalculateAndStartTimer]);
+
+  // Initialize timer when user is authenticated
+  useEffect(() => {
+    if (!isAuthenticated || !user) {
+      clearTimer();
+      return;
+    }
+
+    const loginTimestamp = getLoginTimestamp();
+    if (!loginTimestamp) {
+      // No login timestamp found, skip auto-logout
+      return;
+    }
+
+    const elapsed = Date.now() - loginTimestamp;
+    const timeRemaining = AUTO_LOGOUT_TIMEOUT_MS - elapsed;
+
+    if (timeRemaining > 0) {
+      startTimer(timeRemaining);
+    } else {
+      // Timeout already expired
+      logger.log('Auto-logout: Session timeout already expired, logging out');
+      logout({ logoutParams: { returnTo: window.location.origin } });
+    }
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('focus', handleFocus);
+    }
+
+    return () => {
+      clearTimer();
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('focus', handleFocus);
+      }
+    };
+  }, [isAuthenticated, user, logout, AUTO_LOGOUT_TIMEOUT_MS, startTimer, clearTimer, handleVisibilityChange, handleFocus, pauseTimer]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      clearTimer();
+    };
+  }, [clearTimer]);
+
+  return null;
+}
 
 export function Auth0Provider({ children }: Auth0ProviderProps) {
   const [user, setUser] = useState<User | null | undefined>(undefined);
@@ -88,6 +244,10 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
             const appState = await auth0Client.handleRedirectCallback();
             const authenticatedUser = await auth0Client.getUser();
             setUser(authenticatedUser || null);
+            // Store login timestamp for auto-logout
+            if (authenticatedUser) {
+              setLoginTimestamp();
+            }
             const targetPath = appState?.appState?.returnTo || '/';
             router.replace(targetPath);
           } catch (callbackError: unknown) {
@@ -100,6 +260,10 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
               if (isAuthenticated) {
                 const authenticatedUser = await auth0Client.getUser();
                 setUser(authenticatedUser || null);
+                // Store login timestamp for auto-logout
+                if (authenticatedUser) {
+                  setLoginTimestamp();
+                }
               } else {
                 setUser(null);
                 const errorMessage = callbackError && typeof callbackError === 'object' && 'error_description' in callbackError
@@ -117,6 +281,10 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
           if (isAuthenticated) {
             const authenticatedUser = await auth0Client.getUser();
             setUser(authenticatedUser || null);
+            // Store login timestamp for auto-logout if not already stored
+            if (authenticatedUser) {
+              setLoginTimestamp();
+            }
           } else {
             setUser(null);
           }
@@ -132,6 +300,17 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
 
     initAuth0();
   }, [domain, clientId, audience, redirectUri, router]);
+
+  // Store login timestamp when user becomes authenticated (handles cases where user state changes)
+  // Only set if not already set to avoid overwriting on re-renders
+  useEffect(() => {
+    if (user && !isLoading && typeof window !== 'undefined') {
+      const existingTimestamp = getLoginTimestamp();
+      if (!existingTimestamp) {
+        setLoginTimestamp();
+      }
+    }
+  }, [user, isLoading]);
 
   const loginWithRedirect = async (options?: RedirectLoginOptions) => {
     if (!auth0Client) {
@@ -151,6 +330,8 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
     if (!auth0Client) {
       throw new Error('Auth0 client not initialized');
     }
+    // Clear login timestamp on logout
+    removeLoginTimestamp();
     setUser(null);
     await auth0Client.logout(options);
   };
@@ -182,7 +363,12 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
     error,
   };
 
-  return <Auth0Context.Provider value={value}>{children}</Auth0Context.Provider>;
+  return (
+    <Auth0Context.Provider value={value}>
+      <AutoLogoutHandler />
+      {children}
+    </Auth0Context.Provider>
+  );
 }
 
 export function useAuth0(): Auth0ContextType {
