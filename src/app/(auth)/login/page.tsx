@@ -20,7 +20,7 @@ export default function LoginPage() {
         <div className={styles.authCard}>
           <div className={styles.brandSection}>
             <div className={styles.brandMark}>
-              <Image src="/logo.jpg" alt="Solo-Start logo" width={48} height={48} className={styles.brandLogo} />
+              <Image src="/logo.png" alt="Solo-Start logo" width={48} height={48} className={styles.brandLogo} />
             </div>
             <p className={styles.brandName}>Solo-Start</p>
           </div>
