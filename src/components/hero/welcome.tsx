@@ -122,7 +122,7 @@ export function Welcome({
   return (
     <div className={styles.welcome}>
       <div className={styles.welcomeContent}>
-        <h1 className={styles.welcomeTitle}>Private AI, Your Way</h1>
+        <h1 className={styles.welcomeTitle}>Physical AI, Tuned for you</h1>
         <p className={styles.welcomeSubtitle}>
           Experience the power of local AI models running directly in your web browser.
         </p>
