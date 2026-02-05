@@ -2567,6 +2567,20 @@
   letter-spacing: -0.6px;
 }
 
+.finetuneHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.finetuneHookLine {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin: 0;
+  letter-spacing: 0.2px;
+}
+
 .structuredTextarea {
   width: 100%;
   min-height: 200px;
@@ -2625,19 +2639,44 @@
   gap: 12px;
 }
 
+.finetuneFormGroupHeader {
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
 .finetuneFormGroupTitle {
   font-size: 13px;
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   user-select: none;
+}
+
+.finetuneOptionalBadge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(251, 191, 36, 0.15);
+  color: rgb(251, 191, 36);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.finetuneFormGroupDescription {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin: 0 0 12px 0;
+  padding: 0;
 }
 
 
@@ -2733,44 +2772,195 @@
 .helpIcon {
   font-size: 12px;
   color: var(--text-secondary);
-  cursor: help;
-  opacity: 0.6;
-  transition: opacity 0.2s ease;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: all 0.2s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: var(--panel);
   border: 1px solid var(--border);
+  padding: 0;
+  margin: 0;
+  flex-shrink: 0;
 }
 
 .helpIcon:hover {
   opacity: 1;
   background: var(--panel-strong);
   border-color: var(--accent);
+  transform: scale(1.1);
+}
+
+.helpIcon:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2);
+}
+
+.helpIcon svg {
+  width: 12px;
+  height: 12px;
 }
 
 .helpTooltip {
   position: absolute;
+  padding: 14px 18px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--text-primary);
+  z-index: 10000;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.1);
+  max-width: 420px;
+  min-width: 280px;
+  white-space: normal;
+  line-height: 1.6;
+  pointer-events: auto;
+  animation: tooltipFadeIn 0.2s ease;
+  word-wrap: break-word;
+  /* Ensure solid background - no transparency */
+  opacity: 1;
+}
+
+/* Light theme override for solid tooltip background */
+.light .helpTooltip {
+  background: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.1);
+  color: #ffffff;
+}
+
+/* Dark theme override for solid tooltip background */
+.dark .helpTooltip,
+:not(.light) .helpTooltip {
+  background: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Ensure tooltip doesn't get cut off */
+.helpTooltipContainer {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  z-index: 1;
+}
+
+.helpTooltipTop {
   bottom: 100%;
   left: 50%;
   transform: translateX(-50%);
-  margin-bottom: 8px;
-  padding: 10px 14px;
-  background: var(--panel-strong);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 12px;
-  color: var(--text-primary);
-  z-index: 1000;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  max-width: 280px;
-  white-space: normal;
-  line-height: 1.5;
-  pointer-events: auto;
-  animation: tooltipFadeIn 0.2s ease;
+  margin-bottom: 10px;
+}
+
+.helpTooltipTop::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: var(--bg);
+}
+
+.light .helpTooltipTop::after {
+  border-top-color: #0f172a;
+}
+
+.dark .helpTooltipTop::after,
+:not(.light) .helpTooltipTop::after {
+  border-top-color: #0f172a;
+}
+
+.helpTooltipBottom {
+  top: 100%;
+  bottom: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 10px;
+  margin-bottom: 0;
+}
+
+.helpTooltipBottom::after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  top: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-bottom-color: var(--bg);
+}
+
+.light .helpTooltipBottom::after {
+  border-bottom-color: #0f172a;
+}
+
+.dark .helpTooltipBottom::after,
+:not(.light) .helpTooltipBottom::after {
+  border-bottom-color: #0f172a;
+}
+
+.helpTooltipLeft {
+  right: 100%;
+  left: auto;
+  bottom: 50%;
+  top: auto;
+  transform: translateY(50%);
+  margin-right: 10px;
+  margin-bottom: 0;
+}
+
+.helpTooltipLeft::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 6px solid transparent;
+  border-left-color: var(--bg);
+}
+
+.light .helpTooltipLeft::after {
+  border-left-color: #0f172a;
+}
+
+.dark .helpTooltipLeft::after,
+:not(.light) .helpTooltipLeft::after {
+  border-left-color: #0f172a;
+}
+
+.helpTooltipRight {
+  left: 100%;
+  right: auto;
+  bottom: 50%;
+  top: auto;
+  transform: translateY(50%);
+  margin-left: 10px;
+  margin-bottom: 0;
+}
+
+.helpTooltipRight::after {
+  content: '';
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 6px solid transparent;
+  border-right-color: var(--bg);
+}
+
+.light .helpTooltipRight::after {
+  border-right-color: #0f172a;
+}
+
+.dark .helpTooltipRight::after,
+:not(.light) .helpTooltipRight::after {
+  border-right-color: #0f172a;
 }
 
 @keyframes tooltipFadeIn {
@@ -2782,16 +2972,6 @@
     opacity: 1;
     transform: translateX(-50%) translateY(0);
   }
-}
-
-.helpTooltip::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  border: 6px solid transparent;
-  border-top-color: var(--panel-strong);
 }
 
 .finetuneFormSelect,
@@ -2979,11 +3159,12 @@
 }
 
 .finetuneResults {
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--panel);
+  padding: 24px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--panel-strong) 0%, rgba(124, 58, 237, 0.05) 100%);
   border: 1px solid var(--border);
   margin-bottom: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
 }
 
 .finetuneResultsHeader {
@@ -3082,6 +3263,100 @@
   color: rgb(239, 68, 68);
   font-size: 14px;
   font-family: 'Monaco', 'Menlo', monospace;
+}
+
+.finetuneHubMessage {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  margin-top: 24px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(34, 211, 238, 0.08));
+  border: 1px solid rgba(124, 58, 237, 0.2);
+  align-items: flex-start;
+}
+
+.finetuneHubIcon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(34, 211, 238, 0.15));
+  border: 1px solid rgba(124, 58, 237, 0.3);
+  color: var(--accent);
+}
+
+.finetuneHubContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.finetuneHubTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.finetuneHubText {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.finetuneHubLink {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.finetuneHubLink:hover {
+  color: var(--accent-2);
+  text-decoration: underline;
+}
+
+.finetuneResultsActions {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.finetuneStartNewButton {
+  padding: 14px 28px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+}
+
+.finetuneStartNewButton:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.4);
+}
+
+.finetuneStartNewButton:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.finetuneStartNewButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
 }
 
 /* Progress Checkpoint Component */
