@@ -211,14 +211,13 @@ export default function Home() {
                 resetForm={finetune.resetForm}
                 userPlan={finetune.userPlan}
                 organizationId={finetune.organizationId}
+                organizations={finetune.organizations}
                 getPlanLimits={finetune.getPlanLimits}
                 llmBaseModels={finetune.llmBaseModels}
                 vlaPolicyTypes={finetune.vlaPolicyTypes}
                 libraries={finetune.libraries}
                 fetchProfile={finetune.fetchProfile}
                 isFeatureDisabled={auth.isFeatureDisabled}
-                activeSection={activeSection}
-                onSectionChange={setActiveSection}
               />
             </ErrorBoundary>
           )}

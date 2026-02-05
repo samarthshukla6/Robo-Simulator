@@ -2554,6 +2554,13 @@
   border-bottom: 1px solid var(--border);
 }
 
+.sectionHeaderRight {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+
 .sectionTitle {
   font-size: 28px;
   font-weight: 700;
@@ -2581,6 +2588,15 @@
 }
 
 /* Fine-tune Section Styles */
+.finetuneContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+}
+
+
 .finetuneForm {
   display: flex;
   flex-direction: column;
@@ -2590,26 +2606,83 @@
 .finetuneFormGroup {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 20px;
-  border-radius: 12px;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 10px;
   background: var(--panel-strong);
   border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-left-style: solid;
+  transition: all 0.2s ease;
+  height: fit-content;
+  position: relative;
+}
+
+
+.finetuneFormContent {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .finetuneFormGroupTitle {
-  font-size: 18px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  user-select: none;
 }
+
 
 .finetuneFormRow {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.finetuneFormFieldFull {
+  grid-column: 1 / -1;
+}
+
+.finetuneFormRowBasic {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.finetuneFormRowModel {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.finetuneFormRowTraining {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.finetuneFormRowDataset {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.finetuneFormRowVLA {
+  grid-template-columns: 1fr;
+}
+
+.finetuneFormRowHF {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.finetuneFormRowWandB {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.finetuneFormRowPro {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 8px;
 }
 
 .finetuneFormField {
@@ -2618,25 +2691,121 @@
   gap: 8px;
 }
 
+.finetuneFormFieldSpan2 {
+  grid-column: span 2;
+}
+
+.finetuneFormFieldSpan3 {
+  grid-column: span 3;
+}
+
+.finetuneProBadgeInline {
+  display: inline-block;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--accent);
+  color: white;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
 .finetuneFormLabel {
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--text-secondary);
   display: flex;
   align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 4px;
+}
+
+.helpTooltipContainer {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.helpIcon {
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: help;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.helpIcon:hover {
+  opacity: 1;
+  background: var(--panel-strong);
+  border-color: var(--accent);
+}
+
+.helpTooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 8px;
+  padding: 10px 14px;
+  background: var(--panel-strong);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--text-primary);
+  z-index: 1000;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  max-width: 280px;
+  white-space: normal;
+  line-height: 1.5;
+  pointer-events: auto;
+  animation: tooltipFadeIn 0.2s ease;
+}
+
+@keyframes tooltipFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.helpTooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: var(--panel-strong);
 }
 
 .finetuneFormSelect,
 .finetuneFormInput {
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--panel);
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: 13px;
   font-family: inherit;
   transition: all 0.2s ease;
   width: 100%;
+  min-height: 36px;
 }
 
 .finetuneFormSelect:focus,
@@ -2657,9 +2826,69 @@
   color: var(--text-primary);
 }
 
+.finetuneFormReadOnly {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  border: 1px solid transparent;
+}
+
+.finetuneFormCheckboxLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.finetuneFormCheckbox {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+.finetuneProBadge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: white;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-left: 8px;
+}
+
+.finetuneFormGroupVLA {
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .finetuneFormActions {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   padding: 16px 0;
   border-top: 1px solid var(--border);
@@ -2673,7 +2902,7 @@
 }
 
 .finetuneResetButton {
-  padding: 10px 16px;
+  padding: 12px 20px;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--panel-strong);
@@ -2683,6 +2912,10 @@
   cursor: pointer;
   transition: all 0.2s ease;
   font-family: inherit;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .finetuneResetButton:hover:not(:disabled) {
@@ -2694,6 +2927,37 @@
 .finetuneResetButton:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.finetuneSubmitButton {
+  padding: 12px 20px;
+  border-radius: 8px;
+  border: none;
+  background: var(--accent);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.finetuneSubmitButton:hover:not(:disabled) {
+  background: var(--accent);
+  opacity: 0.9;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  transform: translateY(-1px);
+}
+
+.finetuneSubmitButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .finetuneLoadingPlan,
@@ -2715,25 +2979,33 @@
 }
 
 .finetuneResults {
-  margin-top: 24px;
-  padding: 20px;
-  border-radius: 12px;
-  background: var(--panel-strong);
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--panel);
   border: 1px solid var(--border);
+  margin-bottom: 16px;
 }
 
-.finetuneResultsContent {
+.finetuneResultsHeader {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 16px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.finetuneResultsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
 }
 
 .finetuneResultItem {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
   border-radius: 8px;
   background: var(--panel);
   border: 1px solid var(--border);
@@ -2742,7 +3014,9 @@
 .finetuneResultLabel {
   font-weight: 500;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .finetuneResultValue {
@@ -2750,9 +3024,435 @@
   font-size: 14px;
   font-family: 'Monaco', 'Menlo', monospace;
   word-break: break-all;
-  text-align: right;
+}
+
+.finetuneResultValueCredit {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.finetuneStatusBadge {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.finetuneStatusBadgeSuccess {
+  background: rgba(34, 197, 94, 0.1);
+  color: rgb(34, 197, 94);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.finetuneStatusBadgePending {
+  background: rgba(251, 191, 36, 0.1);
+  color: rgb(251, 191, 36);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.finetuneStatusBadgeError {
+  background: rgba(239, 68, 68, 0.1);
+  color: rgb(239, 68, 68);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.finetuneResultError {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.finetuneResultErrorLabel {
+  font-weight: 500;
+  color: rgb(239, 68, 68);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.finetuneResultErrorValue {
+  color: rgb(239, 68, 68);
+  font-size: 14px;
+  font-family: 'Monaco', 'Menlo', monospace;
+}
+
+/* Progress Checkpoint Component */
+.progressCheckpoint {
+  background: linear-gradient(135deg, var(--panel-strong) 0%, rgba(124, 58, 237, 0.05) 100%);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.progressHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.progressTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.progressCount {
+  font-size: 13px;
+  color: var(--text-primary);
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(34, 211, 238, 0.15));
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 700;
+  border: 1px solid rgba(124, 58, 237, 0.3);
+}
+
+.progressSteps {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  position: relative;
+  padding: 0 20px;
+}
+
+.progressStep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   flex: 1;
-  margin-left: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.progressConnector {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  right: -50%;
+  height: 2px;
+  background: var(--border);
+  z-index: 0;
+  transition: all 0.4s ease;
+  border-radius: 1px;
+}
+
+.progressStep:first-child .progressConnector {
+  left: 50%;
+}
+
+.progressStep:last-child .progressConnector {
+  right: 50%;
+}
+
+.progressConnectorComplete {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 8px rgba(124, 58, 237, 0.4);
+}
+
+.progressCircle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--panel);
+  border: 2px solid var(--border);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  z-index: 1;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.progressCircle:hover {
+  transform: scale(1.1) translateY(-1px);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+}
+
+.progressComplete {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-color: var(--accent);
+  color: white;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1), 0 2px 8px rgba(124, 58, 237, 0.2);
+}
+
+.progressCheckmarkIcon {
+  width: 16px;
+  height: 16px;
+  stroke: white;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: checkmarkDraw 0.3s ease-out;
+}
+
+@keyframes checkmarkDraw {
+  0% {
+    stroke-dasharray: 0, 20;
+    opacity: 0;
+  }
+  100% {
+    stroke-dasharray: 20, 0;
+    opacity: 1;
+  }
+}
+
+.progressIcon {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  padding: 2px;
+}
+
+.progressIcon svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  color: var(--text-primary);
+  opacity: 0.75;
+}
+
+.progressIncomplete {
+  background: var(--panel);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+.progressIncomplete .progressIcon {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.progressSkipped {
+  background: var(--panel);
+  border-color: var(--border);
+  opacity: 0.4;
+}
+
+.progressLabel {
+  font-size: 11px;
+  color: var(--text-primary);
+  margin-top: 6px;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: 0.3px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* Wizard Mode */
+.wizardContainer {
+  background: var(--panel-strong);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.wizardStep {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.wizardNavigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  gap: 12px;
+}
+
+.wizardNavigation .finetuneSubmitButton {
+  margin: 0;
+}
+
+.wizardNavButton {
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel-strong);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.wizardNavButton:hover:not(:disabled) {
+  background: var(--panel);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.wizardNavButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.wizardStepIndicator {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* Responsive Fine-tune */
+@media (max-width: 1024px) {
+  .progressSteps {
+    padding: 0 8px;
+  }
+
+  .progressCircle {
+    width: 36px;
+    height: 36px;
+  }
+
+  .progressIcon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .progressCheckmarkIcon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .progressLabel {
+    font-size: 11px;
+  }
+
+  .finetuneFormRow {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .finetuneFormRowTraining {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .finetuneFormFieldSpan2 {
+    grid-column: span 2;
+  }
+
+  .finetuneFormFieldSpan3 {
+    grid-column: span 2;
+  }
+
+  .finetuneResultsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .progressSteps {
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+  }
+
+  .progressStep {
+    flex: 0 0 auto;
+    min-width: 60px;
+  }
+
+  .progressConnector {
+    display: none;
+  }
+
+  .progressCheckpoint {
+    padding: 16px;
+  }
+
+  .progressHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .finetuneFormRow {
+    grid-template-columns: 1fr;
+  }
+
+  .finetuneFormRowBasic,
+  .finetuneFormRowModel,
+  .finetuneFormRowTraining,
+  .finetuneFormRowDataset,
+  .finetuneFormRowHF,
+  .finetuneFormRowWandB {
+    grid-template-columns: 1fr;
+  }
+
+  .finetuneFormFieldSpan2,
+  .finetuneFormFieldSpan3 {
+    grid-column: span 2;
+  }
+
+  .finetuneFormGroup {
+    padding: 20px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .finetuneFormFieldSpan2,
+  .finetuneFormFieldSpan3 {
+    grid-column: span 1;
+  }
+
+  .progressSteps {
+    gap: 12px;
+  }
+
+  .progressCircle {
+    width: 32px;
+    height: 32px;
+  }
+
+  .progressIcon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .progressCheckmarkIcon {
+    width: 12px;
+    height: 12px;
+  }
+
+  .progressLabel {
+    font-size: 9px;
+  }
+
+  .wizardNavigation {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .wizardStepIndicator {
+    order: -1;
+  }
 }
 
 /* Responsive */

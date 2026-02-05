@@ -10,7 +10,7 @@ import { logger } from "@/lib/utils/logger";
 type PlanType = "Plus" | "Pro" | null;
 
 interface FinetuneFormData {
-  action: "finetune" | "export";
+  action: "finetune";
   type: "finetune" | "vla";
   organizationId: string;
   epochs: number;
@@ -47,10 +47,9 @@ interface EvaluateResponse {
 
 interface UseFinetuneProps {
   isFeatureDisabled: boolean;
-  incrementQueryCount: () => void;
 }
 
-export function useFinetune({ isFeatureDisabled, incrementQueryCount }: UseFinetuneProps) {
+export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
   const { profile, fetchProfile } = useProfile();
   const { getAccessTokenSilently, isAuthenticated } = useAuth0();
   
@@ -106,6 +105,17 @@ export function useFinetune({ isFeatureDisabled, incrementQueryCount }: UseFinet
       return "";
     }
     return profile.memberships[0]?.organization?.id || "";
+  }, [profile]);
+
+  // Get list of organizations from profile
+  const organizations = useMemo(() => {
+    if (!profile?.memberships || profile.memberships.length === 0) {
+      return [];
+    }
+    return profile.memberships.map((membership) => ({
+      id: membership.organization?.id || "",
+      name: membership.organization?.name || membership.organization?.fullName || "Unknown Organization",
+    })).filter(org => org.id); // Filter out any invalid organizations
   }, [profile]);
 
   // Update organizationId when profile changes
@@ -257,7 +267,6 @@ export function useFinetune({ isFeatureDisabled, incrementQueryCount }: UseFinet
 
     setLoading(true);
     setError(null);
-    incrementQueryCount();
 
     try {
       const accessToken = await getAccessTokenSilently();
@@ -334,7 +343,7 @@ export function useFinetune({ isFeatureDisabled, incrementQueryCount }: UseFinet
     } finally {
       setLoading(false);
     }
-  }, [formData, isFeatureDisabled, isAuthenticated, getAccessTokenSilently, validateForm, incrementQueryCount, userPlan]);
+  }, [formData, isFeatureDisabled, isAuthenticated, getAccessTokenSilently, validateForm, userPlan]);
 
   // Reset form
   const resetForm = useCallback(() => {
@@ -373,6 +382,7 @@ export function useFinetune({ isFeatureDisabled, incrementQueryCount }: UseFinet
     resetForm,
     userPlan,
     organizationId,
+    organizations,
     getPlanLimits,
     llmBaseModels,
     vlaPolicyTypes,

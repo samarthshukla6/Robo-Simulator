@@ -9,7 +9,6 @@ const navSections = [
   { id: "vision", label: "Vision", icon: "👁️" },
   { id: "structured", label: "Structured JSON", icon: "📋" },
   { id: "embeddings", label: "Embeddings", icon: "🔍" },
-  { id: "finetune", label: "Fine-tune", icon: "⚡" },
 ];
 
 interface SectionToggleProps {

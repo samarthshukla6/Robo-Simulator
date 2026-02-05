@@ -1,14 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
-import { SectionToggle } from "../section-toggle";
+import { useEffect, useMemo, useState, useCallback, ReactNode } from "react";
 import { Loader3D } from "../loader-3d";
 import { LoadingIcon, SendIcon } from "../icons";
 import styles from "../../app/page.module.css";
 
 interface FinetuneSectionProps {
   formData: any;
-  updateField: (field: string, value: any) => void;
+  updateField: (field: any, value: any) => void;
   loading: boolean;
   error: string | null;
   evaluateResponse: any;
@@ -16,14 +15,13 @@ interface FinetuneSectionProps {
   resetForm: () => void;
   userPlan: "Plus" | "Pro" | null;
   organizationId: string;
+  organizations: Array<{ id: string; name: string }>;
   getPlanLimits: () => any;
   llmBaseModels: string[];
   vlaPolicyTypes: string[];
   libraries: string[];
   fetchProfile: () => void;
   isFeatureDisabled: boolean;
-  activeSection: string;
-  onSectionChange: (section: string) => void;
 }
 
 export function FinetuneSection({
@@ -36,23 +34,16 @@ export function FinetuneSection({
   resetForm,
   userPlan,
   organizationId,
+  organizations,
   getPlanLimits,
   llmBaseModels,
   vlaPolicyTypes,
   libraries,
   fetchProfile,
   isFeatureDisabled,
-  activeSection,
-  onSectionChange,
 }: FinetuneSectionProps) {
   const limits = getPlanLimits();
-
-  // Fetch profile on mount if needed
-  useEffect(() => {
-    if (!userPlan && !isFeatureDisabled) {
-      fetchProfile();
-    }
-  }, [userPlan, isFeatureDisabled, fetchProfile]);
+  const [currentStep, setCurrentStep] = useState(0);
 
   // Generate options for numeric ranges
   const generateNumberOptions = (min: number, max: number, step: number = 1) => {
@@ -63,160 +54,291 @@ export function FinetuneSection({
     return options;
   };
 
-  const epochsOptions = generateNumberOptions(1, limits.maxEpochs);
-  const stepsOptions = generateNumberOptions(10, limits.maxSteps, 10);
-  const datasetSizeOptions = generateNumberOptions(10, limits.maxDatasetSize, 10);
+  // Options for form fields
+  const epochsOptions = useMemo(() => generateNumberOptions(1, limits.maxEpochs), [limits.maxEpochs]);
+  const stepsOptions = useMemo(() => generateNumberOptions(10, limits.maxSteps, 10), [limits.maxSteps]);
+  const datasetSizeOptions = useMemo(() => generateNumberOptions(10, limits.maxDatasetSize, 10), [limits.maxDatasetSize]);
+  const actionOptions = ["finetune"];
 
-  return (
-    <div className={styles.finetuneSection}>
-      <div className={styles.sectionHeader}>
-        <h2 className={styles.sectionTitle}>Fine-tune</h2>
-        <span className={styles.badgeMuted}>
-          {userPlan ? `${userPlan} Plan` : "Loading plan..."}
+  // Smart input helper - check if field should be read-only
+  const shouldShowAsReadOnly = (options: any[]): boolean => {
+    return options.length === 1;
+  };
+
+  // Determine read-only states
+  const isActionReadOnly = shouldShowAsReadOnly(actionOptions);
+  const isLibraryReadOnly = useMemo(() => libraries.length === 1, [libraries]);
+  const isLoraAlphaReadOnly = userPlan === "Pro" && limits.loraAlphas.length === 1;
+  const isBatchSizeReadOnly = userPlan === "Pro" && limits.batchSizes.length === 1;
+  const isGradientAccumulationReadOnly = userPlan === "Pro" && limits.gradientAccumulations.length === 1;
+
+  // Fetch profile on mount if needed
+  useEffect(() => {
+    if (!userPlan && !isFeatureDisabled) {
+      fetchProfile();
+    }
+  }, [userPlan, isFeatureDisabled, fetchProfile]);
+
+  // Section definitions - only include applicable sections
+  const sections = useMemo(() => {
+    type Section = {
+      id: string;
+      label: string;
+      required: string[];
+      color: string;
+      optional?: boolean;
+    };
+
+    const baseSections: Section[] = [
+      { 
+        id: 'basic', 
+        label: 'Type & Library', 
+        required: ['action', 'type', 'library'],
+        color: '#7c3aed'
+      },
+      { 
+        id: 'model', 
+        label: 'Model Selection', 
+        required: ['baseModelName', 'modelName', 'modelSize'],
+        color: '#3b82f6'
+      },
+      { 
+        id: 'training', 
+        label: 'Training Parameters', 
+        required: ['epochs', 'steps', 'loraAdapters', 'datasetSize'],
+        color: '#10b981'
+      },
+      { 
+        id: 'dataset', 
+        label: 'Data Source', 
+        required: ['dataseturl', 'textField'],
+        color: '#f59e0b'
+      },
+    ];
+
+    // Only add VLA section if type is VLA
+    if (formData.type === 'vla') {
+      baseSections.push({
+        id: 'vla', 
+        label: 'VLA Policy', 
+        required: ['policyType'], 
+        color: '#8b5cf6'
+      });
+    }
+
+    // Optional sections
+    baseSections.push(
+      { 
+        id: 'hf', 
+        label: 'HuggingFace Hub', 
+        required: [], 
+        optional: true,
+        color: '#ec4899'
+      },
+      { 
+        id: 'wandb', 
+        label: 'Weights & Biases', 
+        required: [], 
+        optional: true,
+        color: '#06b6d4'
+      }
+    );
+
+    return baseSections;
+  }, [formData.type]);
+
+  // Check if section is complete
+  const isSectionComplete = useCallback((sectionId: string): boolean | null => {
+    const section = sections.find(s => s.id === sectionId);
+    if (!section) return null;
+    
+    if (section.optional) return true; // Optional sections always "complete"
+    
+    return section.required.every(field => {
+      const value = formData[field];
+      return value !== undefined && value !== null && value !== '' && value !== 0;
+    });
+  }, [sections, formData]);
+
+  // Get section completion stats
+  const completionStats = useMemo(() => {
+    const completed = sections.filter(s => isSectionComplete(s.id) === true).length;
+    return { completed, total: sections.length };
+  }, [sections, isSectionComplete]);
+
+  // Help tooltip component
+  const HelpTooltip = ({ text }: { text: string }) => {
+    const [showTooltip, setShowTooltip] = useState(false);
+    return (
+      <div className={styles.helpTooltipContainer}>
+        <span 
+          className={styles.helpIcon}
+          onMouseEnter={() => setShowTooltip(true)}
+          onMouseLeave={() => setShowTooltip(false)}
+          onTouchStart={() => setShowTooltip(!showTooltip)}
+          onClick={(e) => {
+            e.preventDefault();
+            setShowTooltip(!showTooltip);
+          }}
+        >
+          ℹ️
         </span>
+        {showTooltip && (
+          <div className={styles.helpTooltip}>
+            {text}
+          </div>
+        )}
       </div>
-      <p className={styles.panelHelper}>
-        Configure your fine-tuning parameters. All fields are dropdowns for easy selection.
-        {userPlan === "Plus" && " Plus plan has limited options."}
-        {userPlan === "Pro" && " Pro plan includes advanced options."}
-      </p>
+    );
+  };
 
-      {!userPlan && !isFeatureDisabled && (
-        <div className={styles.finetuneLoadingPlan}>
-          <p>Loading your subscription plan...</p>
-        </div>
-      )}
+  // Get section content for wizard mode - returns the JSX for each section
+  const getSectionContent = (sectionId: string): ReactNode => {
+    const section = sections.find(s => s.id === sectionId);
+    if (!section) return null;
 
-      {isFeatureDisabled && (
-        <div className={styles.finetuneDisabled}>
-          <p>Please login to access fine-tuning features.</p>
-        </div>
-      )}
-
-      {userPlan && (
-        <div className={styles.finetuneForm}>
-          {/* Basic Configuration */}
-          <div className={styles.finetuneFormGroup}>
-            <h3 className={styles.finetuneFormGroupTitle}>Basic Configuration</h3>
-            <div className={styles.finetuneFormRow}>
+    switch (sectionId) {
+      case 'basic':
+        return (
+          <div className={styles.finetuneFormRow}>
+            {organizations.length > 0 && (
               <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>Action</label>
+                <label className={styles.finetuneFormLabel}>
+                  Organization
+                  <HelpTooltip text="Select the organization for this fine-tuning job. The model will be associated with this organization." />
+                </label>
                 <select
                   className={styles.finetuneFormSelect}
-                  value={formData.action || "finetune"}
-                  onChange={(e) => updateField("action", e.target.value)}
+                  value={formData.organizationId || organizationId || ""}
+                  onChange={(e) => updateField("organizationId", e.target.value)}
                   disabled={isFeatureDisabled || loading}
                 >
-                  <option value="finetune">Fine-tune</option>
-                  <option value="export">Export</option>
-                </select>
-              </div>
-
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>Type</label>
-                <select
-                  className={styles.finetuneFormSelect}
-                  value={formData.type || "finetune"}
-                  onChange={(e) => {
-                    updateField("type", e.target.value);
-                    if (e.target.value === "vla") {
-                      updateField("library", "lerobot");
-                    } else {
-                      updateField("library", "transformers");
-                      updateField("policyType", undefined);
-                    }
-                  }}
-                  disabled={isFeatureDisabled || loading}
-                >
-                  <option value="finetune">LLM Fine-tuning</option>
-                  <option value="vla">VLA (Robotics)</option>
-                </select>
-              </div>
-
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>Library</label>
-                <select
-                  className={styles.finetuneFormSelect}
-                  value={formData.library || "transformers"}
-                  onChange={(e) => updateField("library", e.target.value)}
-                  disabled={isFeatureDisabled || loading}
-                >
-                  {libraries.map((lib) => (
-                    <option key={lib} value={lib}>
-                      {lib}
+                  {organizations.map((org) => (
+                    <option key={org.id} value={org.id}>
+                      {org.name}
                     </option>
                   ))}
                 </select>
               </div>
+            )}
+            <div className={styles.finetuneFormField}>
+              <label className={styles.finetuneFormLabel}>
+                Action
+                <HelpTooltip text="The action type for fine-tuning. Currently only 'Fine-tune' is available." />
+              </label>
+              {renderSmartInput(
+                "action",
+                formData.action || "finetune",
+                actionOptions,
+                isActionReadOnly,
+                (value) => updateField("action", value),
+                "Fine-tune"
+              )}
+            </div>
+            <div className={styles.finetuneFormField}>
+              <label className={styles.finetuneFormLabel}>
+                Type
+                <HelpTooltip text="Choose between LLM Fine-tuning for language models or VLA (Vision-Language-Action) for robotics applications." />
+              </label>
+              <select
+                className={styles.finetuneFormSelect}
+                value={formData.type || "finetune"}
+                onChange={(e) => {
+                  updateField("type", e.target.value);
+                  if (e.target.value === "vla") {
+                    updateField("library", "lerobot");
+                  } else {
+                    updateField("library", "transformers");
+                    updateField("policyType", undefined);
+                  }
+                }}
+                disabled={isFeatureDisabled || loading}
+              >
+                <option value="finetune">LLM Fine-tuning</option>
+                <option value="vla">VLA (Robotics)</option>
+              </select>
+            </div>
+            <div className={styles.finetuneFormField}>
+              <label className={styles.finetuneFormLabel}>
+                Library
+                <HelpTooltip text="The library to use for fine-tuning. Automatically set based on type selection." />
+              </label>
+              {renderSmartInput(
+                "library",
+                formData.library || "transformers",
+                libraries,
+                isLibraryReadOnly,
+                (value) => updateField("library", value)
+              )}
             </div>
           </div>
-
-          {/* Model Configuration */}
-          <div className={styles.finetuneFormGroup}>
-            <h3 className={styles.finetuneFormGroupTitle}>Model Configuration</h3>
-            <div className={styles.finetuneFormRow}>
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>Base Model</label>
-                <select
-                  className={styles.finetuneFormSelect}
-                  value={formData.baseModelName || ""}
-                  onChange={(e) => updateField("baseModelName", e.target.value)}
-                  disabled={isFeatureDisabled || loading}
-                >
-                  <option value="">Select base model</option>
-                  {formData.type === "vla" ? (
-                    llmBaseModels.map((model) => (
-                      <option key={model} value={model}>
-                        {model}
-                      </option>
-                    ))
-                  ) : (
-                    llmBaseModels.map((model) => (
-                      <option key={model} value={model}>
-                        {model}
-                      </option>
-                    ))
-                  )}
-                </select>
-              </div>
-
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>Model Name</label>
-                <input
-                  type="text"
-                  className={styles.finetuneFormInput}
-                  value={formData.modelName || ""}
-                  onChange={(e) => updateField("modelName", e.target.value)}
-                  placeholder="my-finetuned-model"
-                  disabled={isFeatureDisabled || loading}
-                />
-              </div>
-
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>Model Size</label>
-                <input
-                  type="number"
-                  step="0.1"
-                  className={styles.finetuneFormInput}
-                  value={formData.modelSize || ""}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    const numValue = value === "" ? undefined : parseFloat(value);
-                    updateField("modelSize", numValue);
-                  }}
-                  placeholder="0.6"
-                  disabled={isFeatureDisabled || loading}
-                />
-              </div>
+        );
+      case 'model':
+        return (
+          <div className={styles.finetuneFormRow}>
+            <div className={`${styles.finetuneFormField} ${styles.finetuneFormFieldFull}`}>
+              <label className={styles.finetuneFormLabel}>
+                Base Model
+                <HelpTooltip text="Select the pre-trained base model to fine-tune. Different models have different capabilities and sizes." />
+              </label>
+              <select
+                className={styles.finetuneFormSelect}
+                value={formData.baseModelName || ""}
+                onChange={(e) => updateField("baseModelName", e.target.value)}
+                disabled={isFeatureDisabled || loading}
+              >
+                <option value="">Select base model</option>
+                {llmBaseModels.map((model) => (
+                  <option key={model} value={model}>
+                    {model}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className={styles.finetuneFormField}>
+              <label className={styles.finetuneFormLabel}>
+                Model Name
+                <HelpTooltip text="A unique name for your fine-tuned model. This will be used to identify your model." />
+              </label>
+              <input
+                type="text"
+                className={styles.finetuneFormInput}
+                value={formData.modelName || ""}
+                onChange={(e) => updateField("modelName", e.target.value)}
+                placeholder="my-finetuned-model"
+                disabled={isFeatureDisabled || loading}
+              />
+            </div>
+            <div className={styles.finetuneFormField}>
+              <label className={styles.finetuneFormLabel}>
+                Model Size
+                <HelpTooltip text="The size of the model in billions of parameters. Typically ranges from 0.1 to 70B." />
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                className={styles.finetuneFormInput}
+                value={formData.modelSize || ""}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  const numValue = value === "" ? undefined : parseFloat(value);
+                  updateField("modelSize", numValue);
+                }}
+                placeholder="0.6"
+                disabled={isFeatureDisabled || loading}
+              />
             </div>
           </div>
-
-          {/* Training Configuration */}
-          <div className={styles.finetuneFormGroup}>
-            <h3 className={styles.finetuneFormGroupTitle}>Training Configuration</h3>
+        );
+      case 'training':
+        return (
+          <>
             <div className={styles.finetuneFormRow}>
               <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>Epochs (max: {limits.maxEpochs})</label>
+                <label className={styles.finetuneFormLabel}>
+                  Epochs
+                  <HelpTooltip text="Number of complete passes through the training dataset. More epochs = better learning but longer training time." />
+                </label>
                 <select
                   className={styles.finetuneFormSelect}
                   value={formData.epochs || 1}
@@ -230,9 +352,11 @@ export function FinetuneSection({
                   ))}
                 </select>
               </div>
-
               <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>Steps (max: {limits.maxSteps})</label>
+                <label className={styles.finetuneFormLabel}>
+                  Steps
+                  <HelpTooltip text="Number of training steps. Each step processes a batch of data. Higher steps = more training iterations." />
+                </label>
                 <select
                   className={styles.finetuneFormSelect}
                   value={formData.steps || 100}
@@ -246,9 +370,11 @@ export function FinetuneSection({
                   ))}
                 </select>
               </div>
-
               <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>LoRA Adapters</label>
+                <label className={styles.finetuneFormLabel}>
+                  LoRA Adapters
+                  <HelpTooltip text="LoRA (Low-Rank Adaptation) adapters control the number of trainable parameters. More adapters = more capacity but slower training." />
+                </label>
                 <select
                   className={styles.finetuneFormSelect}
                   value={formData.loraAdapters || 4}
@@ -262,9 +388,11 @@ export function FinetuneSection({
                   ))}
                 </select>
               </div>
-
               <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>Dataset Size (max: {limits.maxDatasetSize})</label>
+                <label className={styles.finetuneFormLabel}>
+                  Dataset Size
+                  <HelpTooltip text="The number of training examples in your dataset. Larger datasets generally improve model performance." />
+                </label>
                 <select
                   className={styles.finetuneFormSelect}
                   value={formData.datasetSize || 100}
@@ -279,213 +407,512 @@ export function FinetuneSection({
                 </select>
               </div>
             </div>
-
-            {/* Pro-only fields */}
             {userPlan === "Pro" && (
-              <div className={styles.finetuneFormRow}>
+              <div className={`${styles.finetuneFormRow} ${styles.finetuneFormRowPro}`}>
                 <div className={styles.finetuneFormField}>
-                  <label className={styles.finetuneFormLabel}>LoRA Alpha</label>
-                  <select
-                    className={styles.finetuneFormSelect}
-                    value={formData.loraAlpha || "lora_r"}
-                    onChange={(e) => updateField("loraAlpha", e.target.value)}
-                    disabled={isFeatureDisabled || loading}
-                  >
-                    {limits.loraAlphas.map((alpha: string) => (
-                      <option key={alpha} value={alpha}>
-                        {alpha}
-                      </option>
-                    ))}
-                  </select>
+                  <label className={styles.finetuneFormLabel}>
+                    LoRA Alpha
+                    <HelpTooltip text="LoRA alpha parameter controls the scaling of LoRA weights. Typically set to match the rank (lora_r)." />
+                  </label>
+                  {renderSmartInput(
+                    "loraAlpha",
+                    formData.loraAlpha || "lora_r",
+                    limits.loraAlphas,
+                    isLoraAlphaReadOnly,
+                    (value) => updateField("loraAlpha", value)
+                  )}
                 </div>
-
                 <div className={styles.finetuneFormField}>
-                  <label className={styles.finetuneFormLabel}>Batch Size</label>
-                  <select
-                    className={styles.finetuneFormSelect}
-                    value={formData.batchSize || 2}
-                    onChange={(e) => updateField("batchSize", parseInt(e.target.value))}
-                    disabled={isFeatureDisabled || loading}
-                  >
-                    {limits.batchSizes.map((size: number) => (
-                      <option key={size} value={size}>
-                        {size}
-                      </option>
-                    ))}
-                  </select>
+                  <label className={styles.finetuneFormLabel}>
+                    Batch Size
+                    <HelpTooltip text="Number of samples processed in one forward/backward pass. Larger batches = faster training but more memory." />
+                  </label>
+                  {renderSmartInput(
+                    "batchSize",
+                    formData.batchSize || 2,
+                    limits.batchSizes,
+                    isBatchSizeReadOnly,
+                    (value) => updateField("batchSize", parseInt(value))
+                  )}
                 </div>
-
                 <div className={styles.finetuneFormField}>
-                  <label className={styles.finetuneFormLabel}>Gradient Accumulation</label>
-                  <select
-                    className={styles.finetuneFormSelect}
-                    value={formData.gradientAccumulation || 4}
-                    onChange={(e) => updateField("gradientAccumulation", parseInt(e.target.value))}
-                    disabled={isFeatureDisabled || loading}
-                  >
-                    {limits.gradientAccumulations.map((acc: number) => (
-                      <option key={acc} value={acc}>
-                        {acc}
-                      </option>
-                    ))}
-                  </select>
+                  <label className={styles.finetuneFormLabel}>
+                    Gradient Accumulation
+                    <HelpTooltip text="Number of gradient accumulation steps. Allows effective larger batch sizes without increasing memory usage." />
+                  </label>
+                  {renderSmartInput(
+                    "gradientAccumulation",
+                    formData.gradientAccumulation || 4,
+                    limits.gradientAccumulations,
+                    isGradientAccumulationReadOnly,
+                    (value) => updateField("gradientAccumulation", parseInt(value))
+                  )}
                 </div>
               </div>
             )}
-          </div>
-
-          {/* Dataset Configuration */}
-          <div className={styles.finetuneFormGroup}>
-            <h3 className={styles.finetuneFormGroupTitle}>Dataset Configuration</h3>
-            <div className={styles.finetuneFormRow}>
-              <div className={styles.finetuneFormField} style={{ flex: "1 1 100%" }}>
-                <label className={styles.finetuneFormLabel}>Dataset URL</label>
-                <input
-                  type="text"
-                  className={styles.finetuneFormInput}
-                  value={formData.dataseturl || ""}
-                  onChange={(e) => updateField("dataseturl", e.target.value)}
-                  placeholder="https://example.com/dataset"
-                  disabled={isFeatureDisabled || loading}
-                />
-              </div>
-
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>Text Field</label>
-                <input
-                  type="text"
-                  className={styles.finetuneFormInput}
-                  value={formData.textField || "message"}
-                  onChange={(e) => updateField("textField", e.target.value)}
-                  placeholder="message"
-                  disabled={isFeatureDisabled || loading}
-                />
-              </div>
+          </>
+        );
+      case 'dataset':
+        return (
+          <div className={styles.finetuneFormRow}>
+            <div className={`${styles.finetuneFormField} ${styles.finetuneFormFieldFull}`}>
+              <label className={styles.finetuneFormLabel}>
+                Dataset URL
+                <HelpTooltip text="URL to your training dataset. The dataset should be in a format compatible with the selected library (e.g., JSON, CSV, or HuggingFace dataset)." />
+              </label>
+              <input
+                type="text"
+                className={styles.finetuneFormInput}
+                value={formData.dataseturl || ""}
+                onChange={(e) => updateField("dataseturl", e.target.value)}
+                placeholder="https://example.com/dataset"
+                disabled={isFeatureDisabled || loading}
+              />
+            </div>
+            <div className={styles.finetuneFormField}>
+              <label className={styles.finetuneFormLabel}>
+                Text Field
+                <HelpTooltip text="The field name in your dataset that contains the text to fine-tune on. Default is 'message'." />
+              </label>
+              <input
+                type="text"
+                className={styles.finetuneFormInput}
+                value={formData.textField || "message"}
+                onChange={(e) => updateField("textField", e.target.value)}
+                placeholder="message"
+                disabled={isFeatureDisabled || loading}
+              />
             </div>
           </div>
+        );
+      case 'vla':
+        return (
+          <div className={styles.finetuneFormRow}>
+            <div className={`${styles.finetuneFormField} ${styles.finetuneFormFieldFull}`}>
+              <label className={styles.finetuneFormLabel}>
+                Policy Type
+                <HelpTooltip text="Select the VLA policy type: ACT (Action Chunking Transformer), SmolVLA (Small Vision-Language-Action), or PI05 (Physical Intelligence)." />
+              </label>
+              <select
+                className={styles.finetuneFormSelect}
+                value={formData.policyType || ""}
+                onChange={(e) => updateField("policyType", e.target.value)}
+                disabled={isFeatureDisabled || loading}
+              >
+                <option value="">Select policy type</option>
+                {vlaPolicyTypes.map((policy) => (
+                  <option key={policy} value={policy}>
+                    {policy}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        );
+      case 'hf':
+        return (
+          <div className={styles.finetuneFormRow}>
+            <div className={styles.finetuneFormField}>
+              <label className={styles.finetuneFormCheckboxLabel}>
+                <input
+                  type="checkbox"
+                  className={styles.finetuneFormCheckbox}
+                  checked={formData.isUploadToHF || false}
+                  onChange={(e) => updateField("isUploadToHF", e.target.checked)}
+                  disabled={isFeatureDisabled || loading}
+                />
+                <span>Upload to HF</span>
+                <HelpTooltip text="Enable to upload your fine-tuned model to HuggingFace Hub. You'll need a HuggingFace access token." />
+              </label>
+            </div>
+            {formData.isUploadToHF && (
+              <div className={styles.finetuneFormField}>
+                <label className={styles.finetuneFormLabel}>
+                  HF Token
+                  <HelpTooltip text="Your HuggingFace access token. Get it from https://huggingface.co/settings/tokens" />
+                </label>
+                <input
+                  type="text"
+                  className={styles.finetuneFormInput}
+                  value={formData.hfToken || ""}
+                  onChange={(e) => updateField("hfToken", e.target.value)}
+                  placeholder="hf_..."
+                  disabled={isFeatureDisabled || loading}
+                />
+              </div>
+            )}
+            <div className={styles.finetuneFormField}>
+              <label className={styles.finetuneFormCheckboxLabel}>
+                <input
+                  type="checkbox"
+                  className={styles.finetuneFormCheckbox}
+                  checked={formData.pushToHub || false}
+                  onChange={(e) => updateField("pushToHub", e.target.checked)}
+                  disabled={isFeatureDisabled || loading}
+                />
+                <span>Push to Hub</span>
+                <HelpTooltip text="Push your model directly to a HuggingFace repository. Requires repository name in format 'username/repo-name'." />
+              </label>
+            </div>
+            {formData.pushToHub && (
+              <div className={styles.finetuneFormField}>
+                <label className={styles.finetuneFormLabel}>
+                  HF Repository
+                  <HelpTooltip text="Repository name in format 'username/repo-name'. The repository will be created if it doesn't exist." />
+                </label>
+                <input
+                  type="text"
+                  className={styles.finetuneFormInput}
+                  value={formData.hfRepoName || ""}
+                  onChange={(e) => updateField("hfRepoName", e.target.value)}
+                  placeholder="username/repo"
+                  disabled={isFeatureDisabled || loading}
+                />
+              </div>
+            )}
+          </div>
+        );
+      case 'wandb':
+        return (
+          <div className={styles.finetuneFormRow}>
+            <div className={styles.finetuneFormField}>
+              <label className={styles.finetuneFormCheckboxLabel}>
+                <input
+                  type="checkbox"
+                  className={styles.finetuneFormCheckbox}
+                  checked={formData.isWandbTokenSecret || false}
+                  onChange={(e) => updateField("isWandbTokenSecret", e.target.checked)}
+                  disabled={isFeatureDisabled || loading}
+                />
+                <span>Use W&B</span>
+                <HelpTooltip text="Enable Weights & Biases for experiment tracking and visualization. Track training metrics, losses, and model performance." />
+              </label>
+            </div>
+            {formData.isWandbTokenSecret && (
+              <div className={styles.finetuneFormField}>
+                <label className={styles.finetuneFormLabel}>
+                  W&B Token
+                  <HelpTooltip text="Your Weights & Biases API token. Get it from https://wandb.ai/authorize" />
+                </label>
+                <input
+                  type="text"
+                  className={styles.finetuneFormInput}
+                  value={formData.wandbTokenSecret || ""}
+                  onChange={(e) => updateField("wandbTokenSecret", e.target.value)}
+                  placeholder="wandb_token"
+                  disabled={isFeatureDisabled || loading}
+                />
+              </div>
+            )}
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
 
-          {/* VLA-specific fields */}
-          {formData.type === "vla" && (
-            <div className={styles.finetuneFormGroup}>
-              <h3 className={styles.finetuneFormGroupTitle}>VLA Configuration</h3>
-              <div className={styles.finetuneFormRow}>
-                <div className={styles.finetuneFormField}>
-                  <label className={styles.finetuneFormLabel}>Policy Type</label>
-                  <select
-                    className={styles.finetuneFormSelect}
-                    value={formData.policyType || ""}
-                    onChange={(e) => updateField("policyType", e.target.value)}
-                    disabled={isFeatureDisabled || loading}
-                  >
-                    <option value="">Select policy type</option>
-                    {vlaPolicyTypes.map((policy) => (
-                      <option key={policy} value={policy}>
-                        {policy}
-                      </option>
-                    ))}
-                  </select>
+  // Render form section
+  const renderFormSection = (
+    sectionId: string,
+    title: string,
+    children: ReactNode,
+    color: string
+  ) => {
+    return (
+      <div 
+        id={`section-${sectionId}`}
+        className={styles.finetuneFormGroup}
+        style={{ borderLeftColor: color, borderLeftWidth: '3px', borderLeftStyle: 'solid' }}
+      >
+        <h3 className={styles.finetuneFormGroupTitle}>
+          {title}
+        </h3>
+        <div className={styles.finetuneFormContent}>
+          {children}
+        </div>
+      </div>
+    );
+  };
+
+  // Render smart input - either read-only display or dropdown
+  const renderSmartInput = (
+    fieldName: string,
+    value: any,
+    options: any[],
+    isReadOnly: boolean,
+    onChange?: (value: any) => void,
+    displayValue?: string
+  ) => {
+    if (isReadOnly && options.length === 1) {
+      return (
+        <div className={styles.finetuneFormReadOnly}>
+          {displayValue || value || options[0]}
+        </div>
+      );
+    }
+    return (
+      <select
+        className={styles.finetuneFormSelect}
+        value={value || ""}
+        onChange={(e) => onChange && onChange(e.target.value)}
+        disabled={isFeatureDisabled || loading}
+      >
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+    );
+  };
+
+  // Get status badge color
+  const getStatusBadgeClass = (status: string) => {
+    const statusLower = status?.toLowerCase() || "";
+    if (statusLower.includes("success") || statusLower.includes("completed")) {
+      return styles.finetuneStatusBadgeSuccess;
+    }
+    if (statusLower.includes("pending") || statusLower.includes("processing")) {
+      return styles.finetuneStatusBadgePending;
+    }
+    if (statusLower.includes("error") || statusLower.includes("failed")) {
+      return styles.finetuneStatusBadgeError;
+    }
+    return styles.finetuneStatusBadge;
+  };
+
+  return (
+    <div className={styles.finetuneSection}>
+      <div className={styles.sectionHeader}>
+        <h2 className={styles.sectionTitle}>Fine-tune</h2>
+        <span className={styles.badgeMuted}>
+          {userPlan ? `${userPlan} Plan` : "Loading plan..."}
+        </span>
+      </div>
+
+      {/* Progress Checkpoint Component */}
+      <div className={styles.progressCheckpoint}>
+        <div className={styles.progressHeader}>
+          <span className={styles.progressTitle}>Setup Progress</span>
+          <span className={styles.progressCount}>
+            {completionStats.completed}/{completionStats.total}
+          </span>
+        </div>
+        <div className={styles.progressSteps}>
+          {sections.map((section, index) => {
+            const isComplete = isSectionComplete(section.id);
+            const prevSection = index > 0 ? sections[index - 1] : null;
+            
+            return (
+              <div key={section.id} className={styles.progressStep}>
+                {index > 0 && (
+                  <div 
+                    className={`${styles.progressConnector} ${
+                      prevSection && isSectionComplete(prevSection.id) === true ? styles.progressConnectorComplete : ''
+                    }`}
+                  />
+                )}
+                <div 
+                  className={`${styles.progressCircle} ${
+                    isComplete === true ? styles.progressComplete : 
+                    isComplete === false ? styles.progressIncomplete : 
+                    styles.progressSkipped
+                  }`}
+                  onClick={() => {
+                    const stepIndex = sections.findIndex(s => s.id === section.id);
+                    if (stepIndex !== -1) {
+                      setCurrentStep(stepIndex);
+                    }
+                  }}
+                  style={{ borderColor: section.color }}
+                  title={`${section.label} - ${isComplete === true ? 'Complete' : 'Incomplete'}`}
+                >
+                  {isComplete === true ? (
+                    <svg className={styles.progressCheckmarkIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                      <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  ) : (
+                    <div className={styles.progressIcon} style={{ backgroundColor: section.color + '20' }}>
+                      {section.id === 'basic' && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <circle cx="12" cy="12" r="3"/>
+                          <path d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24"/>
+                        </svg>
+                      )}
+                      {section.id === 'model' && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                          <path d="M9 9h6v6H9z"/>
+                        </svg>
+                      )}
+                      {section.id === 'training' && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M3 3v18h18"/>
+                          <path d="M7 16l4-4 4 4 4-4"/>
+                        </svg>
+                      )}
+                      {section.id === 'dataset' && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                          <path d="M14 2v6h6"/>
+                          <path d="M16 13H8"/>
+                          <path d="M16 17H8"/>
+                          <path d="M10 9H8"/>
+                        </svg>
+                      )}
+                      {section.id === 'vla' && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                          <path d="M8 21h8"/>
+                          <path d="M12 17v4"/>
+                          <circle cx="6" cy="8" r="1"/>
+                          <circle cx="18" cy="8" r="1"/>
+                        </svg>
+                      )}
+                      {section.id === 'hf' && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                          <circle cx="9" cy="7" r="4"/>
+                          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                      )}
+                      {section.id === 'wandb' && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M3 3v18h18"/>
+                          <path d="M18 7c0 2-2 4-5 4s-5-2-5-4"/>
+                          <path d="M18 12c0 2-2 4-5 4s-5-2-5-4"/>
+                          <path d="M18 17c0 2-2 4-5 4s-5-2-5-4"/>
+                        </svg>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <span className={styles.progressLabel}>{section.label}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {!userPlan && !isFeatureDisabled && (
+        <div className={styles.finetuneLoadingPlan}>
+          <p>Loading your subscription plan...</p>
+        </div>
+      )}
+
+      {isFeatureDisabled && (
+        <div className={styles.finetuneDisabled}>
+          <p>Please login to access fine-tuning features.</p>
+        </div>
+      )}
+
+      {userPlan && (
+        <div className={styles.finetuneContainer}>
+          {/* Results Display - Show at top if available */}
+          {evaluateResponse && !loading && (
+            <div className={styles.finetuneResults}>
+              <div className={styles.finetuneResultsHeader}>
+                <h4 className={styles.resultsTitle}>Fine-tuning Results</h4>
+                <span className={`${styles.finetuneStatusBadge} ${getStatusBadgeClass(evaluateResponse.status)}`}>
+                  {evaluateResponse.status}
+                </span>
+              </div>
+              <div className={styles.finetuneResultsGrid}>
+                <div className={styles.finetuneResultItem}>
+                  <span className={styles.finetuneResultLabel}>Job ID</span>
+                  <span className={styles.finetuneResultValue}>{evaluateResponse.id}</span>
+                </div>
+                <div className={styles.finetuneResultItem}>
+                  <span className={styles.finetuneResultLabel}>Model Name</span>
+                  <span className={styles.finetuneResultValue}>{evaluateResponse.modelName}</span>
+                </div>
+                <div className={styles.finetuneResultItem}>
+                  <span className={styles.finetuneResultLabel}>Credit Estimate</span>
+                  <span className={`${styles.finetuneResultValue} ${styles.finetuneResultValueCredit}`}>
+                    {evaluateResponse.creditsEstimate || evaluateResponse.creditEstimation || "N/A"}
+                  </span>
                 </div>
               </div>
+              {evaluateResponse.errors && (
+                <div className={styles.finetuneResultError}>
+                  <span className={styles.finetuneResultErrorLabel}>Errors</span>
+                  <span className={styles.finetuneResultErrorValue}>{evaluateResponse.errors}</span>
+                </div>
+              )}
             </div>
           )}
 
-          {/* HuggingFace Configuration */}
-          <div className={styles.finetuneFormGroup}>
-            <h3 className={styles.finetuneFormGroupTitle}>HuggingFace Configuration</h3>
-            <div className={styles.finetuneFormRow}>
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>
-                  <input
-                    type="checkbox"
-                    checked={formData.isUploadToHF || false}
-                    onChange={(e) => updateField("isUploadToHF", e.target.checked)}
-                    disabled={isFeatureDisabled || loading}
-                  />
-                  <span style={{ marginLeft: "8px" }}>Upload to HuggingFace</span>
-                </label>
-              </div>
-
-              {formData.isUploadToHF && (
-                <div className={styles.finetuneFormField} style={{ flex: "1 1 100%" }}>
-                  <label className={styles.finetuneFormLabel}>HF Token</label>
-                  <input
-                    type="text"
-                    className={styles.finetuneFormInput}
-                    value={formData.hfToken || ""}
-                    onChange={(e) => updateField("hfToken", e.target.value)}
-                    placeholder="hf_..."
-                    disabled={isFeatureDisabled || loading}
-                  />
+          {/* Wizard mode */}
+          {(() => {
+            const currentSection = sections[currentStep];
+            
+            return (
+              <div className={styles.wizardContainer}>
+                <div className={styles.wizardStep}>
+                  {currentSection && (
+                    <>
+                      {renderFormSection(
+                        currentSection.id,
+                        currentSection.label,
+                        getSectionContent(currentSection.id),
+                        currentSection.color
+                      )}
+                      <div className={styles.wizardNavigation}>
+                        <button
+                          type="button"
+                          className={styles.wizardNavButton}
+                          onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
+                          disabled={currentStep === 0}
+                        >
+                          ← Previous
+                        </button>
+                        <span className={styles.wizardStepIndicator}>
+                          Step {currentStep + 1} of {sections.length}
+                        </span>
+                        {currentStep === sections.length - 1 ? (
+                          <button
+                            type="button"
+                            className={styles.finetuneSubmitButton}
+                            onClick={evaluateFinetune}
+                            disabled={isFeatureDisabled || loading || !userPlan}
+                            title="Fine-tune"
+                          >
+                            {loading ? (
+                              <LoadingIcon size={18} />
+                            ) : (
+                              <SendIcon size={18} />
+                            )}
+                            <span style={{ marginLeft: "8px" }}>Fine-tune</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className={styles.wizardNavButton}
+                            onClick={() => {
+                              const nextStep = Math.min(
+                                sections.length - 1,
+                                currentStep + 1
+                              );
+                              setCurrentStep(nextStep);
+                            }}
+                            disabled={currentStep >= sections.length - 1}
+                          >
+                            Next →
+                          </button>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </div>
-              )}
-
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>
-                  <input
-                    type="checkbox"
-                    checked={formData.pushToHub || false}
-                    onChange={(e) => updateField("pushToHub", e.target.checked)}
-                    disabled={isFeatureDisabled || loading}
-                  />
-                  <span style={{ marginLeft: "8px" }}>Push to Hub</span>
-                </label>
               </div>
+            );
+          })()}
 
-              {formData.pushToHub && (
-                <div className={styles.finetuneFormField} style={{ flex: "1 1 100%" }}>
-                  <label className={styles.finetuneFormLabel}>HF Repository Name</label>
-                  <input
-                    type="text"
-                    className={styles.finetuneFormInput}
-                    value={formData.hfRepoName || ""}
-                    onChange={(e) => updateField("hfRepoName", e.target.value)}
-                    placeholder="username/repo-name"
-                    disabled={isFeatureDisabled || loading}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Weights & Biases Configuration */}
-          <div className={styles.finetuneFormGroup}>
-            <h3 className={styles.finetuneFormGroupTitle}>Weights & Biases Configuration</h3>
-            <div className={styles.finetuneFormRow}>
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>
-                  <input
-                    type="checkbox"
-                    checked={formData.isWandbTokenSecret || false}
-                    onChange={(e) => updateField("isWandbTokenSecret", e.target.checked)}
-                    disabled={isFeatureDisabled || loading}
-                  />
-                  <span style={{ marginLeft: "8px" }}>Use Weights & Biases</span>
-                </label>
-              </div>
-
-              {formData.isWandbTokenSecret && (
-                <div className={styles.finetuneFormField} style={{ flex: "1 1 100%" }}>
-                  <label className={styles.finetuneFormLabel}>W&B Token</label>
-                  <input
-                    type="text"
-                    className={styles.finetuneFormInput}
-                    value={formData.wandbTokenSecret || ""}
-                    onChange={(e) => updateField("wandbTokenSecret", e.target.value)}
-                    placeholder="wandb_token"
-                    disabled={isFeatureDisabled || loading}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Submit Button */}
-          <div className={styles.finetuneFormActions}>
-            <div className={styles.chatInputLeftActions}>
-              <SectionToggle activeSection={activeSection} onSectionChange={onSectionChange} />
-            </div>
-            <div className={styles.finetuneFormActionsRight}>
-              {evaluateResponse && (
+          {/* Action Buttons - Only show Reset if there's a response */}
+          {evaluateResponse && (
+            <div className={styles.finetuneFormActions}>
+              <div className={styles.finetuneFormActionsRight}>
                 <button
                   type="button"
                   className={styles.finetuneResetButton}
@@ -494,23 +921,9 @@ export function FinetuneSection({
                 >
                   Reset
                 </button>
-              )}
-              <button
-                type="button"
-                className={styles.chatSendButton}
-                onClick={evaluateFinetune}
-                disabled={isFeatureDisabled || loading || !userPlan}
-                title="Evaluate Fine-tune"
-              >
-                {loading ? (
-                  <LoadingIcon size={18} />
-                ) : (
-                  <SendIcon size={18} />
-                )}
-                <span style={{ marginLeft: "8px" }}>Evaluate</span>
-              </button>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Error Display */}
           {error && (
@@ -522,39 +935,6 @@ export function FinetuneSection({
           {/* Loading Indicator */}
           {loading && (
             <Loader3D message="evaluating fine-tune parameters..." />
-          )}
-
-          {/* Results Display */}
-          {evaluateResponse && !loading && (
-            <div className={styles.finetuneResults}>
-              <h4 className={styles.resultsTitle}>Evaluation Results</h4>
-              <div className={styles.finetuneResultsContent}>
-                <div className={styles.finetuneResultItem}>
-                  <span className={styles.finetuneResultLabel}>Job ID:</span>
-                  <span className={styles.finetuneResultValue}>{evaluateResponse.id}</span>
-                </div>
-                <div className={styles.finetuneResultItem}>
-                  <span className={styles.finetuneResultLabel}>Model Name:</span>
-                  <span className={styles.finetuneResultValue}>{evaluateResponse.modelName}</span>
-                </div>
-                <div className={styles.finetuneResultItem}>
-                  <span className={styles.finetuneResultLabel}>Status:</span>
-                  <span className={styles.finetuneResultValue}>{evaluateResponse.status}</span>
-                </div>
-                <div className={styles.finetuneResultItem}>
-                  <span className={styles.finetuneResultLabel}>Credit Estimate:</span>
-                  <span className={styles.finetuneResultValue}>
-                    {evaluateResponse.creditsEstimate || evaluateResponse.creditEstimation || "N/A"}
-                  </span>
-                </div>
-                {evaluateResponse.errors && (
-                  <div className={styles.finetuneResultItem}>
-                    <span className={styles.finetuneResultLabel}>Errors:</span>
-                    <span className={styles.finetuneResultValue}>{evaluateResponse.errors}</span>
-                  </div>
-                )}
-              </div>
-            </div>
           )}
         </div>
       )}

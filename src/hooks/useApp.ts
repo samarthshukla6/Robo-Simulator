@@ -63,7 +63,6 @@ export function useApp() {
 
   const finetune = useFinetune({
     isFeatureDisabled: auth.isFeatureDisabled,
-    incrementQueryCount: auth.incrementQueryCount,
   });
 
   // Load theme from localStorage or system preference on mount
