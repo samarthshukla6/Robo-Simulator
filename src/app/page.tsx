@@ -9,6 +9,7 @@ import { ChatSection } from "@/components/sections/chat-section";
 import { VisionSection } from "@/components/sections/vision-section";
 import { StructuredSection } from "@/components/sections/structured-section";
 import { EmbeddingsSection } from "@/components/sections/embeddings-section";
+import { FinetuneSection } from "@/components/sections/finetune-section";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { useApp } from "@/hooks/useApp";
 import styles from "./page.module.css";
@@ -25,6 +26,7 @@ export default function Home() {
     chat,
     structured,
     embeddings,
+    finetune,
   } = useApp();
 
   const handleResetChat = () => {
@@ -190,6 +192,30 @@ export default function Home() {
                 comparisonResults={embeddings.comparisonResults}
                 storedTexts={embeddings.storedTexts}
                 searchResults={embeddings.searchResults}
+                isFeatureDisabled={auth.isFeatureDisabled}
+                activeSection={activeSection}
+                onSectionChange={setActiveSection}
+              />
+            </ErrorBoundary>
+          )}
+
+          {activeSection === "finetune" && (
+            <ErrorBoundary>
+              <FinetuneSection
+                formData={finetune.formData}
+                updateField={finetune.updateField}
+                loading={finetune.loading}
+                error={finetune.error}
+                evaluateResponse={finetune.evaluateResponse}
+                evaluateFinetune={finetune.evaluateFinetune}
+                resetForm={finetune.resetForm}
+                userPlan={finetune.userPlan}
+                organizationId={finetune.organizationId}
+                getPlanLimits={finetune.getPlanLimits}
+                llmBaseModels={finetune.llmBaseModels}
+                vlaPolicyTypes={finetune.vlaPolicyTypes}
+                libraries={finetune.libraries}
+                fetchProfile={finetune.fetchProfile}
                 isFeatureDisabled={auth.isFeatureDisabled}
                 activeSection={activeSection}
                 onSectionChange={setActiveSection}

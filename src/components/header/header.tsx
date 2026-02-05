@@ -14,6 +14,7 @@ const navSections = [
   { id: "vision", label: "Vision", icon: "👁️" },
   { id: "structured", label: "Structured JSON", icon: "📋" },
   { id: "embeddings", label: "Embeddings", icon: "🔍" },
+  { id: "finetune", label: "Fine-tune", icon: "⚡" },
 ];
 
 interface HeaderProps {
@@ -87,6 +88,15 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
             <span className={styles.headerTitle}>Solo-Start</span>
           </button>
           <div className={styles.headerNav}>
+            <button
+              type="button"
+              className={`${styles.headerFinetuneButton} ${activeSection === "finetune" ? styles.headerFinetuneButtonActive : ""}`}
+              onClick={() => onSectionChange("finetune")}
+              title="Fine-tune"
+            >
+              <span className={styles.headerFinetuneIcon}>⚡</span>
+              <span className={styles.headerFinetuneLabel}>Fine-tune</span>
+            </button>
             <div className={styles.headerSectionsDropdown} ref={sectionsDropdownRef}>
               <button
                 type="button"

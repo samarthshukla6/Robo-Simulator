@@ -9,6 +9,7 @@ import { useChat } from "./useChat";
 import { useVision } from "./useVision";
 import { useStructured } from "./useStructured";
 import { useEmbeddings } from "./useEmbeddings";
+import { useFinetune } from "./useFinetune";
 
 export function useApp() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -60,6 +61,11 @@ export function useApp() {
     incrementQueryCount: auth.incrementQueryCount,
   });
 
+  const finetune = useFinetune({
+    isFeatureDisabled: auth.isFeatureDisabled,
+    incrementQueryCount: auth.incrementQueryCount,
+  });
+
   // Load theme from localStorage or system preference on mount
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -95,6 +101,7 @@ export function useApp() {
     chat,
     structured,
     embeddings,
+    finetune,
   };
 }
 
