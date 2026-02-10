@@ -171,6 +171,26 @@ export function FinetuneSection({
     return { completed, total: sections.length };
   }, [sections, isSectionComplete]);
 
+  // Progress ratio 0..1 for robot position: advances with each required field filled
+  const progressRatio = useMemo(() => {
+    if (sections.length === 0) return 0;
+    let total = 0;
+    sections.forEach(section => {
+      if (section.optional || section.required.length === 0) {
+        total += 1;
+      } else {
+        const filled = section.required.filter(
+          field => {
+            const value = formData[field as keyof typeof formData];
+            return value !== undefined && value !== null && value !== '' && value !== 0;
+          }
+        ).length;
+        total += filled / section.required.length;
+      }
+    });
+    return Math.min(1, total / sections.length);
+  }, [sections, formData]);
+
   // Help tooltip component
   const HelpTooltip = ({ text }: { text: string }) => {
     const [showTooltip, setShowTooltip] = useState(false);
@@ -929,21 +949,49 @@ export function FinetuneSection({
                   </span>
                 </div>
                 <div className={styles.progressSteps}>
+                  <div className={styles.progressConnectorsLayer} aria-hidden>
+                    {sections.length > 1 && sections.map((_, index) => {
+                      if (index === 0) return null;
+                      const prevComplete = isSectionComplete(sections[index - 1].id) === true && visitedSteps.has(index - 1);
+                      const n = sections.length;
+                      const segmentLeft = (index - 0.5) / n;
+                      return (
+                        <div
+                          key={`connector-${index}`}
+                          className={`${styles.progressConnectorSegment} ${prevComplete ? styles.progressConnectorComplete : ''}`}
+                          style={{
+                            left: `calc(20px + ${segmentLeft} * (100% - 40px))`,
+                            width: `calc((100% - 40px) / ${n})`,
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+                  <div
+                    className={styles.progressRobotWrapper}
+                    style={{
+                      left: sections.length > 0
+                        ? `calc(20px + (${Math.min(currentStep + 1, sections.length - 1)} / ${sections.length}) * (100% - 40px))`
+                        : '50%',
+                    }}
+                    aria-hidden
+                  >
+                    <svg className={styles.progressRobotIcon} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <rect x="10" y="6" width="12" height="10" rx="2" stroke="currentColor" strokeWidth="1.5" fill="var(--progress-circle-bg)"/>
+                      <circle cx="14" cy="10" r="1.5" fill="currentColor"/>
+                      <circle cx="18" cy="10" r="1.5" fill="currentColor"/>
+                      <rect x="12" y="16" width="3" height="6" rx="1" stroke="currentColor" strokeWidth="1.2" fill="none"/>
+                      <rect x="17" y="16" width="3" height="6" rx="1" stroke="currentColor" strokeWidth="1.2" fill="none"/>
+                      <path d="M8 12h2M22 12h2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
+                    </svg>
+                  </div>
                   {sections.map((section, index) => {
                     const isComplete = isSectionComplete(section.id);
                     const hasBeenVisited = visitedSteps.has(index);
                     const showCheckmark = isComplete === true && hasBeenVisited;
-                    const prevSection = index > 0 ? sections[index - 1] : null;
                     
                     return (
                       <div key={section.id} className={styles.progressStep}>
-                        {index > 0 && (
-                          <div 
-                            className={`${styles.progressConnector} ${
-                              prevSection && isSectionComplete(prevSection.id) === true && visitedSteps.has(index - 1) ? styles.progressConnectorComplete : ''
-                            }`}
-                          />
-                        )}
                         <div 
                           className={`${styles.progressCircle} ${
                             showCheckmark ? styles.progressComplete : 
@@ -964,7 +1012,7 @@ export function FinetuneSection({
                               <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round"/>
                             </svg>
                           ) : (
-                            <div className={styles.progressIcon} style={{ backgroundColor: section.color + '20' }}>
+                            <div className={styles.progressIcon} style={{ borderColor: section.color }}>
                               {section.id === 'basic' && (
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                   <circle cx="12" cy="12" r="3"/>

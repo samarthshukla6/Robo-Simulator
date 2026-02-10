@@ -8,6 +8,7 @@
   --muted: #7182a6;
   --accent: #7c3aed;
   --accent-2: #22d3ee;
+  --progress-circle-bg: #0f172a;
   --shadow: 0 18px 80px rgba(0, 0, 0, 0.35);
   --blur: blur(16px);
 
@@ -31,6 +32,7 @@
   --muted: #5c6f86;
   --accent: #6b21a8;
   --accent-2: #0891b2;
+  --progress-circle-bg: #f1f5f9;
   --shadow: 0 18px 70px rgba(15, 23, 42, 0.16);
   background: radial-gradient(circle at 10% 20%, rgba(124, 58, 237, 0.12), transparent 30%),
     radial-gradient(circle at 80% 0%, rgba(34, 211, 238, 0.12), transparent 32%),
@@ -3422,6 +3424,41 @@
   padding: 0 20px;
 }
 
+/* Single full-width track so the line is always visible between all circles */
+.progressSteps::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  height: 2px;
+  background: var(--border);
+  border-radius: 1px;
+  z-index: 0;
+  transform: translateY(-50%);
+}
+
+.progressConnectorsLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.progressConnectorSegment {
+  position: absolute;
+  top: 20px;
+  height: 2px;
+  background: transparent;
+  z-index: 0;
+  transition: all 0.4s ease;
+  border-radius: 1px;
+  transform: translateY(-50%);
+}
+
 .progressStep {
   display: flex;
   flex-direction: column;
@@ -3429,26 +3466,6 @@
   flex: 1;
   position: relative;
   z-index: 1;
-}
-
-.progressConnector {
-  position: absolute;
-  top: 20px;
-  left: 50%;
-  right: -50%;
-  height: 2px;
-  background: var(--border);
-  z-index: 0;
-  transition: all 0.4s ease;
-  border-radius: 1px;
-}
-
-.progressStep:first-child .progressConnector {
-  left: 50%;
-}
-
-.progressStep:last-child .progressConnector {
-  right: 50%;
 }
 
 .progressConnectorComplete {
@@ -3463,12 +3480,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--panel);
+  background: var(--progress-circle-bg);
   border: 2px solid var(--border);
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
-  z-index: 1;
+  z-index: 2;
   margin-bottom: 10px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
@@ -3514,6 +3531,7 @@
   justify-content: center;
   border-radius: 4px;
   padding: 2px;
+  border: 1px solid var(--border);
 }
 
 .progressIcon svg {
@@ -3527,19 +3545,26 @@
 }
 
 .progressIncomplete {
-  background: var(--panel);
+  background: var(--progress-circle-bg);
   border-color: var(--border);
   color: var(--text-secondary);
 }
 
 .progressIncomplete .progressIcon {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--progress-circle-bg);
+  box-shadow: 0 0 0 1px var(--border);
 }
 
 .progressSkipped {
-  background: var(--panel);
+  background: var(--progress-circle-bg);
   border-color: var(--border);
-  opacity: 0.4;
+  opacity: 1;
+  filter: brightness(0.85);
+}
+
+.progressSkipped .progressIcon {
+  background: var(--progress-circle-bg);
+  box-shadow: 0 0 0 1px var(--border);
 }
 
 .progressLabel {
@@ -3551,6 +3576,32 @@
   letter-spacing: 0.3px;
   font-weight: 500;
   line-height: 1.3;
+}
+
+/* Walking robot on progress line */
+.progressRobotWrapper {
+  position: absolute;
+  top: 20px;
+  transform: translate(-50%, -50%);
+  transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 2;
+  pointer-events: none;
+  color: var(--accent);
+}
+
+.progressRobotIcon {
+  width: 28px;
+  height: 28px;
+  animation: robotWalk 0.6s ease-in-out infinite;
+}
+
+@keyframes robotWalk {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
 }
 
 /* Wizard Mode */
@@ -3670,7 +3721,12 @@
     min-width: 60px;
   }
 
-  .progressConnector {
+  .progressConnector,
+  .progressConnectorsLayer {
+    display: none;
+  }
+
+  .progressRobotWrapper {
     display: none;
   }
 
@@ -3707,6 +3763,53 @@
   }
 }
 
+@media (max-width: 640px) {
+  .progressSteps {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: stretch;
+    padding: 0 0 0 36px;
+    gap: 0;
+    position: relative;
+  }
+
+  .progressSteps::before {
+    left: 16px;
+    top: 18px;
+    bottom: 18px;
+    right: auto;
+    width: 2px;
+    height: auto;
+    transform: none;
+  }
+
+  .progressStep {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 10px 0;
+  }
+
+  .progressConnectorsLayer {
+    display: none;
+  }
+
+  .progressCircle {
+    margin-left: -36px;
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  .progressLabel {
+    text-align: left;
+    margin-top: 0;
+    flex: 1;
+  }
+}
+
 @media (max-width: 480px) {
   .finetuneFormFieldSpan2,
   .finetuneFormFieldSpan3 {
@@ -3714,12 +3817,24 @@
   }
 
   .progressSteps {
-    gap: 12px;
+    gap: 0;
+    padding-left: 32px;
+  }
+
+  .progressSteps::before {
+    left: 14px;
+    top: 16px;
+    bottom: 16px;
   }
 
   .progressCircle {
     width: 32px;
     height: 32px;
+    margin-left: -32px;
+  }
+
+  .progressStep {
+    padding: 8px 0;
   }
 
   .progressIcon {
