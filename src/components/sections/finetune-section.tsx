@@ -171,26 +171,6 @@ export function FinetuneSection({
     return { completed, total: sections.length };
   }, [sections, isSectionComplete]);
 
-  // Progress ratio 0..1 for robot position: advances with each required field filled
-  const progressRatio = useMemo(() => {
-    if (sections.length === 0) return 0;
-    let total = 0;
-    sections.forEach(section => {
-      if (section.optional || section.required.length === 0) {
-        total += 1;
-      } else {
-        const filled = section.required.filter(
-          field => {
-            const value = formData[field as keyof typeof formData];
-            return value !== undefined && value !== null && value !== '' && value !== 0;
-          }
-        ).length;
-        total += filled / section.required.length;
-      }
-    });
-    return Math.min(1, total / sections.length);
-  }, [sections, formData]);
-
   // Help tooltip component
   const HelpTooltip = ({ text }: { text: string }) => {
     const [showTooltip, setShowTooltip] = useState(false);
@@ -998,12 +978,7 @@ export function FinetuneSection({
                             isComplete === false ? styles.progressIncomplete : 
                             styles.progressSkipped
                           }`}
-                          onClick={() => {
-                            const stepIndex = sections.findIndex(s => s.id === section.id);
-                            if (stepIndex !== -1) {
-                              handleStepChange(stepIndex);
-                            }
-                          }}
+                          onClick={() => handleStepChange(index)}
                           style={{ borderColor: section.color }}
                           title={`${section.label} - ${showCheckmark ? 'Complete' : 'Incomplete'}`}
                         >

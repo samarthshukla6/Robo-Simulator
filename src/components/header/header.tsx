@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
@@ -50,77 +50,66 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
     }
   }, [isAuthenticated, profile, fetchProfile]);
 
-  const currentSection = navSections.find((s) => s.id === activeSection) || (activeSection === "home" ? navSections[0] : navSections[0]);
+  const currentSection = navSections.find((s) => s.id === activeSection) || navSections[0];
 
-  // Update dropdown position on scroll/resize when open (for portal-based dropdown)
+  const getDropdownPosition = useCallback(() => {
+    if (!sectionsButtonRef.current) return null;
+    const rect = sectionsButtonRef.current.getBoundingClientRect();
+    const isMobile = typeof window !== "undefined" && window.innerWidth <= 480;
+    return {
+      top: rect.bottom + 8,
+      left: rect.left,
+      right: isMobile ? window.innerWidth - rect.right : undefined,
+      width: Math.max(rect.width, 160),
+    };
+  }, []);
+
   useEffect(() => {
-    if (sectionsDropdownOpen && sectionsButtonRef.current && dropdownPosition) {
-      const updatePosition = () => {
-        if (sectionsButtonRef.current) {
-          const rect = sectionsButtonRef.current.getBoundingClientRect();
-          const isMobile = typeof window !== "undefined" && window.innerWidth <= 480;
-          setDropdownPosition({
-            top: rect.bottom + 8,
-            left: rect.left,
-            right: isMobile ? window.innerWidth - rect.right : undefined,
-            width: Math.max(rect.width, 160),
-          });
-        }
+    if (sectionsDropdownOpen && sectionsButtonRef.current) {
+      const updatePos = () => {
+        const pos = getDropdownPosition();
+        if (pos) setDropdownPosition(pos);
       };
-      window.addEventListener("scroll", updatePosition, true);
-      window.addEventListener("resize", updatePosition);
-      return () => {
-        window.removeEventListener("scroll", updatePosition, true);
-        window.removeEventListener("resize", updatePosition);
-      };
+      updatePos();
+      const rafId = requestAnimationFrame(updatePos);
+      return () => cancelAnimationFrame(rafId);
     }
-  }, [sectionsDropdownOpen, dropdownPosition]);
+    setDropdownPosition(null);
+  }, [sectionsDropdownOpen, getDropdownPosition]);
+
+  useEffect(() => {
+    if (!sectionsDropdownOpen || !dropdownPosition) return;
+    const updatePos = () => {
+      const pos = getDropdownPosition();
+      if (pos) setDropdownPosition(pos);
+    };
+    window.addEventListener("scroll", updatePos, true);
+    window.addEventListener("resize", updatePos);
+    return () => {
+      window.removeEventListener("scroll", updatePos, true);
+      window.removeEventListener("resize", updatePos);
+    };
+  }, [sectionsDropdownOpen, dropdownPosition, getDropdownPosition]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent | TouchEvent) {
-      const target = (event.target as Node);
+      const target = event.target as Node;
       if (
-        sectionsButtonRef.current &&
-        !sectionsButtonRef.current.contains(target) &&
-        sectionsDropdownRef.current &&
-        !sectionsDropdownRef.current.contains(target)
+        sectionsButtonRef.current?.contains(target) ||
+        sectionsDropdownRef.current?.contains(target)
       ) {
-        setSectionsDropdownOpen(false);
+        return;
       }
+      setSectionsDropdownOpen(false);
     }
-
     if (sectionsDropdownOpen) {
       document.addEventListener("mousedown", handleClickOutside);
       document.addEventListener("touchstart", handleClickOutside, { passive: true });
     }
-
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("touchstart", handleClickOutside);
     };
-  }, [sectionsDropdownOpen]);
-
-  // Set dropdown position in useEffect so it runs after DOM update - fixes mobile dropdown not appearing
-  useEffect(() => {
-    if (sectionsDropdownOpen && sectionsButtonRef.current) {
-      const updatePos = () => {
-        if (sectionsButtonRef.current) {
-          const rect = sectionsButtonRef.current.getBoundingClientRect();
-          const isMobile = typeof window !== "undefined" && window.innerWidth <= 480;
-          setDropdownPosition({
-            top: rect.bottom + 8,
-            left: rect.left,
-            right: isMobile ? window.innerWidth - rect.right : undefined,
-            width: Math.max(rect.width, 160),
-          });
-        }
-      };
-      updatePos(); // Set immediately
-      const id = requestAnimationFrame(updatePos); // And after paint in case layout shifted
-      return () => cancelAnimationFrame(id);
-    } else {
-      setDropdownPosition(null);
-    }
   }, [sectionsDropdownOpen]);
 
   const lastToggleRef = useRef(0);
@@ -226,7 +215,6 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
                         onClick={() => {
                           onSectionChange(section.id === "chat" ? "home" : section.id);
                           setSectionsDropdownOpen(false);
-                          setDropdownPosition(null);
                         }}
                       >
                         <span className={styles.headerSectionsDropdownIcon}>{section.icon}</span>

@@ -161,7 +161,6 @@ export default function Home() {
                 structuredError={structured.structuredError}
                 structuredLoading={structured.structuredLoading}
                 isProcessing={chat.isProcessing}
-                selectedPreset={model.selectedPreset}
                 onCopy={structured.copyStructuredJSON}
                 onDownload={structured.downloadStructuredJSON}
                 copySuccess={structured.copySuccess}
