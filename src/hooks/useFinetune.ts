@@ -50,7 +50,7 @@ interface UseFinetuneProps {
 }
 
 export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
-  const { profile, fetchProfile } = useProfile();
+  const { profile, loading: profileLoading, fetchProfile } = useProfile();
   const { getAccessTokenSilently, isAuthenticated } = useAuth0();
   
   const [formData, setFormData] = useState<Partial<FinetuneFormData>>({
@@ -381,6 +381,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     evaluateFinetune,
     resetForm,
     userPlan,
+    profileLoading,
     organizationId,
     organizations,
     getPlanLimits,

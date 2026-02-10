@@ -14,6 +14,7 @@ interface FinetuneSectionProps {
   evaluateFinetune: () => void;
   resetForm: () => void;
   userPlan: "Plus" | "Pro" | null;
+  profileLoading: boolean;
   organizationId: string;
   organizations: Array<{ id: string; name: string }>;
   getPlanLimits: () => any;
@@ -33,6 +34,7 @@ export function FinetuneSection({
   evaluateFinetune,
   resetForm,
   userPlan,
+  profileLoading,
   organizationId,
   organizations,
   getPlanLimits,
@@ -43,6 +45,8 @@ export function FinetuneSection({
   isFeatureDisabled,
 }: FinetuneSectionProps) {
   const limits = getPlanLimits();
+  const hasFinetuneAccess = !!userPlan;
+  const isFormDisabled = isFeatureDisabled || !hasFinetuneAccess;
   const [currentStep, setCurrentStep] = useState(0);
   const [visitedSteps, setVisitedSteps] = useState<Set<number>>(new Set([0])); // Track visited steps, start with first step
 
@@ -73,12 +77,12 @@ export function FinetuneSection({
   const isBatchSizeReadOnly = userPlan === "Pro" && limits.batchSizes.length === 1;
   const isGradientAccumulationReadOnly = userPlan === "Pro" && limits.gradientAccumulations.length === 1;
 
-  // Fetch profile on mount if needed
+  // Fetch profile on mount when logged in
   useEffect(() => {
-    if (!userPlan && !isFeatureDisabled) {
+    if (!isFeatureDisabled) {
       fetchProfile();
     }
-  }, [userPlan, isFeatureDisabled, fetchProfile]);
+  }, [isFeatureDisabled, fetchProfile]);
 
   // Section definitions - only include applicable sections
   const sections = useMemo(() => {
@@ -314,7 +318,7 @@ export function FinetuneSection({
                   className={styles.finetuneFormSelect}
                   value={formData.organizationId || organizationId || ""}
                   onChange={(e) => updateField("organizationId", e.target.value)}
-                  disabled={isFeatureDisabled || loading}
+                  disabled={isFormDisabled || loading}
                 >
                   {organizations.map((org) => (
                     <option key={org.id} value={org.id}>
@@ -355,7 +359,7 @@ export function FinetuneSection({
                     updateField("policyType", undefined);
                   }
                 }}
-                disabled={isFeatureDisabled || loading}
+                disabled={isFormDisabled || loading}
               >
                 <option value="finetune">LLM Fine-tuning</option>
                 <option value="vla">VLA (Robotics)</option>
@@ -388,7 +392,7 @@ export function FinetuneSection({
                 className={styles.finetuneFormSelect}
                 value={formData.baseModelName || ""}
                 onChange={(e) => updateField("baseModelName", e.target.value)}
-                disabled={isFeatureDisabled || loading}
+                disabled={isFormDisabled || loading}
               >
                 <option value="">Select base model</option>
                 {llmBaseModels.map((model) => (
@@ -409,7 +413,7 @@ export function FinetuneSection({
                 value={formData.modelName || ""}
                 onChange={(e) => updateField("modelName", e.target.value)}
                 placeholder="my-finetuned-model"
-                disabled={isFeatureDisabled || loading}
+                disabled={isFormDisabled || loading}
               />
             </div>
             <div className={styles.finetuneFormField}>
@@ -428,7 +432,7 @@ export function FinetuneSection({
                   updateField("modelSize", numValue);
                 }}
                 placeholder="0.6"
-                disabled={isFeatureDisabled || loading}
+                disabled={isFormDisabled || loading}
               />
             </div>
           </div>
@@ -446,7 +450,7 @@ export function FinetuneSection({
                   className={styles.finetuneFormSelect}
                   value={formData.epochs || 1}
                   onChange={(e) => updateField("epochs", parseInt(e.target.value))}
-                  disabled={isFeatureDisabled || loading}
+                  disabled={isFormDisabled || loading}
                 >
                   {epochsOptions.map((epoch) => (
                     <option key={epoch} value={epoch}>
@@ -464,7 +468,7 @@ export function FinetuneSection({
                   className={styles.finetuneFormSelect}
                   value={formData.steps || 100}
                   onChange={(e) => updateField("steps", parseInt(e.target.value))}
-                  disabled={isFeatureDisabled || loading}
+                  disabled={isFormDisabled || loading}
                 >
                   {stepsOptions.map((step) => (
                     <option key={step} value={step}>
@@ -482,7 +486,7 @@ export function FinetuneSection({
                   className={styles.finetuneFormSelect}
                   value={formData.loraAdapters || 4}
                   onChange={(e) => updateField("loraAdapters", parseInt(e.target.value))}
-                  disabled={isFeatureDisabled || loading}
+                  disabled={isFormDisabled || loading}
                 >
                   {limits.loraAdapters.map((adapter: number) => (
                     <option key={adapter} value={adapter}>
@@ -500,7 +504,7 @@ export function FinetuneSection({
                   className={styles.finetuneFormSelect}
                   value={formData.datasetSize || 100}
                   onChange={(e) => updateField("datasetSize", parseInt(e.target.value))}
-                  disabled={isFeatureDisabled || loading}
+                  disabled={isFormDisabled || loading}
                 >
                   {datasetSizeOptions.map((size) => (
                     <option key={size} value={size}>
@@ -569,7 +573,7 @@ export function FinetuneSection({
                 value={formData.dataseturl || ""}
                 onChange={(e) => updateField("dataseturl", e.target.value)}
                 placeholder="https://example.com/dataset"
-                disabled={isFeatureDisabled || loading}
+                disabled={isFormDisabled || loading}
               />
             </div>
             <div className={styles.finetuneFormField}>
@@ -583,7 +587,7 @@ export function FinetuneSection({
                 value={formData.textField || "message"}
                 onChange={(e) => updateField("textField", e.target.value)}
                 placeholder="message"
-                disabled={isFeatureDisabled || loading}
+                disabled={isFormDisabled || loading}
               />
             </div>
           </div>
@@ -600,7 +604,7 @@ export function FinetuneSection({
                 className={styles.finetuneFormSelect}
                 value={formData.policyType || ""}
                 onChange={(e) => updateField("policyType", e.target.value)}
-                disabled={isFeatureDisabled || loading}
+                disabled={isFormDisabled || loading}
               >
                 <option value="">Select policy type</option>
                 {vlaPolicyTypes.map((policy) => (
@@ -622,7 +626,7 @@ export function FinetuneSection({
                   className={styles.finetuneFormCheckbox}
                   checked={formData.isUploadToHF || false}
                   onChange={(e) => updateField("isUploadToHF", e.target.checked)}
-                  disabled={isFeatureDisabled || loading}
+                  disabled={isFormDisabled || loading}
                 />
                 <span>Upload to HF</span>
                 <HelpTooltip text="Enable to upload your fine-tuned model to HuggingFace Hub. You'll need a HuggingFace access token." />
@@ -640,7 +644,7 @@ export function FinetuneSection({
                   value={formData.hfToken || ""}
                   onChange={(e) => updateField("hfToken", e.target.value)}
                   placeholder="hf_..."
-                  disabled={isFeatureDisabled || loading}
+                  disabled={isFormDisabled || loading}
                 />
               </div>
             )}
@@ -651,7 +655,7 @@ export function FinetuneSection({
                   className={styles.finetuneFormCheckbox}
                   checked={formData.pushToHub || false}
                   onChange={(e) => updateField("pushToHub", e.target.checked)}
-                  disabled={isFeatureDisabled || loading}
+                  disabled={isFormDisabled || loading}
                 />
                 <span>Push to Hub</span>
                 <HelpTooltip text="Push your model directly to a HuggingFace repository. Requires repository name in format 'username/repo-name'." />
@@ -669,7 +673,7 @@ export function FinetuneSection({
                   value={formData.hfRepoName || ""}
                   onChange={(e) => updateField("hfRepoName", e.target.value)}
                   placeholder="username/repo"
-                  disabled={isFeatureDisabled || loading}
+                  disabled={isFormDisabled || loading}
                 />
               </div>
             )}
@@ -685,7 +689,7 @@ export function FinetuneSection({
                   className={styles.finetuneFormCheckbox}
                   checked={formData.isWandbTokenSecret || false}
                   onChange={(e) => updateField("isWandbTokenSecret", e.target.checked)}
-                  disabled={isFeatureDisabled || loading}
+                  disabled={isFormDisabled || loading}
                 />
                 <span>Use W&B</span>
                 <HelpTooltip text="Enable Weights & Biases for experiment tracking and visualization. Track training metrics, losses, and model performance." />
@@ -703,7 +707,7 @@ export function FinetuneSection({
                   value={formData.wandbTokenSecret || ""}
                   onChange={(e) => updateField("wandbTokenSecret", e.target.value)}
                   placeholder="wandb_token"
-                  disabled={isFeatureDisabled || loading}
+                  disabled={isFormDisabled || loading}
                 />
               </div>
             )}
@@ -782,7 +786,7 @@ export function FinetuneSection({
         className={styles.finetuneFormSelect}
         value={value || ""}
         onChange={(e) => onChange && onChange(e.target.value)}
-        disabled={isFeatureDisabled || loading}
+        disabled={isFormDisabled || loading}
       >
         {options.map((option) => (
           <option key={option} value={option}>
@@ -829,11 +833,11 @@ export function FinetuneSection({
           <p className={styles.finetuneHookLine}>Transform your models without writing a single script</p>
         </div>
         <span className={styles.badgeMuted}>
-          {userPlan ? `${userPlan} Plan` : "Loading plan..."}
+          {userPlan ? `${userPlan} Plan` : profileLoading ? "Loading plan..." : "Basic Plan"}
         </span>
       </div>
 
-      {!userPlan && !isFeatureDisabled && (
+      {profileLoading && !isFeatureDisabled && (
         <div className={styles.finetuneLoadingPlan}>
           <p>Loading your subscription plan...</p>
         </div>
@@ -845,7 +849,13 @@ export function FinetuneSection({
         </div>
       )}
 
-      {userPlan && (
+      {!isFeatureDisabled && !profileLoading && !hasFinetuneAccess && (
+        <div className={styles.finetuneUpgradeBanner}>
+          <p>Upgrade your plan to access fine-tuning. Fine-tune is available on Plus and Pro plans.</p>
+        </div>
+      )}
+
+      {(!isFeatureDisabled && (userPlan || !profileLoading)) && (
         <div className={styles.finetuneContainer}>
           {/* Results Display - Show only when response exists and not loading */}
           {evaluateResponse && !loading ? (
@@ -1053,7 +1063,7 @@ export function FinetuneSection({
                                 type="button"
                                 className={styles.finetuneSubmitButton}
                                 onClick={evaluateFinetune}
-                                disabled={isFeatureDisabled || loading || !userPlan}
+                                disabled={isFormDisabled || loading}
                                 title="Fine-tune"
                               >
                                 {loading ? (

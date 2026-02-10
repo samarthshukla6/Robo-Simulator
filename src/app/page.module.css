@@ -3150,6 +3150,22 @@
   color: var(--text-secondary);
 }
 
+.finetuneUpgradeBanner {
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(34, 211, 238, 0.08));
+  border: 1px solid rgba(124, 58, 237, 0.35);
+  text-align: center;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+}
+
+.finetuneUpgradeBanner p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
 .finetuneError {
   padding: 16px;
   border-radius: 8px;
