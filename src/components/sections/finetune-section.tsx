@@ -15,6 +15,7 @@ interface FinetuneSectionProps {
   resetForm: () => void;
   userPlan: "Plus" | "Pro" | null;
   profileLoading: boolean;
+  allowVLA: boolean;
   organizationId: string;
   organizations: Array<{ id: string; name: string }>;
   getPlanLimits: () => any;
@@ -35,6 +36,7 @@ export function FinetuneSection({
   resetForm,
   userPlan,
   profileLoading,
+  allowVLA,
   organizationId,
   organizations,
   getPlanLimits,
@@ -83,6 +85,15 @@ export function FinetuneSection({
       fetchProfile();
     }
   }, [isFeatureDisabled, fetchProfile]);
+
+  // Plus plan: only LLM. If type is VLA, reset to finetune.
+  useEffect(() => {
+    if (!allowVLA && formData.type === "vla") {
+      updateField("type", "finetune");
+      updateField("library", "transformers");
+      updateField("policyType", undefined);
+    }
+  }, [allowVLA, formData.type, updateField]);
 
   // Section definitions - only include applicable sections
   const sections = useMemo(() => {
@@ -345,14 +356,16 @@ export function FinetuneSection({
             <div className={styles.finetuneFormField}>
               <label className={styles.finetuneFormLabel}>
                 Type
-                <HelpTooltip text="Choose between LLM Fine-tuning for language models or VLA (Vision-Language-Action) for robotics applications." />
+                <HelpTooltip text="Choose between LLM Fine-tuning for language models or VLA (Vision-Language-Action) for robotics. VLA requires Pro subscription." />
               </label>
               <select
                 className={styles.finetuneFormSelect}
                 value={formData.type || "finetune"}
                 onChange={(e) => {
-                  updateField("type", e.target.value);
-                  if (e.target.value === "vla") {
+                  const value = e.target.value as "finetune" | "vla";
+                  if (!allowVLA && value === "vla") return;
+                  updateField("type", value);
+                  if (value === "vla") {
                     updateField("library", "lerobot");
                   } else {
                     updateField("library", "transformers");
@@ -362,8 +375,15 @@ export function FinetuneSection({
                 disabled={isFormDisabled || loading}
               >
                 <option value="finetune">LLM Fine-tuning</option>
-                <option value="vla">VLA (Robotics)</option>
+                <option value="vla" disabled={!allowVLA} title={!allowVLA ? "Upgrade to Pro for VLA fine-tuning" : undefined}>
+                  VLA (Robotics){!allowVLA ? " — Pro only" : ""}
+                </option>
               </select>
+              {!allowVLA && userPlan === "Plus" && (
+                <p className={styles.finetuneTypeUpgradeNote}>
+                  For VLA fine-tuning you need to upgrade your subscription to Pro.
+                </p>
+              )}
             </div>
             <div className={styles.finetuneFormField}>
               <label className={styles.finetuneFormLabel}>
@@ -485,7 +505,11 @@ export function FinetuneSection({
                 <select
                   className={styles.finetuneFormSelect}
                   value={formData.loraAdapters || 4}
-                  onChange={(e) => updateField("loraAdapters", parseInt(e.target.value))}
+                  onChange={(e) => {
+                    const r = parseInt(e.target.value);
+                    updateField("loraAdapters", r);
+                    if (userPlan === "Pro") updateField("loraAlpha", String(r));
+                  }}
                   disabled={isFormDisabled || loading}
                 >
                   {limits.loraAdapters.map((adapter: number) => (
@@ -523,7 +547,7 @@ export function FinetuneSection({
                   </label>
                   {renderSmartInput(
                     "loraAlpha",
-                    formData.loraAlpha || "lora_r",
+                    formData.loraAlpha || String(formData.loraAdapters || 4),
                     limits.loraAlphas,
                     isLoraAlphaReadOnly,
                     (value) => updateField("loraAlpha", value)

@@ -125,27 +125,84 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     }
   }, [organizationId, formData.organizationId]);
 
+  // Plus tier: only LLM fine-tuning. Supported models per documentation.
+  const PLUS_LLM_MODELS = [
+    "openai/gpt-oss-20b",
+    "meta-llama/Llama-3.2-1B-Instruct",
+    "meta-llama/Llama-3.2-3B-Instruct",
+    "Qwen/Qwen3-0.6B",
+    "Qwen/Qwen3-4B-Instruct-2507",
+    "google/gemma-3-270m-it",
+    "google/gemma-3n-E2B-it",
+  ] as const;
+
+  // Pro tier: LLM supported models (includes all Plus models plus more).
+  const PRO_LLM_MODELS = [
+    "openai/gpt-oss-20b",
+    "meta-llama/Llama-3.2-1B-Instruct",
+    "meta-llama/Llama-3.2-3B-Instruct",
+    "Qwen/Qwen3-0.6B",
+    "Qwen/Qwen3-4B-Instruct-2507",
+    "google/gemma-3-270m-it",
+    "google/gemma-3n-E2B-it",
+    "openai/gpt-oss-120b",
+    "google/gemma-3-12b-it",
+    "google/gemma-3-27b-it",
+    "meta-llama/Llama-3.1-8B-Instruct",
+    "meta-llama/Llama-3.3-70B-Instruct",
+    "Qwen/Qwen3-30B-A3B-Thinking-2507",
+    "Qwen/Qwen3-7B",
+    "microsoft/phi-4",
+  ] as const;
+
+  // Policy types for VLA (Pro only): ACT, SmolVLA, Pi05
+  const vlaPolicyTypes = ["act", "smolvla", "pi05"];
+
+  // VLA step limits by policy (Pro tier)
+  const VLA_MAX_STEPS_BY_POLICY: Record<string, number> = {
+    act: 100000,
+    smolvla: 20000,
+    pi05: 3000,
+  };
+
+  // LLM base models for current plan (Plus = restricted list, Pro = full list)
+  const llmBaseModels = useMemo(() => {
+    if (userPlan === "Pro") return [...PRO_LLM_MODELS];
+    if (userPlan === "Plus") return [...PLUS_LLM_MODELS];
+    return [...PLUS_LLM_MODELS];
+  }, [userPlan]);
+
+  // Plus: only LLM. Pro: LLM + VLA.
+  const allowVLA = userPlan === "Pro";
+
   // Get plan-specific field configurations
   const getPlanLimits = useCallback(() => {
+    const loraAdapterList = userPlan === "Pro" ? [4, 8, 16, 32, 64] : [4, 8];
+    const loraAlphasMatchR = loraAdapterList.map(String);
     if (userPlan === "Pro") {
       return {
-        loraAdapters: [4, 8, 16, 32, 64],
+        loraAdapters: loraAdapterList,
         maxEpochs: 3,
         maxSteps: 1500,
         maxDatasetSize: 10000,
         batchSizes: [2, 4, 6],
         gradientAccumulations: [4, 6],
-        loraAlphas: ["lora_r"],
+        loraAlphas: loraAlphasMatchR,
+        vlaBatchSizes: [8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32],
+        vlaMaxStepsByPolicy: VLA_MAX_STEPS_BY_POLICY,
       };
-    } else if (userPlan === "Plus") {
+    }
+    if (userPlan === "Plus") {
       return {
         loraAdapters: [4, 8],
         maxEpochs: 1,
         maxSteps: 250,
         maxDatasetSize: 1500,
-        batchSizes: [],
-        gradientAccumulations: [],
-        loraAlphas: [],
+        batchSizes: [] as number[],
+        gradientAccumulations: [] as number[],
+        loraAlphas: [] as string[],
+        vlaBatchSizes: [] as number[],
+        vlaMaxStepsByPolicy: {} as Record<string, number>,
       };
     }
     return {
@@ -153,33 +210,13 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       maxEpochs: 1,
       maxSteps: 250,
       maxDatasetSize: 1500,
-      batchSizes: [],
-      gradientAccumulations: [],
-      loraAlphas: [],
+      batchSizes: [] as number[],
+      gradientAccumulations: [] as number[],
+      loraAlphas: [] as string[],
+      vlaBatchSizes: [] as number[],
+      vlaMaxStepsByPolicy: {} as Record<string, number>,
     };
   }, [userPlan]);
-
-  // Base models for LLM fine-tuning
-  const llmBaseModels = [
-    "google/gemma-3-270m-it",
-    "google/gemma-3n-E2B-it",
-    "google/gemma-3-12b-it",
-    "google/gemma-3-27b-it",
-    "openai/gpt-oss-20b",
-    "openai/gpt-oss-120b",
-    "meta-llama/Llama-3.2-1B-Instruct",
-    "meta-llama/Llama-3.2-3B-Instruct",
-    "meta-llama/Llama-3.1-8B-Instruct",
-    "meta-llama/Llama-3.3-70B-Instruct",
-    "microsoft/phi-4",
-    "Qwen/Qwen3-0.6B",
-    "Qwen/Qwen3-30B-A3B-Thinking-2507",
-    "Qwen/Qwen3-4B-Instruct-2507",
-    "Qwen/Qwen3-8B",
-  ];
-
-  // Policy types for VLA
-  const vlaPolicyTypes = ["act", "smolvla", "pi05"];
 
   // Libraries
   const libraries = formData.type === "vla" ? ["transformers", "lerobot"] : ["transformers"];
@@ -240,6 +277,9 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     
     if (userPlan === "Pro") {
       if (!formData.loraAlpha) return "LoRA alpha is required for Pro plan";
+      if (formData.loraAdapters != null && String(formData.loraAdapters) !== formData.loraAlpha) {
+        return "LoRA alpha must match chosen LoRA adapters (lora_r)";
+      }
       if (!formData.batchSize) return "Batch size is required for Pro plan";
       if (!formData.gradientAccumulation) return "Gradient accumulation is required for Pro plan";
     }
@@ -271,10 +311,10 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     try {
       const accessToken = await getAccessTokenSilently();
 
-      // Build request body based on plan
+      // Build request body based on plan (Plus: LLM only)
       const requestBody: any = {
         action: formData.action,
-        type: formData.type,
+        type: userPlan === "Plus" ? "finetune" : formData.type,
         organizationId: formData.organizationId,
         epochs: formData.epochs,
         steps: formData.steps,
@@ -382,6 +422,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     resetForm,
     userPlan,
     profileLoading,
+    allowVLA,
     organizationId,
     organizations,
     getPlanLimits,

@@ -3003,6 +3003,17 @@
   color: var(--text-primary);
 }
 
+.finetuneFormSelect option:disabled {
+  color: var(--muted);
+}
+
+.finetuneTypeUpgradeNote {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
 .finetuneFormReadOnly {
   padding: 8px 10px;
   border-radius: 6px;

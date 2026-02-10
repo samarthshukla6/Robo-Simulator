@@ -210,6 +210,7 @@ export default function Home() {
                 resetForm={finetune.resetForm}
                 userPlan={finetune.userPlan}
                 profileLoading={finetune.profileLoading}
+                allowVLA={finetune.allowVLA}
                 organizationId={finetune.organizationId}
                 organizations={finetune.organizations}
                 getPlanLimits={finetune.getPlanLimits}
