@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { useAuth0 } from "@/lib/auth0/auth0-context";
@@ -36,6 +37,8 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
   const { user, isLoading, logout, isAuthenticated } = useAuth0();
   const { profile, fetchProfile } = useProfile();
   const [sectionsDropdownOpen, setSectionsDropdownOpen] = useState(false);
+  const [dropdownPosition, setDropdownPosition] = useState<{ top: number; left: number; right?: number; width: number } | null>(null);
+  const sectionsButtonRef = useRef<HTMLButtonElement>(null);
   const sectionsDropdownRef = useRef<HTMLDivElement>(null);
   const [imageError, setImageError] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
@@ -49,21 +52,97 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
 
   const currentSection = navSections.find((s) => s.id === activeSection) || (activeSection === "home" ? navSections[0] : navSections[0]);
 
+  // Update dropdown position on scroll/resize when open (for portal-based dropdown)
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (sectionsDropdownRef.current && !sectionsDropdownRef.current.contains(event.target as Node)) {
+    if (sectionsDropdownOpen && sectionsButtonRef.current && dropdownPosition) {
+      const updatePosition = () => {
+        if (sectionsButtonRef.current) {
+          const rect = sectionsButtonRef.current.getBoundingClientRect();
+          const isMobile = typeof window !== "undefined" && window.innerWidth <= 480;
+          setDropdownPosition({
+            top: rect.bottom + 8,
+            left: rect.left,
+            right: isMobile ? window.innerWidth - rect.right : undefined,
+            width: Math.max(rect.width, 160),
+          });
+        }
+      };
+      window.addEventListener("scroll", updatePosition, true);
+      window.addEventListener("resize", updatePosition);
+      return () => {
+        window.removeEventListener("scroll", updatePosition, true);
+        window.removeEventListener("resize", updatePosition);
+      };
+    }
+  }, [sectionsDropdownOpen, dropdownPosition]);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent | TouchEvent) {
+      const target = (event.target as Node);
+      if (
+        sectionsButtonRef.current &&
+        !sectionsButtonRef.current.contains(target) &&
+        sectionsDropdownRef.current &&
+        !sectionsDropdownRef.current.contains(target)
+      ) {
         setSectionsDropdownOpen(false);
       }
     }
 
     if (sectionsDropdownOpen) {
       document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener("touchstart", handleClickOutside, { passive: true });
     }
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
     };
   }, [sectionsDropdownOpen]);
+
+  // Set dropdown position in useEffect so it runs after DOM update - fixes mobile dropdown not appearing
+  useEffect(() => {
+    if (sectionsDropdownOpen && sectionsButtonRef.current) {
+      const updatePos = () => {
+        if (sectionsButtonRef.current) {
+          const rect = sectionsButtonRef.current.getBoundingClientRect();
+          const isMobile = typeof window !== "undefined" && window.innerWidth <= 480;
+          setDropdownPosition({
+            top: rect.bottom + 8,
+            left: rect.left,
+            right: isMobile ? window.innerWidth - rect.right : undefined,
+            width: Math.max(rect.width, 160),
+          });
+        }
+      };
+      updatePos(); // Set immediately
+      const id = requestAnimationFrame(updatePos); // And after paint in case layout shifted
+      return () => cancelAnimationFrame(id);
+    } else {
+      setDropdownPosition(null);
+    }
+  }, [sectionsDropdownOpen]);
+
+  const lastToggleRef = useRef(0);
+  const handleSectionsToggle = () => {
+    setSectionsDropdownOpen((prev) => !prev);
+  };
+
+  // pointerdown fires immediately on mobile (no 300ms tap delay); preventDefault blocks duplicate click
+  const handleSectionsPointerDown = (e: React.PointerEvent) => {
+    e.preventDefault();
+    lastToggleRef.current = Date.now();
+    handleSectionsToggle();
+  };
+
+  const handleSectionsClick = (e: React.MouseEvent) => {
+    // Skip if pointerdown already handled (avoids double toggle when both fire)
+    if (Date.now() - lastToggleRef.current < 100) {
+      e.preventDefault();
+      return;
+    }
+    handleSectionsToggle();
+  };
 
   // Reset image error when user changes
   useEffect(() => {
@@ -96,12 +175,16 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
               <span className={styles.headerFinetuneIcon}>⚡</span>
               <span className={styles.headerFinetuneLabel}>Fine-tune</span>
             </button>
-            <div className={styles.headerSectionsDropdown} ref={sectionsDropdownRef}>
+            <div className={styles.headerSectionsDropdown}>
               <button
+                ref={sectionsButtonRef}
                 type="button"
                 className={styles.headerNavButton}
-                onClick={() => setSectionsDropdownOpen(!sectionsDropdownOpen)}
+                onClick={handleSectionsClick}
+                onPointerDown={handleSectionsPointerDown}
                 title="Switch section"
+                aria-expanded={sectionsDropdownOpen}
+                aria-haspopup="listbox"
               >
                 <span className={styles.headerNavIcon}>{currentSection.icon}</span>
                 <span className={styles.headerNavLabel}>{currentSection.label}</span>
@@ -117,26 +200,42 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
               </button>
-              {sectionsDropdownOpen && (
-                <div className={styles.headerSectionsDropdownMenu}>
-                  {navSections.map((section) => (
-                    <button
-                      key={section.id}
-                      type="button"
-                      className={`${styles.headerSectionsDropdownOption} ${
-                        activeSection === section.id ? styles.headerSectionsDropdownOptionActive : ""
-                      }`}
-                      onClick={() => {
-                        onSectionChange(section.id === "chat" ? "home" : section.id);
-                        setSectionsDropdownOpen(false);
-                      }}
-                    >
-                      <span className={styles.headerSectionsDropdownIcon}>{section.icon}</span>
-                      <span className={styles.headerSectionsDropdownLabel}>{section.label}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
+              {typeof window !== "undefined" &&
+                sectionsDropdownOpen &&
+                dropdownPosition &&
+                createPortal(
+                  <div
+                    ref={sectionsDropdownRef}
+                    className={styles.headerSectionsDropdownMenu}
+                    style={{
+                      position: "fixed",
+                      top: dropdownPosition.top,
+                      left: dropdownPosition.right !== undefined ? "auto" : dropdownPosition.left,
+                      right: dropdownPosition.right ?? "auto",
+                      minWidth: dropdownPosition.width,
+                      zIndex: 99999,
+                    }}
+                  >
+                    {navSections.map((section) => (
+                      <button
+                        key={section.id}
+                        type="button"
+                        className={`${styles.headerSectionsDropdownOption} ${
+                          activeSection === section.id ? styles.headerSectionsDropdownOptionActive : ""
+                        }`}
+                        onClick={() => {
+                          onSectionChange(section.id === "chat" ? "home" : section.id);
+                          setSectionsDropdownOpen(false);
+                          setDropdownPosition(null);
+                        }}
+                      >
+                        <span className={styles.headerSectionsDropdownIcon}>{section.icon}</span>
+                        <span className={styles.headerSectionsDropdownLabel}>{section.label}</span>
+                      </button>
+                    ))}
+                  </div>,
+                  document.body
+                )}
             </div>
           </div>
         </div>

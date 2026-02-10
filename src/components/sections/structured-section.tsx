@@ -49,7 +49,6 @@ export function StructuredSection({
     <div className={styles.structuredSection}>
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle}>Structured JSON</h2>
-        <span className={styles.badgeMuted}>{selectedPreset.label}</span>
       </div>
       <p className={styles.panelHelper}>
         Describe the JSON you want. The model returns a typed object (title, summary, steps)
