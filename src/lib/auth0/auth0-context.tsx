@@ -281,10 +281,8 @@ export function Auth0Provider({ children }: Auth0ProviderProps) {
           if (isAuthenticated) {
             const authenticatedUser = await auth0Client.getUser();
             setUser(authenticatedUser || null);
-            // Store login timestamp for auto-logout if not already stored
-            if (authenticatedUser) {
-              setLoginTimestamp();
-            }
+            // Do NOT set login timestamp here - we're restoring from cache, not completing
+            // a new login. Overwriting would reset the auto-logout clock on every page load.
           } else {
             setUser(null);
           }
