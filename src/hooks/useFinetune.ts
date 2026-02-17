@@ -265,12 +265,12 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       return "Policy type is required for VLA fine-tuning";
     }
     
-    if (formData.isUploadToHF && !formData.hfToken) {
-      return "HuggingFace token is required when uploading to HF";
+    if (formData.pushToHub && !formData.hfToken) {
+      return "HuggingFace token is required when pushing to hub";
     }
     
-    if (formData.pushToHub && !formData.hfRepoName) {
-      return "HuggingFace repository name is required when pushing to hub";
+    if (formData.isUploadToHF && !formData.hfRepoName) {
+      return "HuggingFace repository name is required when uploading to HF";
     }
     
     if (formData.isWandbTokenSecret && !formData.wandbTokenSecret) {
@@ -284,6 +284,26 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     
     return null;
   }, [formData, getPlanLimits, userPlan]);
+
+  // Format API error with details for display
+  const formatApiError = useCallback((data: { error?: string; message?: string; details?: Array<{ field?: string; message: string }> | Record<string, string> }) => {
+    const main = data.error || data.message || "Unknown error occurred";
+    const details = data.details;
+    if (!details) return main;
+    const lines: string[] = [];
+    if (Array.isArray(details)) {
+      for (const d of details) {
+        const msg = typeof d === "object" && d !== null && "message" in d ? d.message : String(d);
+        const field = typeof d === "object" && d !== null && "field" in d ? d.field : null;
+        lines.push(field ? `• ${field}: ${msg}` : `• ${msg}`);
+      }
+    } else if (typeof details === "object" && details !== null) {
+      for (const [k, v] of Object.entries(details)) {
+        lines.push(`• ${k}: ${v}`);
+      }
+    }
+    return lines.length > 0 ? `${main}\n\n${lines.join("\n")}` : main;
+  }, []);
 
   // Evaluate fine-tune
   const evaluateFinetune = useCallback(async () => {
@@ -371,7 +391,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       }
 
       if (!response.ok) {
-        throw new Error(data.error || data.message || `Failed to evaluate fine-tune (${response.status})`);
+        throw new Error(formatApiError(data) || `Failed to evaluate fine-tune (${response.status})`);
       }
 
       setEvaluateResponse(data);
@@ -382,7 +402,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     } finally {
       setLoading(false);
     }
-  }, [formData, isFeatureDisabled, isAuthenticated, getAccessTokenSilently, validateForm, userPlan]);
+  }, [formData, isFeatureDisabled, isAuthenticated, getAccessTokenSilently, validateForm, userPlan, formatApiError]);
 
   // Reset form
   const resetForm = useCallback(() => {

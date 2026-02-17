@@ -3208,6 +3208,10 @@
   margin-top: 16px;
 }
 
+.finetuneError .errorText {
+  white-space: pre-line;
+}
+
 .finetuneResults {
   padding: 24px;
   border-radius: 16px;

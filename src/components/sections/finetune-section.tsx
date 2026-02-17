@@ -640,15 +640,15 @@ export function FinetuneSection({
                 <input
                   type="checkbox"
                   className={styles.finetuneFormCheckbox}
-                  checked={formData.isUploadToHF || false}
-                  onChange={(e) => updateField("isUploadToHF", e.target.checked)}
+                  checked={formData.pushToHub || false}
+                  onChange={(e) => updateField("pushToHub", e.target.checked)}
                   disabled={isFormDisabled || loading}
                 />
-                <span>Upload to HF</span>
-                <HelpTooltip text="Enable to upload your fine-tuned model to HuggingFace Hub. You'll need a HuggingFace access token." />
+                <span>Push to Hub</span>
+                <HelpTooltip text="Push your model directly to HuggingFace Hub. Requires a HuggingFace access token." />
               </label>
             </div>
-            {formData.isUploadToHF && (
+            {formData.pushToHub && (
               <div className={styles.finetuneFormField}>
                 <label className={styles.finetuneFormLabel}>
                   HF Token
@@ -669,15 +669,15 @@ export function FinetuneSection({
                 <input
                   type="checkbox"
                   className={styles.finetuneFormCheckbox}
-                  checked={formData.pushToHub || false}
-                  onChange={(e) => updateField("pushToHub", e.target.checked)}
+                  checked={formData.isUploadToHF || false}
+                  onChange={(e) => updateField("isUploadToHF", e.target.checked)}
                   disabled={isFormDisabled || loading}
                 />
-                <span>Push to Hub</span>
-                <HelpTooltip text="Push your model directly to a HuggingFace repository. Requires repository name in format 'username/repo-name'." />
+                <span>Upload to HF</span>
+                <HelpTooltip text="Upload your fine-tuned model to a HuggingFace repository. Requires repository name in format 'username/repo-name'." />
               </label>
             </div>
-            {formData.pushToHub && (
+            {formData.isUploadToHF && (
               <div className={styles.finetuneFormField}>
                 <label className={styles.finetuneFormLabel}>
                   HF Repository
