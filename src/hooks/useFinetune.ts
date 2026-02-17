@@ -60,6 +60,8 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     steps: 100,
     loraAdapters: 4,
     datasetSize: 100,
+    batchSize: 2,
+    gradientAccumulation: 4,
     modelName: "",
     baseModelName: "",
     library: "transformers",
@@ -276,12 +278,8 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     }
     
     if (userPlan === "Pro") {
-      if (!formData.loraAlpha) return "LoRA alpha is required for Pro plan";
-      if (formData.loraAdapters != null && String(formData.loraAdapters) !== formData.loraAlpha) {
-        return "LoRA alpha must match chosen LoRA adapters (lora_r)";
-      }
-      if (!formData.batchSize) return "Batch size is required for Pro plan";
-      if (!formData.gradientAccumulation) return "Gradient accumulation is required for Pro plan";
+      if (formData.batchSize == null || formData.batchSize === undefined) return "Batch size is required for Pro plan";
+      if (formData.gradientAccumulation == null || formData.gradientAccumulation === undefined) return "Gradient accumulation is required for Pro plan";
     }
     
     return null;
@@ -334,11 +332,12 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
         wandbTokenSecret: formData.wandbTokenSecret || "",
       };
 
-      // Add Pro-only fields
+      // Add Pro-only fields (loraAlpha = lora_r; use displayed defaults if not in state)
       if (userPlan === "Pro") {
-        requestBody.loraAlpha = formData.loraAlpha;
-        requestBody.batchSize = formData.batchSize;
-        requestBody.gradientAccumulation = formData.gradientAccumulation;
+        const loraR = formData.loraAdapters ?? 4;
+        requestBody.loraAlpha = String(loraR);
+        requestBody.batchSize = formData.batchSize ?? 2;
+        requestBody.gradientAccumulation = formData.gradientAccumulation ?? 4;
       }
 
       // Add VLA-specific fields
@@ -394,6 +393,8 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       steps: 100,
       loraAdapters: 4,
       datasetSize: 100,
+      batchSize: 2,
+      gradientAccumulation: 4,
       modelName: "",
       baseModelName: "",
       library: "transformers",

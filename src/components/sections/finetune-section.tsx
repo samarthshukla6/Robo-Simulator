@@ -75,7 +75,6 @@ export function FinetuneSection({
   // Determine read-only states
   const isActionReadOnly = shouldShowAsReadOnly(actionOptions);
   const isLibraryReadOnly = useMemo(() => libraries.length === 1, [libraries]);
-  const isLoraAlphaReadOnly = userPlan === "Pro" && limits.loraAlphas.length === 1;
   const isBatchSizeReadOnly = userPlan === "Pro" && limits.batchSizes.length === 1;
   const isGradientAccumulationReadOnly = userPlan === "Pro" && limits.gradientAccumulations.length === 1;
 
@@ -497,6 +496,8 @@ export function FinetuneSection({
                   ))}
                 </select>
               </div>
+            </div>
+            <div className={userPlan === "Pro" ? styles.finetuneFormRowLoraDataset : styles.finetuneFormRow}>
               <div className={styles.finetuneFormField}>
                 <label className={styles.finetuneFormLabel}>
                   LoRA Adapters
@@ -505,11 +506,7 @@ export function FinetuneSection({
                 <select
                   className={styles.finetuneFormSelect}
                   value={formData.loraAdapters || 4}
-                  onChange={(e) => {
-                    const r = parseInt(e.target.value);
-                    updateField("loraAdapters", r);
-                    if (userPlan === "Pro") updateField("loraAlpha", String(r));
-                  }}
+                  onChange={(e) => updateField("loraAdapters", parseInt(e.target.value))}
                   disabled={isFormDisabled || loading}
                 >
                   {limits.loraAdapters.map((adapter: number) => (
@@ -519,6 +516,14 @@ export function FinetuneSection({
                   ))}
                 </select>
               </div>
+              {userPlan === "Pro" && (
+                <div className={styles.finetuneFormFieldLoraAlpha}>
+                  <label className={styles.finetuneFormLabel}>LoRA α</label>
+                  <div className={styles.finetuneLoraAlphaValue} title="Same as LoRA Adapters (lora_r)">
+                    {formData.loraAdapters ?? 4}
+                  </div>
+                </div>
+              )}
               <div className={styles.finetuneFormField}>
                 <label className={styles.finetuneFormLabel}>
                   Dataset Size
@@ -540,19 +545,6 @@ export function FinetuneSection({
             </div>
             {userPlan === "Pro" && (
               <div className={`${styles.finetuneFormRow} ${styles.finetuneFormRowPro}`}>
-                <div className={styles.finetuneFormField}>
-                  <label className={styles.finetuneFormLabel}>
-                    LoRA Alpha
-                    <HelpTooltip text="LoRA alpha parameter controls the scaling of LoRA weights. Typically set to match the rank (lora_r)." />
-                  </label>
-                  {renderSmartInput(
-                    "loraAlpha",
-                    formData.loraAlpha || String(formData.loraAdapters || 4),
-                    limits.loraAlphas,
-                    isLoraAlphaReadOnly,
-                    (value) => updateField("loraAlpha", value)
-                  )}
-                </div>
                 <div className={styles.finetuneFormField}>
                   <label className={styles.finetuneFormLabel}>
                     Batch Size

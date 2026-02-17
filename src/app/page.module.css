@@ -2603,8 +2603,6 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-height: calc(100vh - 180px);
-  overflow-y: auto;
 }
 
 
@@ -2713,6 +2711,12 @@
 
 .finetuneFormRowWandB {
   grid-template-columns: repeat(2, 1fr);
+}
+
+.finetuneFormRowLoraDataset {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
 }
 
 .finetuneFormRowPro {
@@ -3005,6 +3009,28 @@
 
 .finetuneFormSelect option:disabled {
   color: var(--muted);
+}
+
+.finetuneFormFieldLoraAlpha {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 72px;
+}
+
+.finetuneLoraAlphaValue {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .finetuneTypeUpgradeNote {
@@ -3749,6 +3775,7 @@
   .finetuneFormRowModel,
   .finetuneFormRowTraining,
   .finetuneFormRowDataset,
+  .finetuneFormRowLoraDataset,
   .finetuneFormRowHF,
   .finetuneFormRowWandB {
     grid-template-columns: 1fr;
