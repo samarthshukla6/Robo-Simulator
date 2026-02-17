@@ -467,12 +467,140 @@
 }
 
 .badgeMuted {
-  padding: 8px 12px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
   border-radius: 999px;
-  background: var(--panel-strong);
-  border: 1px solid var(--border);
+  background: radial-gradient(circle at 0% 0%, rgba(124, 58, 237, 0.22), transparent 55%),
+              radial-gradient(circle at 100% 100%, rgba(56, 189, 248, 0.2), transparent 55%),
+              var(--panel-strong);
+  border: 1px solid rgba(148, 163, 184, 0.55);
   color: var(--text-secondary);
   font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  overflow: hidden;
+  animation: badgePulse 3.2s ease-in-out infinite;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease,
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.badgeMuted::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 0% 50%, rgba(248, 250, 252, 0.08), transparent 60%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.badgeMuted::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 0%, rgba(248, 250, 252, 0.35) 15%, transparent 30%);
+  transform: translateX(-120%);
+  opacity: 0.9;
+  pointer-events: none;
+  animation: badgeSweep 2.6s linear infinite;
+}
+
+.badgeMuted:hover:not(:disabled),
+.badgeMuted:focus-visible {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.7);
+  border-color: rgba(129, 140, 248, 0.9);
+  color: var(--text-primary);
+}
+
+.badgeMuted:hover::before,
+.badgeMuted:focus-visible::before {
+  opacity: 1;
+}
+
+.badgeMuted:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.55);
+}
+
+.badgeMuted:disabled {
+  cursor: default;
+  opacity: 0.7;
+  box-shadow: none;
+}
+
+.finetuneModeDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 30% 30%, #f9fafb, rgba(248, 250, 252, 0.2)),
+              radial-gradient(circle at 70% 70%, #22d3ee, rgba(56, 189, 248, 0.2));
+  box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.65);
+  animation: finetuneModeDotPulse 1.8s ease-out infinite;
+}
+
+@keyframes finetuneModeDotPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.65);
+  }
+  70% {
+    transform: scale(1.4);
+    box-shadow: 0 0 0 10px rgba(34, 211, 238, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(34, 211, 238, 0);
+  }
+}
+
+@keyframes badgeSweep {
+  0% {
+    transform: translateX(-130%);
+  }
+  45% {
+    transform: translateX(110%);
+  }
+  100% {
+    transform: translateX(110%);
+  }
+}
+
+@keyframes badgePulse {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(-1px) scale(1.04);
+  }
+  70% {
+    transform: translateY(-0.5px) scale(1.02);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes badgeSweep {
+  0% {
+    transform: translateX(-130%);
+  }
+  45% {
+    transform: translateX(110%);
+  }
+  100% {
+    transform: translateX(110%);
+  }
 }
 
 .errorText {

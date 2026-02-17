@@ -51,6 +51,7 @@ export function FinetuneSection({
   const isFormDisabled = isFeatureDisabled || !hasFinetuneAccess;
   const [currentStep, setCurrentStep] = useState(0);
   const [visitedSteps, setVisitedSteps] = useState<Set<number>>(new Set([0])); // Track visited steps, start with first step
+  const [expressMode, setExpressMode] = useState(false);
 
   // Generate options for numeric ranges
   const generateNumberOptions = (min: number, max: number, step: number = 1) => {
@@ -180,6 +181,16 @@ export function FinetuneSection({
     const completed = sections.filter(s => isSectionComplete(s.id) === true).length;
     return { completed, total: sections.length };
   }, [sections, isSectionComplete]);
+
+  // Express mode completion - single step experience
+  const isExpressComplete = useMemo(() => {
+    const hasBaseModel = !!formData.baseModelName;
+    const hasDatasetUrl = !!formData.dataseturl;
+    const hasOrg = !!(formData.organizationId || organizationId);
+    const needsPolicy = formData.type === "vla";
+    const hasPolicy = !!formData.policyType;
+    return hasBaseModel && hasDatasetUrl && hasOrg && (!needsPolicy || hasPolicy);
+  }, [formData.baseModelName, formData.dataseturl, formData.organizationId, formData.policyType, formData.type, organizationId]);
 
   // Help tooltip component
   const HelpTooltip = ({ text }: { text: string }) => {
@@ -848,9 +859,15 @@ export function FinetuneSection({
           <h2 className={styles.sectionTitle}>CREATE POWERFUL MODELS FOR YOUR WORLD!</h2>
           <p className={styles.finetuneHookLine}>A new way to automatically train, evaluate, and deploy state-of-the-art LLM and VLA models.</p>
         </div>
-        <span className={styles.badgeMuted}>
-          {userPlan ? `${userPlan} Plan` : profileLoading ? "Loading plan..." : "Basic Plan"}
-        </span>
+        <button
+          type="button"
+          className={styles.badgeMuted}
+          onClick={() => setExpressMode(prev => !prev)}
+          disabled={isFeatureDisabled || (!userPlan && !profileLoading)}
+          title={expressMode ? "Currently in Express mode. Click to try Advanced mode." : "Currently in Advanced mode. Click to try Express mode."}
+        >
+          {expressMode ? "Try Advanced mode" : "Try Express mode"}
+        </button>
       </div>
 
       {profileLoading && !isFeatureDisabled && (
@@ -937,204 +954,422 @@ export function FinetuneSection({
           ) : (
             <>
               {/* Progress Checkpoint Component - Only show when no results */}
-              <div className={styles.progressCheckpoint}>
-                <div className={styles.progressHeader}>
-                  <span className={styles.progressTitle}>Setup Progress</span>
-                  <span className={styles.progressCount}>
-                    {completionStats.completed}/{completionStats.total}
-                  </span>
+              {expressMode ? (
+                <div className={styles.progressCheckpoint}>
+                  <div className={styles.progressHeader}>
+                    <span className={styles.progressTitle}>Express Setup</span>
+                    <span className={styles.progressCount}>
+                      {isExpressComplete ? "1" : "0"}/1
+                    </span>
+                  </div>
+                  <div className={styles.progressSteps}>
+                    <div className={styles.progressStep}>
+                      <div
+                        className={`${styles.progressCircle} ${
+                          isExpressComplete ? styles.progressComplete : styles.progressIncomplete
+                        }`}
+                        title={isExpressComplete ? "Express setup ready" : "Provide required fields to continue"}
+                      >
+                        {isExpressComplete ? (
+                          <svg
+                            className={styles.progressCheckmarkIcon}
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="3"
+                          >
+                            <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        ) : (
+                          <div className={styles.progressIcon}>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                              <path d="M9 9h6v6H9z" />
+                            </svg>
+                          </div>
+                        )}
+                      </div>
+                      <span className={styles.progressLabel}>Express</span>
+                    </div>
+                  </div>
                 </div>
-                <div className={styles.progressSteps}>
-                  <div className={styles.progressConnectorsLayer} aria-hidden>
-                    {sections.length > 1 && sections.map((_, index) => {
-                      if (index === 0) return null;
-                      const prevComplete = isSectionComplete(sections[index - 1].id) === true && visitedSteps.has(index - 1);
-                      const n = sections.length;
-                      const segmentLeft = (index - 0.5) / n;
-                      return (
-                        <div
-                          key={`connector-${index}`}
-                          className={`${styles.progressConnectorSegment} ${prevComplete ? styles.progressConnectorComplete : ''}`}
-                          style={{
-                            left: `calc(20px + ${segmentLeft} * (100% - 40px))`,
-                            width: `calc((100% - 40px) / ${n})`,
-                          }}
+              ) : (
+                <div className={styles.progressCheckpoint}>
+                  <div className={styles.progressHeader}>
+                    <span className={styles.progressTitle}>Setup Progress</span>
+                    <span className={styles.progressCount}>
+                      {completionStats.completed}/{completionStats.total}
+                    </span>
+                  </div>
+                  <div className={styles.progressSteps}>
+                    <div className={styles.progressConnectorsLayer} aria-hidden>
+                      {sections.length > 1 &&
+                        sections.map((_, index) => {
+                          if (index === 0) return null;
+                          const prevComplete =
+                            isSectionComplete(sections[index - 1].id) === true && visitedSteps.has(index - 1);
+                          const n = sections.length;
+                          const segmentLeft = (index - 0.5) / n;
+                          return (
+                            <div
+                              key={`connector-${index}`}
+                              className={`${styles.progressConnectorSegment} ${
+                                prevComplete ? styles.progressConnectorComplete : ""
+                              }`}
+                              style={{
+                                left: `calc(20px + ${segmentLeft} * (100% - 40px))`,
+                                width: `calc((100% - 40px) / ${n})`,
+                              }}
+                            />
+                          );
+                        })}
+                    </div>
+                    <div
+                      className={styles.progressRobotWrapper}
+                      style={{
+                        left:
+                          sections.length > 0
+                            ? `calc(20px + (${Math.min(currentStep + 1, sections.length - 1)} / ${
+                                sections.length
+                              }) * (100% - 40px))`
+                            : "50%",
+                      }}
+                      aria-hidden
+                    >
+                      <svg
+                        className={styles.progressRobotIcon}
+                        viewBox="0 0 32 32"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <rect
+                          x="10"
+                          y="6"
+                          width="12"
+                          height="10"
+                          rx="2"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          fill="var(--progress-circle-bg)"
                         />
+                        <circle cx="14" cy="10" r="1.5" fill="currentColor" />
+                        <circle cx="18" cy="10" r="1.5" fill="currentColor" />
+                        <rect
+                          x="12"
+                          y="16"
+                          width="3"
+                          height="6"
+                          rx="1"
+                          stroke="currentColor"
+                          strokeWidth="1.2"
+                          fill="none"
+                        />
+                        <rect
+                          x="17"
+                          y="16"
+                          width="3"
+                          height="6"
+                          rx="1"
+                          stroke="currentColor"
+                          strokeWidth="1.2"
+                          fill="none"
+                        />
+                        <path d="M8 12h2M22 12h2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+                      </svg>
+                    </div>
+                    {sections.map((section, index) => {
+                      const isComplete = isSectionComplete(section.id);
+                      const hasBeenVisited = visitedSteps.has(index);
+                      const showCheckmark = isComplete === true && hasBeenVisited;
+
+                      return (
+                        <div key={section.id} className={styles.progressStep}>
+                          <div
+                            className={`${styles.progressCircle} ${
+                              showCheckmark
+                                ? styles.progressComplete
+                                : isComplete === false
+                                ? styles.progressIncomplete
+                                : styles.progressSkipped
+                            }`}
+                            onClick={() => handleStepChange(index)}
+                            style={{ borderColor: section.color }}
+                            title={`${section.label} - ${showCheckmark ? "Complete" : "Incomplete"}`}
+                          >
+                            {showCheckmark ? (
+                              <svg
+                                className={styles.progressCheckmarkIcon}
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="3"
+                              >
+                                <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
+                              </svg>
+                            ) : (
+                              <div className={styles.progressIcon} style={{ borderColor: section.color }}>
+                                {section.id === "basic" && (
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <circle cx="12" cy="12" r="3" />
+                                    <path d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24" />
+                                  </svg>
+                                )}
+                                {section.id === "model" && (
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                                    <path d="M9 9h6v6H9z" />
+                                  </svg>
+                                )}
+                                {section.id === "training" && (
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <path d="M3 3v18h18" />
+                                    <path d="M7 16l4-4 4 4 4-4" />
+                                  </svg>
+                                )}
+                                {section.id === "dataset" && (
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                    <path d="M14 2v6h6" />
+                                    <path d="M16 13H8" />
+                                    <path d="M16 17H8" />
+                                    <path d="M10 9H8" />
+                                  </svg>
+                                )}
+                                {section.id === "vla" && (
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                                    <path d="M8 21h8" />
+                                    <path d="M12 17v4" />
+                                    <circle cx="6" cy="8" r="1" />
+                                    <circle cx="18" cy="8" r="1" />
+                                  </svg>
+                                )}
+                                {section.id === "hf" && (
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                    <circle cx="9" cy="7" r="4" />
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                  </svg>
+                                )}
+                                {section.id === "wandb" && (
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <path d="M3 3v18h18" />
+                                    <path d="M18 7c0 2-2 4-5 4s-5-2-5-4" />
+                                    <path d="M18 12c0 2-2 4-5 4s-5-2-5-4" />
+                                    <path d="M18 17c0 2-2 4-5 4s-5-2-5-4" />
+                                  </svg>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                          <span className={styles.progressLabel}>{section.label}</span>
+                        </div>
                       );
                     })}
                   </div>
-                  <div
-                    className={styles.progressRobotWrapper}
-                    style={{
-                      left: sections.length > 0
-                        ? `calc(20px + (${Math.min(currentStep + 1, sections.length - 1)} / ${sections.length}) * (100% - 40px))`
-                        : '50%',
-                    }}
-                    aria-hidden
-                  >
-                    <svg className={styles.progressRobotIcon} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <rect x="10" y="6" width="12" height="10" rx="2" stroke="currentColor" strokeWidth="1.5" fill="var(--progress-circle-bg)"/>
-                      <circle cx="14" cy="10" r="1.5" fill="currentColor"/>
-                      <circle cx="18" cy="10" r="1.5" fill="currentColor"/>
-                      <rect x="12" y="16" width="3" height="6" rx="1" stroke="currentColor" strokeWidth="1.2" fill="none"/>
-                      <rect x="17" y="16" width="3" height="6" rx="1" stroke="currentColor" strokeWidth="1.2" fill="none"/>
-                      <path d="M8 12h2M22 12h2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                    </svg>
-                  </div>
-                  {sections.map((section, index) => {
-                    const isComplete = isSectionComplete(section.id);
-                    const hasBeenVisited = visitedSteps.has(index);
-                    const showCheckmark = isComplete === true && hasBeenVisited;
-                    
-                    return (
-                      <div key={section.id} className={styles.progressStep}>
-                        <div 
-                          className={`${styles.progressCircle} ${
-                            showCheckmark ? styles.progressComplete : 
-                            isComplete === false ? styles.progressIncomplete : 
-                            styles.progressSkipped
-                          }`}
-                          onClick={() => handleStepChange(index)}
-                          style={{ borderColor: section.color }}
-                          title={`${section.label} - ${showCheckmark ? 'Complete' : 'Incomplete'}`}
-                        >
-                          {showCheckmark ? (
-                            <svg className={styles.progressCheckmarkIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                              <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round"/>
-                            </svg>
-                          ) : (
-                            <div className={styles.progressIcon} style={{ borderColor: section.color }}>
-                              {section.id === 'basic' && (
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                  <circle cx="12" cy="12" r="3"/>
-                                  <path d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24"/>
-                                </svg>
-                              )}
-                              {section.id === 'model' && (
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                                  <path d="M9 9h6v6H9z"/>
-                                </svg>
-                              )}
-                              {section.id === 'training' && (
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                  <path d="M3 3v18h18"/>
-                                  <path d="M7 16l4-4 4 4 4-4"/>
-                                </svg>
-                              )}
-                              {section.id === 'dataset' && (
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                                  <path d="M14 2v6h6"/>
-                                  <path d="M16 13H8"/>
-                                  <path d="M16 17H8"/>
-                                  <path d="M10 9H8"/>
-                                </svg>
-                              )}
-                              {section.id === 'vla' && (
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
-                                  <path d="M8 21h8"/>
-                                  <path d="M12 17v4"/>
-                                  <circle cx="6" cy="8" r="1"/>
-                                  <circle cx="18" cy="8" r="1"/>
-                                </svg>
-                              )}
-                              {section.id === 'hf' && (
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                                  <circle cx="9" cy="7" r="4"/>
-                                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                                </svg>
-                              )}
-                              {section.id === 'wandb' && (
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                  <path d="M3 3v18h18"/>
-                                  <path d="M18 7c0 2-2 4-5 4s-5-2-5-4"/>
-                                  <path d="M18 12c0 2-2 4-5 4s-5-2-5-4"/>
-                                  <path d="M18 17c0 2-2 4-5 4s-5-2-5-4"/>
-                                </svg>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                        <span className={styles.progressLabel}>{section.label}</span>
-                      </div>
-                    );
-                  })}
                 </div>
-              </div>
+              )}
 
-              {/* Wizard mode */}
-              {(() => {
-                const currentSection = sections[currentStep];
-                
-                return (
-                  <div className={styles.wizardContainer}>
-                    <div className={styles.wizardStep}>
-                      {currentSection && (
-                        <>
-                          {renderFormSection(
-                            currentSection.id,
-                            currentSection.label,
-                            getSectionContent(currentSection.id),
-                            currentSection.color,
-                            currentSection.optional
-                          )}
-                          <div className={styles.wizardNavigation}>
-                            <button
-                              type="button"
-                              className={styles.wizardNavButton}
-                              onClick={() => {
-                                const prevStep = Math.max(0, currentStep - 1);
-                                handleStepChange(prevStep);
+              {/* Wizard / Express modes */}
+              {expressMode ? (
+                <div className={styles.wizardContainer}>
+                  <div className={styles.wizardStep}>
+                    {renderFormSection(
+                      "express",
+                      "Express Fine-tune",
+                      <>
+                        <div className={styles.finetuneFormRow}>
+                          <div className={styles.finetuneFormField}>
+                            <label className={styles.finetuneFormLabel}>
+                              Type
+                              <HelpTooltip text="Choose between LLM Fine-tuning for language models or VLA (Vision-Language-Action) for robotics. VLA requires Pro subscription." />
+                            </label>
+                            <select
+                              className={styles.finetuneFormSelect}
+                              value={formData.type || "finetune"}
+                              onChange={(e) => {
+                                const value = e.target.value as "finetune" | "vla";
+                                if (!allowVLA && value === "vla") return;
+                                updateField("type", value);
+                                if (value === "vla") {
+                                  updateField("library", "lerobot");
+                                } else {
+                                  updateField("library", "transformers");
+                                  updateField("policyType", undefined as any);
+                                }
                               }}
-                              disabled={currentStep === 0}
+                              disabled={isFormDisabled || loading}
                             >
-                              ← Previous
-                            </button>
-                            <span className={styles.wizardStepIndicator}>
-                              Step {currentStep + 1} of {sections.length}
-                            </span>
-                            {currentStep === sections.length - 1 ? (
-                              <button
-                                type="button"
-                                className={styles.finetuneSubmitButton}
-                                onClick={evaluateFinetune}
-                                disabled={isFormDisabled || loading}
-                                title="Fine-tune"
+                              <option value="finetune">LLM Fine-tuning</option>
+                              <option
+                                value="vla"
+                                disabled={!allowVLA}
+                                title={!allowVLA ? "Upgrade to Pro for VLA fine-tuning" : undefined}
                               >
-                                {loading ? (
-                                  <LoadingIcon size={18} />
-                                ) : (
-                                  <SendIcon size={18} />
-                                )}
-                                <span style={{ marginLeft: "8px" }}>Fine-tune</span>
-                              </button>
-                            ) : (
+                                VLA (Robotics){!allowVLA ? " — Pro only" : ""}
+                              </option>
+                            </select>
+                            {!allowVLA && userPlan === "Plus" && (
+                              <p className={styles.finetuneTypeUpgradeNote}>
+                                For VLA fine-tuning you need to upgrade your subscription to Pro.
+                              </p>
+                            )}
+                          </div>
+                          <div className={styles.finetuneFormField}>
+                            <label className={styles.finetuneFormLabel}>
+                              Base Model
+                              <HelpTooltip text="Select the pre-trained base model to fine-tune. Different models have different capabilities and sizes." />
+                            </label>
+                            <select
+                              className={styles.finetuneFormSelect}
+                              value={formData.baseModelName || ""}
+                              onChange={(e) => updateField("baseModelName", e.target.value)}
+                              disabled={isFormDisabled || loading}
+                            >
+                              <option value="">Select base model</option>
+                              {llmBaseModels.map((model) => (
+                                <option key={model} value={model}>
+                                  {model}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div className={styles.finetuneFormField}>
+                            <label className={styles.finetuneFormLabel}>
+                              Model Name
+                              <HelpTooltip text="A unique name for your fine-tuned model. This will be used to identify your model." />
+                            </label>
+                            <input
+                              type="text"
+                              className={styles.finetuneFormInput}
+                              value={formData.modelName || ""}
+                              onChange={(e) => updateField("modelName", e.target.value as any)}
+                              placeholder="my-finetuned-model"
+                              disabled={isFormDisabled || loading}
+                            />
+                          </div>
+                        </div>
+                        {formData.type === "vla" && allowVLA && (
+                          <div className={styles.finetuneFormRow}>
+                            <div className={`${styles.finetuneFormField} ${styles.finetuneFormFieldFull}`}>
+                              <label className={styles.finetuneFormLabel}>
+                                Policy Type
+                                <HelpTooltip text="Select the VLA policy type: ACT (Action Chunking Transformer), SmolVLA (Small Vision-Language-Action), or PI05 (Physical Intelligence)." />
+                              </label>
+                              <select
+                                className={styles.finetuneFormSelect}
+                                value={formData.policyType || ""}
+                                onChange={(e) => updateField("policyType", e.target.value as any)}
+                                disabled={isFormDisabled || loading}
+                              >
+                                <option value="">Select policy type</option>
+                                {vlaPolicyTypes.map((policy) => (
+                                  <option key={policy} value={policy}>
+                                    {policy}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+                        )}
+                        <div className={styles.finetuneFormRow}>
+                          <div className={`${styles.finetuneFormField} ${styles.finetuneFormFieldFull}`}>
+                            <label className={styles.finetuneFormLabel}>
+                              Dataset URL / Repo
+                              <HelpTooltip text="URL to your training dataset or repository. The dataset should be in a format compatible with the selected library (e.g., JSON, CSV, or HuggingFace dataset)." />
+                            </label>
+                            <input
+                              type="text"
+                              className={styles.finetuneFormInput}
+                              value={formData.dataseturl || ""}
+                              onChange={(e) => updateField("dataseturl", e.target.value)}
+                              placeholder="https://example.com/dataset or repo URL"
+                              disabled={isFormDisabled || loading}
+                            />
+                          </div>
+                        </div>
+                      </>,
+                      "#7c3aed"
+                    )}
+                    <div className={styles.wizardNavigation}>
+                      <span className={styles.wizardStepIndicator}>Express mode</span>
+                      <button
+                        type="button"
+                        className={styles.finetuneSubmitButton}
+                        onClick={evaluateFinetune}
+                        disabled={isFormDisabled || loading}
+                        title="Start Express fine-tune"
+                      >
+                        {loading ? <LoadingIcon size={18} /> : <SendIcon size={18} />}
+                        <span style={{ marginLeft: "8px" }}>Start Express Fine-tune</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                (() => {
+                  const currentSection = sections[currentStep];
+
+                  return (
+                    <div className={styles.wizardContainer}>
+                      <div className={styles.wizardStep}>
+                        {currentSection && (
+                          <>
+                            {renderFormSection(
+                              currentSection.id,
+                              currentSection.label,
+                              getSectionContent(currentSection.id),
+                              currentSection.color,
+                              currentSection.optional
+                            )}
+                            <div className={styles.wizardNavigation}>
                               <button
                                 type="button"
                                 className={styles.wizardNavButton}
                                 onClick={() => {
-                                  const nextStep = Math.min(
-                                    sections.length - 1,
-                                    currentStep + 1
-                                  );
-                                  handleStepChange(nextStep);
+                                  const prevStep = Math.max(0, currentStep - 1);
+                                  handleStepChange(prevStep);
                                 }}
-                                disabled={currentStep >= sections.length - 1}
+                                disabled={currentStep === 0}
                               >
-                                Next →
+                                ← Previous
                               </button>
-                            )}
-                          </div>
-                        </>
-                      )}
+                              <span className={styles.wizardStepIndicator}>
+                                Step {currentStep + 1} of {sections.length}
+                              </span>
+                              {currentStep === sections.length - 1 ? (
+                                <button
+                                  type="button"
+                                  className={styles.finetuneSubmitButton}
+                                  onClick={evaluateFinetune}
+                                  disabled={isFormDisabled || loading}
+                                  title="Fine-tune"
+                                >
+                                  {loading ? <LoadingIcon size={18} /> : <SendIcon size={18} />}
+                                  <span style={{ marginLeft: "8px" }}>Fine-tune</span>
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className={styles.wizardNavButton}
+                                  onClick={() => {
+                                    const nextStep = Math.min(sections.length - 1, currentStep + 1);
+                                    handleStepChange(nextStep);
+                                  }}
+                                  disabled={currentStep >= sections.length - 1}
+                                >
+                                  Next →
+                                </button>
+                              )}
+                            </div>
+                          </>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })()}
+                  );
+                })()
+              )}
             </>
           )}
 
