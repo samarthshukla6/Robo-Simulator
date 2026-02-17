@@ -845,8 +845,8 @@ export function FinetuneSection({
     <div className={styles.finetuneSection}>
       <div className={styles.sectionHeader}>
         <div className={styles.finetuneHeader}>
-          <h2 className={styles.sectionTitle}>Welcome to FINE TUNE!</h2>
-          <p className={styles.finetuneHookLine}>Transform your models without writing a single script</p>
+          <h2 className={styles.sectionTitle}>CREATE POWERFUL MODELS FOR YOUR WORLD!</h2>
+          <p className={styles.finetuneHookLine}>A new way to automatically train, evaluate, and deploy state-of-the-art LLM and VLA models.</p>
         </div>
         <span className={styles.badgeMuted}>
           {userPlan ? `${userPlan} Plan` : profileLoading ? "Loading plan..." : "Basic Plan"}
