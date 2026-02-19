@@ -127,6 +127,25 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     }
   }, [organizationId, formData.organizationId]);
 
+  // Canonical LLM base models and their sizes (in billions of parameters)
+  const MODEL_SIZE_BY_BASE_MODEL: Record<string, number> = {
+    "google/gemma-3-270m-it": 0.27,
+    "google/gemma-3n-E2B-it": 2,
+    "google/gemma-3-12b-it": 12,
+    "google/gemma-3-27b-it": 27,
+    "openai/gpt-oss-20b": 20,
+    "openai/gpt-oss-120b": 120,
+    "meta-llama/Llama-3.2-1B-Instruct": 1,
+    "meta-llama/Llama-3.2-3B-Instruct": 3,
+    "meta-llama/Llama-3.1-8B-Instruct": 8,
+    "meta-llama/Llama-3.3-70B-Instruct": 70,
+    "microsoft/phi-4": 15,
+    "Qwen/Qwen3-0.6B": 0.6,
+    "Qwen/Qwen3-30B-A3B-Thinking-2507": 3,
+    "Qwen/Qwen3-4B-Instruct-2507": 4,
+    "Qwen/Qwen3-8B": 8,
+  };
+
   // Plus tier: only LLM fine-tuning. Supported models per documentation.
   const PLUS_LLM_MODELS = [
     "openai/gpt-oss-20b",
@@ -153,7 +172,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     "meta-llama/Llama-3.1-8B-Instruct",
     "meta-llama/Llama-3.3-70B-Instruct",
     "Qwen/Qwen3-30B-A3B-Thinking-2507",
-    "Qwen/Qwen3-7B",
+    "Qwen/Qwen3-8B",
     "microsoft/phi-4",
   ] as const;
 
@@ -224,28 +243,49 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
   const libraries = formData.type === "vla" ? ["transformers", "lerobot"] : ["transformers"];
 
   // Update form field
-  const updateField = useCallback(<K extends keyof FinetuneFormData>(
-    field: K,
-    value: FinetuneFormData[K]
-  ) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-    setError(null);
-  }, []);
+  const updateField = useCallback(
+    <K extends keyof FinetuneFormData>(field: K, value: FinetuneFormData[K]) => {
+      setFormData(prev => {
+        // When baseModelName changes for LLM fine-tune, automatically derive modelSize
+        if (field === "baseModelName") {
+          const newBaseModelName = value as unknown as string;
+          const derivedModelSize =
+            prev.type !== "vla" ? MODEL_SIZE_BY_BASE_MODEL[newBaseModelName] ?? prev.modelSize : prev.modelSize;
+
+          return {
+            ...prev,
+            baseModelName: newBaseModelName,
+            modelSize: derivedModelSize,
+          };
+        }
+
+        return { ...prev, [field]: value };
+      });
+      setError(null);
+    },
+    []
+  );
 
   // Validate form data
   const validateForm = useCallback((): string | null => {
     const limits = getPlanLimits();
+    const type = formData.type || "finetune";
     
     if (!formData.action) return "Action is required";
     if (!formData.type) return "Type is required";
     if (!formData.organizationId) return "Organization ID is required";
     if (!formData.modelName) return "Model name is required";
-    if (!formData.baseModelName) return "Base model is required";
+
+    // Base model and model size are only required for LLM fine-tuning (non-VLA)
+    if (type !== "vla") {
+      if (!formData.baseModelName) return "Base model is required";
+      if (formData.modelSize === undefined || formData.modelSize === null || formData.modelSize === 0) {
+        return "Model size is required";
+      }
+    }
+
     if (!formData.library) return "Library is required";
     if (!formData.dataseturl) return "Dataset URL is required";
-    if (formData.modelSize === undefined || formData.modelSize === null || formData.modelSize === 0) {
-      return "Model size is required";
-    }
     if (!formData.textField) return "Text field is required";
     
     if (formData.epochs && formData.epochs > limits.maxEpochs) {
@@ -261,7 +301,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       return `LoRA adapters must be one of: ${limits.loraAdapters.join(", ")}`;
     }
     
-    if (formData.type === "vla" && !formData.policyType) {
+    if (type === "vla" && !formData.policyType) {
       return "Policy type is required for VLA fine-tuning";
     }
     
@@ -329,20 +369,21 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     try {
       const accessToken = await getAccessTokenSilently();
 
+      // Determine effective type (Plus plan is always LLM fine-tune)
+      const effectiveType: "finetune" | "vla" = userPlan === "Plus" ? "finetune" : (formData.type || "finetune");
+
       // Build request body based on plan (Plus: LLM only)
       const requestBody: any = {
         action: formData.action,
-        type: userPlan === "Plus" ? "finetune" : formData.type,
+        type: effectiveType,
         organizationId: formData.organizationId,
         epochs: formData.epochs,
         steps: formData.steps,
         loraAdapters: formData.loraAdapters,
         datasetSize: formData.datasetSize,
         modelName: formData.modelName,
-        baseModelName: formData.baseModelName,
         library: formData.library,
         dataseturl: formData.dataseturl,
-        modelSize: typeof formData.modelSize === "string" ? parseFloat(formData.modelSize) || 0 : (formData.modelSize || 0),
         textField: formData.textField,
         isUploadToHF: formData.isUploadToHF || false,
         hfToken: formData.hfToken || "",
@@ -351,6 +392,15 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
         isWandbTokenSecret: formData.isWandbTokenSecret || false,
         wandbTokenSecret: formData.wandbTokenSecret || "",
       };
+
+      // Only send baseModelName and modelSize for non-VLA fine-tunes
+      if (effectiveType !== "vla") {
+        requestBody.baseModelName = formData.baseModelName;
+        requestBody.modelSize =
+          typeof formData.modelSize === "string"
+            ? parseFloat(formData.modelSize) || 0
+            : formData.modelSize || 0;
+      }
 
       // Add Pro-only fields (loraAlpha = lora_r; use displayed defaults if not in state)
       if (userPlan === "Pro") {
@@ -361,7 +411,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       }
 
       // Add VLA-specific fields
-      if (formData.type === "vla" && formData.policyType) {
+      if (effectiveType === "vla" && formData.policyType) {
         requestBody.policyType = formData.policyType;
       }
 

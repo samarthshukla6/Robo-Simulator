@@ -105,6 +105,8 @@ export function FinetuneSection({
       optional?: boolean;
     };
 
+    const modelRequiredFields = formData.type === "vla" ? ["modelName"] : ["baseModelName", "modelName", "modelSize"];
+
     const baseSections: Section[] = [
       { 
         id: 'basic', 
@@ -115,7 +117,7 @@ export function FinetuneSection({
       { 
         id: 'model', 
         label: 'Model Selection', 
-        required: ['baseModelName', 'modelName', 'modelSize'],
+        required: modelRequiredFields,
         color: '#3b82f6'
       },
       { 
@@ -161,7 +163,7 @@ export function FinetuneSection({
     );
 
     return baseSections;
-  }, [formData.type]);
+  }, [formData.type, formData.modelName]);
 
   // Check if section is complete
   const isSectionComplete = useCallback((sectionId: string): boolean | null => {
@@ -187,10 +189,71 @@ export function FinetuneSection({
     const hasBaseModel = !!formData.baseModelName;
     const hasDatasetUrl = !!formData.dataseturl;
     const hasOrg = !!(formData.organizationId || organizationId);
-    const needsPolicy = formData.type === "vla";
+    const isVla = formData.type === "vla";
     const hasPolicy = !!formData.policyType;
-    return hasBaseModel && hasDatasetUrl && hasOrg && (!needsPolicy || hasPolicy);
+
+    if (isVla) {
+      // VLA does not require a base model; require dataset, org, and policy type
+      return hasDatasetUrl && hasOrg && hasPolicy;
+    }
+
+    // LLM fine-tune requires base model, dataset, and org
+    return hasBaseModel && hasDatasetUrl && hasOrg;
   }, [formData.baseModelName, formData.dataseturl, formData.organizationId, formData.policyType, formData.type, organizationId]);
+
+  // Group base models by provider for nicer dropdowns
+  const groupedBaseModels = useMemo(() => {
+    const groups: Record<string, { label: string; models: string[] }> = {};
+
+    const providerLabel = (provider: string) => {
+      const p = provider.toLowerCase();
+      if (p === "google") return "Google";
+      if (p === "openai") return "OpenAI";
+      if (p === "meta-llama") return "Meta LLaMA";
+      if (p === "microsoft") return "Microsoft";
+      if (p === "qwen") return "Qwen";
+      return provider;
+    };
+
+    llmBaseModels.forEach(model => {
+      const [provider] = model.split("/");
+      const label = providerLabel(provider);
+      if (!groups[provider]) {
+        groups[provider] = { label, models: [] };
+      }
+      groups[provider].models.push(model);
+    });
+
+    return Object.entries(groups).map(([provider, info]) => ({
+      id: provider,
+      label: info.label,
+      models: info.models,
+    }));
+  }, [llmBaseModels]);
+
+  const renderBaseModelSelect = (
+    value: string,
+    onChange: (val: string) => void,
+    placeholder: string = "Select base model"
+  ) => (
+    <select
+      className={styles.finetuneFormSelect}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      disabled={isFormDisabled || loading}
+    >
+      <option value="">{placeholder}</option>
+      {groupedBaseModels.map(group => (
+        <optgroup key={group.id} label={group.label}>
+          {group.models.map(model => (
+            <option key={model} value={model}>
+              {model}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </select>
+  );
 
   // Help tooltip component
   const HelpTooltip = ({ text }: { text: string }) => {
@@ -411,6 +474,29 @@ export function FinetuneSection({
           </div>
         );
       case 'model':
+        if (formData.type === "vla") {
+          // VLA: only require model name, no base model or size
+          return (
+            <div className={styles.finetuneFormRow}>
+              <div className={styles.finetuneFormField}>
+                <label className={styles.finetuneFormLabel}>
+                  Model Name
+                  <HelpTooltip text="A unique name for your VLA policy. This will be used to identify your model." />
+                </label>
+                <input
+                  type="text"
+                  className={styles.finetuneFormInput}
+                  value={formData.modelName || ""}
+                  onChange={(e) => updateField("modelName", e.target.value)}
+                  placeholder="my-vla-policy"
+                  disabled={isFormDisabled || loading}
+                />
+              </div>
+            </div>
+          );
+        }
+
+        // LLM fine-tune: show base model, model name, and derived model size (read-only)
         return (
           <div className={styles.finetuneFormRow}>
             <div className={`${styles.finetuneFormField} ${styles.finetuneFormFieldFull}`}>
@@ -418,19 +504,7 @@ export function FinetuneSection({
                 Base Model
                 <HelpTooltip text="Select the pre-trained base model to fine-tune. Different models have different capabilities and sizes." />
               </label>
-              <select
-                className={styles.finetuneFormSelect}
-                value={formData.baseModelName || ""}
-                onChange={(e) => updateField("baseModelName", e.target.value)}
-                disabled={isFormDisabled || loading}
-              >
-                <option value="">Select base model</option>
-                {llmBaseModels.map((model) => (
-                  <option key={model} value={model}>
-                    {model}
-                  </option>
-                ))}
-              </select>
+              {renderBaseModelSelect(formData.baseModelName || "", (val) => updateField("baseModelName", val))}
             </div>
             <div className={styles.finetuneFormField}>
               <label className={styles.finetuneFormLabel}>
@@ -449,20 +523,16 @@ export function FinetuneSection({
             <div className={styles.finetuneFormField}>
               <label className={styles.finetuneFormLabel}>
                 Model Size
-                <HelpTooltip text="The size of the model in billions of parameters. Typically ranges from 0.1 to 70B." />
+                <HelpTooltip text="The size of the model in billions of parameters. Automatically derived from the selected base model." />
               </label>
               <input
                 type="number"
                 step="0.1"
                 className={styles.finetuneFormInput}
-                value={formData.modelSize || ""}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  const numValue = value === "" ? undefined : parseFloat(value);
-                  updateField("modelSize", numValue);
-                }}
-                placeholder="0.6"
-                disabled={isFormDisabled || loading}
+                value={formData.modelSize ?? ""}
+                readOnly
+                disabled
+                placeholder="Select a base model to see size"
               />
             </div>
           </div>
@@ -1216,25 +1286,19 @@ export function FinetuneSection({
                               </p>
                             )}
                           </div>
-                          <div className={styles.finetuneFormField}>
-                            <label className={styles.finetuneFormLabel}>
-                              Base Model
-                              <HelpTooltip text="Select the pre-trained base model to fine-tune. Different models have different capabilities and sizes." />
-                            </label>
-                            <select
-                              className={styles.finetuneFormSelect}
-                              value={formData.baseModelName || ""}
-                              onChange={(e) => updateField("baseModelName", e.target.value)}
-                              disabled={isFormDisabled || loading}
-                            >
-                              <option value="">Select base model</option>
-                              {llmBaseModels.map((model) => (
-                                <option key={model} value={model}>
-                                  {model}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
+                          {formData.type !== "vla" && (
+                            <div className={styles.finetuneFormField}>
+                              <label className={styles.finetuneFormLabel}>
+                                Base Model
+                                <HelpTooltip text="Select the pre-trained base model to fine-tune. Different models have different capabilities and sizes." />
+                              </label>
+                              {renderBaseModelSelect(
+                                formData.baseModelName || "",
+                                (val) => updateField("baseModelName", val),
+                                "Select base model"
+                              )}
+                            </div>
+                          )}
                           <div className={styles.finetuneFormField}>
                             <label className={styles.finetuneFormLabel}>
                               Model Name
