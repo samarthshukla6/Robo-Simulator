@@ -76,8 +76,8 @@ export function FinetuneSection({
   // Determine read-only states
   const isActionReadOnly = shouldShowAsReadOnly(actionOptions);
   const isLibraryReadOnly = useMemo(() => libraries.length === 1, [libraries]);
-  const isBatchSizeReadOnly = userPlan === "Pro" && limits.batchSizes.length === 1;
-  const isGradientAccumulationReadOnly = userPlan === "Pro" && limits.gradientAccumulations.length === 1;
+  const isBatchSizeReadOnly = userPlan === "Plus" || (userPlan === "Pro" && limits.batchSizes.length === 1);
+  const isGradientAccumulationReadOnly = userPlan === "Plus" || (userPlan === "Pro" && limits.gradientAccumulations.length === 1);
 
   // Fetch profile on mount when logged in
   useEffect(() => {
@@ -129,7 +129,7 @@ export function FinetuneSection({
       { 
         id: 'dataset', 
         label: 'Data Source', 
-        required: ['dataseturl', 'textField'],
+        required: formData.type === 'vla' ? ['dataseturl'] : ['dataseturl', 'textField'],
         color: '#f59e0b'
       },
     ];
@@ -624,8 +624,8 @@ export function FinetuneSection({
                 </select>
               </div>
             </div>
-            {userPlan === "Pro" && (
-              <div className={`${styles.finetuneFormRow} ${styles.finetuneFormRowPro}`}>
+            {(userPlan === "Pro" || userPlan === "Plus") && (
+              <div className={`${styles.finetuneFormRow} ${userPlan === "Pro" ? styles.finetuneFormRowPro : ""}`}>
                 <div className={styles.finetuneFormField}>
                   <label className={styles.finetuneFormLabel}>
                     Batch Size
@@ -633,7 +633,7 @@ export function FinetuneSection({
                   </label>
                   {renderSmartInput(
                     "batchSize",
-                    formData.batchSize || 2,
+                    formData.batchSize ?? 2,
                     limits.batchSizes,
                     isBatchSizeReadOnly,
                     (value) => updateField("batchSize", parseInt(value))
@@ -646,7 +646,7 @@ export function FinetuneSection({
                   </label>
                   {renderSmartInput(
                     "gradientAccumulation",
-                    formData.gradientAccumulation || 4,
+                    formData.gradientAccumulation ?? 4,
                     limits.gradientAccumulations,
                     isGradientAccumulationReadOnly,
                     (value) => updateField("gradientAccumulation", parseInt(value))
@@ -661,32 +661,34 @@ export function FinetuneSection({
           <div className={styles.finetuneFormRow}>
             <div className={`${styles.finetuneFormField} ${styles.finetuneFormFieldFull}`}>
               <label className={styles.finetuneFormLabel}>
-                Dataset URL
-                <HelpTooltip text="URL to your training dataset. The dataset should be in a format compatible with the selected library (e.g., JSON, CSV, or HuggingFace dataset)." />
+                Dataset URL or HF identifier
+                <HelpTooltip text="Enter a full URL to your training dataset, or copy the org-name/dataset-name from the Hugging Face dataset page (e.g. username/my-dataset) and paste it here. The dataset should be in a format compatible with the selected library." />
               </label>
               <input
                 type="text"
                 className={styles.finetuneFormInput}
                 value={formData.dataseturl || ""}
                 onChange={(e) => updateField("dataseturl", e.target.value)}
-                placeholder="https://example.com/dataset"
+                placeholder="https://... or org-name/dataset-name"
                 disabled={isFormDisabled || loading}
               />
             </div>
-            <div className={styles.finetuneFormField}>
-              <label className={styles.finetuneFormLabel}>
-                Text Field
-                <HelpTooltip text="The field name in your dataset that contains the text to fine-tune on. Default is 'message'." />
-              </label>
-              <input
-                type="text"
-                className={styles.finetuneFormInput}
-                value={formData.textField || "message"}
-                onChange={(e) => updateField("textField", e.target.value)}
-                placeholder="message"
-                disabled={isFormDisabled || loading}
-              />
-            </div>
+            {formData.type !== "vla" && (
+              <div className={styles.finetuneFormField}>
+                <label className={styles.finetuneFormLabel}>
+                  Text Field
+                  <HelpTooltip text="The field name in your dataset that contains the text to fine-tune on. Default is 'messages'." />
+                </label>
+                <input
+                  type="text"
+                  className={styles.finetuneFormInput}
+                  value="messages"
+                  placeholder="messages"
+                  readOnly
+                  disabled={isFormDisabled || loading}
+                />
+              </div>
+            )}
           </div>
         );
       case 'vla':
@@ -715,66 +717,55 @@ export function FinetuneSection({
         );
       case 'hf':
         return (
-          <div className={styles.finetuneFormRow}>
-            <div className={styles.finetuneFormField}>
-              <label className={styles.finetuneFormCheckboxLabel}>
-                <input
-                  type="checkbox"
-                  className={styles.finetuneFormCheckbox}
-                  checked={formData.pushToHub || false}
-                  onChange={(e) => updateField("pushToHub", e.target.checked)}
-                  disabled={isFormDisabled || loading}
-                />
-                <span>Push to Hub</span>
-                <HelpTooltip text="Push your model directly to HuggingFace Hub. Requires a HuggingFace access token." />
-              </label>
+          <>
+            <div className={styles.finetuneFormRow}>
+              <div className={styles.finetuneFormField}>
+                <label className={styles.finetuneFormCheckboxLabel}>
+                  <input
+                    type="checkbox"
+                    className={styles.finetuneFormCheckbox}
+                    checked={formData.pushToHub || false}
+                    onChange={(e) => updateField("pushToHub", e.target.checked)}
+                    disabled={isFormDisabled || loading}
+                  />
+                  <span>Push to Hub</span>
+                  <HelpTooltip text="Push your model directly to HuggingFace Hub. When enabled, both a HuggingFace access token and repository name (username/repo-name) are required." />
+                </label>
+              </div>
             </div>
             {formData.pushToHub && (
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>
-                  HF Token
-                  <HelpTooltip text="Your HuggingFace access token. Get it from https://huggingface.co/settings/tokens" />
-                </label>
-                <input
-                  type="text"
-                  className={styles.finetuneFormInput}
-                  value={formData.hfToken || ""}
-                  onChange={(e) => updateField("hfToken", e.target.value)}
-                  placeholder="hf_..."
-                  disabled={isFormDisabled || loading}
-                />
+              <div className={styles.finetuneFormRow}>
+                <div className={styles.finetuneFormField}>
+                  <label className={styles.finetuneFormLabel}>
+                    HF Token
+                    <HelpTooltip text="Your HuggingFace access token. Get it from https://huggingface.co/settings/tokens" />
+                  </label>
+                  <input
+                    type="text"
+                    className={styles.finetuneFormInput}
+                    value={formData.hfToken || ""}
+                    onChange={(e) => updateField("hfToken", e.target.value)}
+                    placeholder="hf_..."
+                    disabled={isFormDisabled || loading}
+                  />
+                </div>
+                <div className={styles.finetuneFormField}>
+                  <label className={styles.finetuneFormLabel}>
+                    HF Repository
+                    <HelpTooltip text="Repository name in format 'username/repo-name'. The repository will be created if it doesn't exist." />
+                  </label>
+                  <input
+                    type="text"
+                    className={styles.finetuneFormInput}
+                    value={formData.hfRepoName || ""}
+                    onChange={(e) => updateField("hfRepoName", e.target.value)}
+                    placeholder="username/repo"
+                    disabled={isFormDisabled || loading}
+                  />
+                </div>
               </div>
             )}
-            <div className={styles.finetuneFormField}>
-              <label className={styles.finetuneFormCheckboxLabel}>
-                <input
-                  type="checkbox"
-                  className={styles.finetuneFormCheckbox}
-                  checked={formData.isUploadToHF || false}
-                  onChange={(e) => updateField("isUploadToHF", e.target.checked)}
-                  disabled={isFormDisabled || loading}
-                />
-                <span>Upload to HF</span>
-                <HelpTooltip text="Upload your fine-tuned model to a HuggingFace repository. Requires repository name in format 'username/repo-name'." />
-              </label>
-            </div>
-            {formData.isUploadToHF && (
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>
-                  HF Repository
-                  <HelpTooltip text="Repository name in format 'username/repo-name'. The repository will be created if it doesn't exist." />
-                </label>
-                <input
-                  type="text"
-                  className={styles.finetuneFormInput}
-                  value={formData.hfRepoName || ""}
-                  onChange={(e) => updateField("hfRepoName", e.target.value)}
-                  placeholder="username/repo"
-                  disabled={isFormDisabled || loading}
-                />
-              </div>
-            )}
-          </div>
+          </>
         );
       case 'wandb':
         return (
@@ -821,7 +812,7 @@ export function FinetuneSection({
       'basic': 'Select the type of fine-tuning (LLM or VLA) and the appropriate library. This determines the training framework and capabilities of your model.',
       'model': 'Choose your base model, assign a unique name, and specify the model size. The base model provides the foundation for fine-tuning, while the name helps identify your custom model.',
       'training': 'Configure training parameters that control how your model learns. Epochs determine training cycles, steps control iterations, LoRA adapters manage trainable parameters, and dataset size affects learning quality.',
-      'dataset': 'Provide the URL to your training dataset and specify the text field name. The dataset contains the examples your model will learn from during fine-tuning.',
+      'dataset': 'Provide a URL to your training dataset or the Hugging Face identifier (org-name/dataset-name). The dataset contains the examples your model will learn from during fine-tuning.',
       'vla': 'Select the VLA policy type that defines how your vision-language-action model processes and responds to inputs. Different policies are optimized for different robotics applications.',
       'hf': 'Optional: Upload your fine-tuned model to HuggingFace Hub for easy sharing and deployment. This allows others to access and use your model.',
       'wandb': 'Optional: Enable Weights & Biases integration to track training metrics, visualize performance, and monitor your fine-tuning progress in real-time.'
@@ -1340,15 +1331,15 @@ export function FinetuneSection({
                         <div className={styles.finetuneFormRow}>
                           <div className={`${styles.finetuneFormField} ${styles.finetuneFormFieldFull}`}>
                             <label className={styles.finetuneFormLabel}>
-                              Dataset URL / Repo
-                              <HelpTooltip text="URL to your training dataset or repository. The dataset should be in a format compatible with the selected library (e.g., JSON, CSV, or HuggingFace dataset)." />
+                              Dataset URL / HF identifier
+                              <HelpTooltip text="Enter a full URL to your training dataset, or copy the org-name/dataset-name from the Hugging Face dataset page (e.g. username/my-dataset) and paste it here. The dataset should be in a format compatible with the selected library." />
                             </label>
                             <input
                               type="text"
                               className={styles.finetuneFormInput}
                               value={formData.dataseturl || ""}
                               onChange={(e) => updateField("dataseturl", e.target.value)}
-                              placeholder="https://example.com/dataset or repo URL"
+                              placeholder="https://... or org-name/dataset-name"
                               disabled={isFormDisabled || loading}
                             />
                           </div>

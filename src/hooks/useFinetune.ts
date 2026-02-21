@@ -26,7 +26,6 @@ interface FinetuneFormData {
   dataseturl: string;
   modelSize: number;
   textField: string;
-  isUploadToHF: boolean;
   hfToken: string;
   pushToHub: boolean;
   hfRepoName: string;
@@ -67,8 +66,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     library: "transformers",
     dataseturl: "",
     modelSize: 0.6,
-    textField: "message",
-    isUploadToHF: false,
+    textField: "messages",
     hfToken: "",
     pushToHub: false,
     hfRepoName: "",
@@ -219,8 +217,8 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
         maxEpochs: 1,
         maxSteps: 250,
         maxDatasetSize: 1500,
-        batchSizes: [] as number[],
-        gradientAccumulations: [] as number[],
+        batchSizes: [2],
+        gradientAccumulations: [4],
         loraAlphas: [] as string[],
         vlaBatchSizes: [] as number[],
         vlaMaxStepsByPolicy: {} as Record<string, number>,
@@ -286,7 +284,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
 
     if (!formData.library) return "Library is required";
     if (!formData.dataseturl) return "Dataset URL is required";
-    if (!formData.textField) return "Text field is required";
+    if (type !== "vla" && !formData.textField) return "Text field is required";
     
     if (formData.epochs && formData.epochs > limits.maxEpochs) {
       return `Epochs cannot exceed ${limits.maxEpochs} for ${userPlan || "your"} plan`;
@@ -308,9 +306,8 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     if (formData.pushToHub && !formData.hfToken) {
       return "HuggingFace token is required when pushing to hub";
     }
-    
-    if (formData.isUploadToHF && !formData.hfRepoName) {
-      return "HuggingFace repository name is required when uploading to HF";
+    if (formData.pushToHub && !formData.hfRepoName) {
+      return "HuggingFace repository name is required when pushing to hub";
     }
     
     if (formData.isWandbTokenSecret && !formData.wandbTokenSecret) {
@@ -384,8 +381,6 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
         modelName: formData.modelName,
         library: formData.library,
         dataseturl: formData.dataseturl,
-        textField: formData.textField,
-        isUploadToHF: formData.isUploadToHF || false,
         hfToken: formData.hfToken || "",
         pushToHub: formData.pushToHub || false,
         hfRepoName: formData.hfRepoName || "",
@@ -393,21 +388,28 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
         wandbTokenSecret: formData.wandbTokenSecret || "",
       };
 
-      // Only send baseModelName and modelSize for non-VLA fine-tunes
+      // Only send baseModelName, modelSize, and textField for non-VLA fine-tunes
       if (effectiveType !== "vla") {
         requestBody.baseModelName = formData.baseModelName;
         requestBody.modelSize =
           typeof formData.modelSize === "string"
             ? parseFloat(formData.modelSize) || 0
             : formData.modelSize || 0;
+        requestBody.textField = "messages";
       }
 
-      // Add Pro-only fields (loraAlpha = lora_r; use displayed defaults if not in state)
+      // Pro-only: LoRA alpha (lora_r)
       if (userPlan === "Pro") {
         const loraR = formData.loraAdapters ?? 4;
         requestBody.loraAlpha = String(loraR);
+      }
+      // Batch size and gradient accumulation: Pro uses form values; Plus uses fixed 2 and 4
+      if (userPlan === "Pro") {
         requestBody.batchSize = formData.batchSize ?? 2;
         requestBody.gradientAccumulation = formData.gradientAccumulation ?? 4;
+      } else if (userPlan === "Plus") {
+        requestBody.batchSize = 2;
+        requestBody.gradientAccumulation = 4;
       }
 
       // Add VLA-specific fields
@@ -470,8 +472,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       library: "transformers",
       dataseturl: "",
       modelSize: 0.6,
-      textField: "message",
-      isUploadToHF: false,
+      textField: "messages",
       hfToken: "",
       pushToHub: false,
       hfRepoName: "",
