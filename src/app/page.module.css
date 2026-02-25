@@ -1802,12 +1802,16 @@
 }
 
 .welcomeSubtitle {
-  font-size: 20px;
-  color: var(--text-secondary);
-  line-height: 1.6;
-  max-width: 700px;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.7;
+  max-width: 640px;
   margin: 0 auto;
-  font-weight: 400;
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 45%, var(--accent-2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 /* Hero Features Grid */
@@ -2288,7 +2292,7 @@
   gap: 6px;
 }
 
-/* Model Selector */
+/* Model Selector - look aligned with finetune base model select */
 .modelSelector {
   position: relative;
 }
@@ -2296,20 +2300,42 @@
 .modelSelectorButton {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 12px;
+  gap: 8px;
+  padding: 8px 10px;
+  min-height: 36px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: rgba(16, 24, 40, 0.95);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: inherit;
   cursor: pointer;
   transition: all 0.2s ease;
+  width: 100%;
+  min-width: 0;
+}
+
+.light .modelSelectorButton {
+  background: rgba(255, 255, 255, 0.95);
 }
 
 .modelSelectorButton:hover:not(:disabled) {
-  background: var(--panel-strong);
-  color: var(--text-primary);
+  border-color: rgba(124, 58, 237, 0.4);
+  background: rgba(16, 24, 40, 0.98);
+}
+
+.light .modelSelectorButton:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.98);
+}
+
+.modelSelectorButtonOpen {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+}
+
+.light .modelSelectorButtonOpen {
+  box-shadow: 0 0 0 3px rgba(107, 33, 168, 0.12);
 }
 
 .modelSelectorButton:disabled {
@@ -2319,10 +2345,12 @@
 
 .modelSelectorLabel {
   font-weight: 500;
-  max-width: 150px;
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  text-align: left;
 }
 
 .modelSelectorArrow {
@@ -2330,6 +2358,7 @@
   height: 10px;
   transition: transform 0.2s ease;
   flex-shrink: 0;
+  opacity: 0.8;
 }
 
 .modelSelectorArrowOpen {
@@ -2341,21 +2370,37 @@
   bottom: 100%;
   right: 0;
   margin-bottom: 8px;
-  min-width: 220px;
-  max-width: 300px;
-  max-height: 300px;
+  min-width: 260px;
+  max-width: 320px;
+  max-height: 320px;
   overflow-y: auto;
-  border-radius: 12px;
+  border-radius: 6px;
   border: 1px solid var(--border);
-  background: rgba(16, 24, 40, 0.95);
-  backdrop-filter: blur(20px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  background: rgba(16, 24, 40, 0.98);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
   z-index: 10000;
 }
 
 .light .modelSelectorDropdown {
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15);
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.12);
+}
+
+.modelSelectorGroup {
+  padding: 6px 0 2px;
+}
+
+.modelSelectorGroup:first-child {
+  padding-top: 8px;
+}
+
+.modelSelectorGroupLabel {
+  padding: 4px 12px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
 }
 
 .modelSelectorOption {
@@ -2363,7 +2408,7 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 10px 14px;
+  padding: 8px 12px;
   border: none;
   background: transparent;
   color: var(--text-primary);
@@ -2375,28 +2420,28 @@
 }
 
 .modelSelectorOption:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--panel-strong);
   color: var(--text-primary);
 }
 
 .light .modelSelectorOption:hover {
-  background: rgba(15, 23, 42, 0.08);
+  background: rgba(15, 23, 42, 0.06);
 }
 
 .modelSelectorOptionActive {
-  background: linear-gradient(120deg, rgba(124, 58, 237, 0.15), rgba(34, 211, 238, 0.1));
+  background: linear-gradient(120deg, rgba(124, 58, 237, 0.12), rgba(34, 211, 238, 0.08));
   color: var(--accent);
   font-weight: 600;
-  opacity: 1;
 }
 
 .light .modelSelectorOptionActive {
-  background: linear-gradient(120deg, rgba(107, 33, 168, 0.12), rgba(8, 145, 178, 0.08));
+  background: linear-gradient(120deg, rgba(107, 33, 168, 0.1), rgba(8, 145, 178, 0.06));
   color: var(--accent);
 }
 
 .modelSelectorOptionLabel {
   flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

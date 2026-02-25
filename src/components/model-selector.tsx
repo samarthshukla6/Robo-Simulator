@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { MODEL_PRESETS } from "@/lib/ai/models";
+import type { ModelPreset } from "@/lib/ai/models";
 import styles from "../app/page.module.css";
 
 interface ModelSelectorProps {
@@ -12,15 +13,39 @@ interface ModelSelectorProps {
   disabled?: boolean;
 }
 
+function getGroupLabel(preset: ModelPreset, isVision: boolean): string {
+  const id = preset.id;
+  if (isVision) {
+    if (id.startsWith("smolvlm2")) return "SmolVLM2 500M";
+    if (id.startsWith("smolvlm")) return "SmolVLM 256M";
+    return "Vision";
+  }
+  if (id.startsWith("llama32")) return "Llama 3.2";
+  if (id.startsWith("qwen25")) return "Qwen2.5";
+  if (id.startsWith("gemma")) return "Gemma";
+  return "Models";
+}
+
 export function ModelSelector({ modelId, onModelChange, activeSection, disabled }: ModelSelectorProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState<{ top: number; right: number; width: number } | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  const isVision = activeSection === "vision";
   const availablePresets = MODEL_PRESETS.filter((p) =>
-    activeSection === "vision" ? p.kind === "vision" : p.kind === "webllm"
+    isVision ? p.kind === "vision" : p.kind === "webllm"
   );
+
+  const groupedPresets = useMemo(() => {
+    const groups = new Map<string, ModelPreset[]>();
+    for (const preset of availablePresets) {
+      const label = getGroupLabel(preset, isVision);
+      if (!groups.has(label)) groups.set(label, []);
+      groups.get(label)!.push(preset);
+    }
+    return Array.from(groups.entries()).map(([label, models]) => ({ label, models }));
+  }, [availablePresets, isVision]);
 
   const currentPreset = availablePresets.find((p) => p.id === modelId) || availablePresets[0];
 
@@ -81,27 +106,32 @@ export function ModelSelector({ modelId, onModelChange, activeSection, disabled 
         right: `${dropdownPosition.right}px`,
         bottom: "auto",
         left: "auto",
-        width: `${Math.max(dropdownPosition.width, 220)}px`,
-        maxWidth: "300px",
+        width: `${Math.max(dropdownPosition.width, 260)}px`,
+        maxWidth: "320px",
         transform: "translateY(calc(-100% - 8px))",
         marginBottom: "8px",
       }}
     >
-      {availablePresets.map((preset) => (
-        <button
-          key={preset.id}
-          type="button"
-          className={`${styles.modelSelectorOption} ${
-            modelId === preset.id ? styles.modelSelectorOptionActive : ""
-          }`}
-          onClick={() => {
-            onModelChange(preset.id);
-            setIsOpen(false);
-          }}
-        >
-          <span className={styles.modelSelectorOptionLabel}>{preset.label}</span>
-          {preset.id.includes("general") && <span className={styles.modelSelectorStar}>⭐</span>}
-        </button>
+      {groupedPresets.map(({ label: groupLabel, models }) => (
+        <div key={groupLabel} className={styles.modelSelectorGroup}>
+          <div className={styles.modelSelectorGroupLabel}>{groupLabel}</div>
+          {models.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              className={`${styles.modelSelectorOption} ${
+                modelId === preset.id ? styles.modelSelectorOptionActive : ""
+              }`}
+              onClick={() => {
+                onModelChange(preset.id);
+                setIsOpen(false);
+              }}
+            >
+              <span className={styles.modelSelectorOptionLabel}>{preset.label}</span>
+              {preset.id.includes("general") && <span className={styles.modelSelectorStar}>⭐</span>}
+            </button>
+          ))}
+        </div>
       ))}
     </div>
   ) : null;
@@ -129,7 +159,7 @@ export function ModelSelector({ modelId, onModelChange, activeSection, disabled 
       <button
         ref={buttonRef}
         type="button"
-        className={styles.modelSelectorButton}
+        className={`${styles.modelSelectorButton} ${isOpen ? styles.modelSelectorButtonOpen : ""}`}
         onClick={handleToggle}
         disabled={disabled}
         title="Select model"

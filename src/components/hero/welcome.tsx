@@ -124,7 +124,7 @@ export function Welcome({
       <div className={styles.welcomeContent}>
         <h1 className={styles.welcomeTitle}>Solo Studio</h1>
         <p className={styles.welcomeSubtitle}>
-        Physical AI, Tuned for you
+        YOUR PHYSICAL AI PLAYGROUND AND TUNING PLATFORM
         </p>
       </div>
       
