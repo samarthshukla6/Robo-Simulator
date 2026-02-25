@@ -95,23 +95,29 @@
 }
 
 .messageRowUser {
-  grid-template-columns: 1fr 40px;
-  justify-items: end;
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(34, 211, 238, 0.15));
-  border: 1px solid rgba(124, 58, 237, 0.35);
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  gap: 12px;
   margin-left: auto;
   max-width: 80%;
-  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.1);
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .messageRowAssistant {
-  grid-template-columns: 40px 1fr;
-  justify-items: start;
-  background: linear-gradient(135deg, rgba(51, 65, 85, 0.35), rgba(30, 41, 59, 0.28));
-  border: 1px solid rgba(71, 85, 105, 0.4);
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   margin-right: auto;
   max-width: 80%;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .messageIcon {
@@ -141,14 +147,26 @@
 
 /* Light theme overrides for messages */
 .light .messageRowUser {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.light .messageTextUser {
   background: linear-gradient(135deg, rgba(107, 33, 168, 0.18), rgba(8, 145, 178, 0.14));
-  border-color: rgba(107, 33, 168, 0.3);
+  border: 1px solid rgba(107, 33, 168, 0.3);
   box-shadow: 0 2px 8px rgba(107, 33, 168, 0.08);
 }
 
 .light .messageRowAssistant {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.light .messageTextAssistant {
   background: linear-gradient(135deg, rgba(148, 163, 184, 0.28), rgba(203, 213, 225, 0.22));
-  border-color: rgba(100, 116, 139, 0.35);
+  border: 1px solid rgba(100, 116, 139, 0.35);
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
 }
 
@@ -168,13 +186,25 @@
 }
 
 .messageTextUser {
-  text-align: right;
-  width: 100%;
+  text-align: left;
+  width: fit-content;
+  max-width: 100%;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(34, 211, 238, 0.15));
+  border: 1px solid rgba(124, 58, 237, 0.35);
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.1);
 }
 
 .messageTextAssistant {
   text-align: left;
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(51, 65, 85, 0.35), rgba(30, 41, 59, 0.28));
+  border: 1px solid rgba(71, 85, 105, 0.4);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 /* Markdown styling */
@@ -1336,21 +1366,13 @@
   }
 
   .messageRowUser {
-    grid-template-columns: 1fr 40px;
-    justify-items: end;
     margin-left: 0;
     max-width: 100%;
   }
 
   .messageRowAssistant {
-    grid-template-columns: 40px 1fr;
-    justify-items: start;
     margin-right: 0;
     max-width: 100%;
-  }
-
-  .messageTextUser {
-    text-align: left;
   }
 
   .messageTextAssistant {
