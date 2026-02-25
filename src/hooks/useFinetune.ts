@@ -9,7 +9,7 @@ import { logger } from "@/lib/utils/logger";
 
 type PlanType = "Plus" | "Pro" | null;
 
-interface FinetuneFormData {
+export interface FinetuneFormData {
   action: "finetune";
   type: "finetune" | "vla";
   organizationId: string;
@@ -34,7 +34,7 @@ interface FinetuneFormData {
   policyType?: string;
 }
 
-interface EvaluateResponse {
+export interface EvaluateResponse {
   id: string;
   modelName: string;
   organizationId: string;
@@ -42,6 +42,18 @@ interface EvaluateResponse {
   status: string;
   creditsEstimate?: number;
   creditEstimation?: number;
+}
+
+export interface PlanLimits {
+  loraAdapters: number[];
+  maxEpochs: number;
+  maxSteps: number;
+  maxDatasetSize: number;
+  batchSizes: number[];
+  gradientAccumulations: number[];
+  loraAlphas: string[];
+  vlaBatchSizes: number[];
+  vlaMaxStepsByPolicy: Record<string, number>;
 }
 
 interface UseFinetuneProps {
@@ -189,7 +201,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     if (userPlan === "Pro") return [...PRO_LLM_MODELS];
     if (userPlan === "Plus") return [...PLUS_LLM_MODELS];
     return [...PLUS_LLM_MODELS];
-  }, [userPlan]);
+  }, [userPlan]); // eslint-disable-line react-hooks/exhaustive-deps -- PLUS_LLM_MODELS, PRO_LLM_MODELS are stable
 
   // Plus: only LLM. Pro: LLM + VLA.
   const allowVLA = userPlan === "Pro";
@@ -235,7 +247,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       vlaBatchSizes: [] as number[],
       vlaMaxStepsByPolicy: {} as Record<string, number>,
     };
-  }, [userPlan]);
+  }, [userPlan]); // eslint-disable-line react-hooks/exhaustive-deps -- VLA_MAX_STEPS_BY_POLICY is stable
 
   // Libraries
   const libraries = formData.type === "vla" ? ["transformers", "lerobot"] : ["transformers"];
@@ -261,6 +273,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       });
       setError(null);
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- MODEL_SIZE_BY_BASE_MODEL is a stable constant
     []
   );
 
@@ -370,7 +383,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       const effectiveType: "finetune" | "vla" = userPlan === "Plus" ? "finetune" : (formData.type || "finetune");
 
       // Build request body based on plan (Plus: LLM only)
-      const requestBody: any = {
+      const requestBody: Record<string, unknown> = {
         action: formData.action,
         type: effectiveType,
         organizationId: formData.organizationId,
@@ -426,7 +439,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       });
 
       // Safely parse JSON response
-      let data: any;
+      let data: EvaluateResponse | { error: string };
       const contentType = response.headers.get("content-type");
       
       if (contentType && contentType.includes("application/json")) {
@@ -443,10 +456,13 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       }
 
       if (!response.ok) {
-        throw new Error(formatApiError(data) || `Failed to evaluate fine-tune (${response.status})`);
+        throw new Error(
+          formatApiError(data as Parameters<typeof formatApiError>[0]) ||
+            `Failed to evaluate fine-tune (${response.status})`
+        );
       }
 
-      setEvaluateResponse(data);
+      setEvaluateResponse(data as EvaluateResponse);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Unknown error occurred";
       setError(errorMessage);

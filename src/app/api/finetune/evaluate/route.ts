@@ -5,9 +5,20 @@ import { logger } from "@/lib/utils/logger";
 const FINETUNE_API_BASE_URL = process.env.NEXT_PUBLIC_FINETUNE_API_BASE_URL || "https://devhub.getsolo.tech";
 const FINETUNE_API_URL = `${FINETUNE_API_BASE_URL}/api/v1/internal/evaluate`;
 
+interface EvaluateRequestBody {
+  token: string;
+  [key: string]: unknown;
+}
+
+interface ErrorDataShape {
+  message?: string;
+  error?: string;
+  details?: unknown;
+}
+
 export async function POST(req: Request) {
   try {
-    let body: any;
+    let body: unknown;
     try {
       body = await req.json();
     } catch (parseError) {
@@ -23,7 +34,7 @@ export async function POST(req: Request) {
     console.log("Full Request Body (with token):", JSON.stringify(body, null, 2));
     console.log("===================================================\n");
 
-    const { token, ...requestBody } = body as { token: string; [key: string]: any };
+    const { token, ...requestBody } = body as EvaluateRequestBody;
 
     if (!token) {
       return new Response(
@@ -70,7 +81,7 @@ export async function POST(req: Request) {
     }
 
     if (evaluateResponse.status === 402) {
-      let errorData: any = {};
+      let errorData: ErrorDataShape = {};
       try {
         const contentType = evaluateResponse.headers.get("content-type");
         if (contentType && contentType.includes("application/json")) {
@@ -79,7 +90,7 @@ export async function POST(req: Request) {
           const text = await evaluateResponse.text();
           errorData = { message: text || "Insufficient credits" };
         }
-      } catch (e) {
+      } catch {
         errorData = { message: "Insufficient credits" };
       }
       return new Response(
@@ -115,7 +126,7 @@ export async function POST(req: Request) {
     }
 
     if (evaluateResponse.status === 422) {
-      let errorData: any = {};
+      let errorData: ErrorDataShape = {};
       try {
         const contentType = evaluateResponse.headers.get("content-type");
         if (contentType && contentType.includes("application/json")) {
@@ -124,7 +135,7 @@ export async function POST(req: Request) {
           const text = await evaluateResponse.text();
           errorData = { message: text || "Validation failed" };
         }
-      } catch (e) {
+      } catch {
         errorData = { message: "Validation failed" };
       }
       return new Response(
@@ -139,7 +150,7 @@ export async function POST(req: Request) {
     }
 
     if (evaluateResponse.status === 400) {
-      let errorData: any = {};
+      let errorData: ErrorDataShape = {};
       try {
         const contentType = evaluateResponse.headers.get("content-type");
         if (contentType && contentType.includes("application/json")) {
@@ -148,7 +159,7 @@ export async function POST(req: Request) {
           const text = await evaluateResponse.text();
           errorData = { error: text || "ValidationError: The request contains invalid or missing parameters.", message: text || "Invalid request" };
         }
-      } catch (e) {
+      } catch {
         errorData = { error: "ValidationError: The request contains invalid or missing parameters.", message: "Invalid request" };
       }
       
@@ -178,7 +189,7 @@ export async function POST(req: Request) {
         } else {
           errorText = await evaluateResponse.text();
         }
-      } catch (e) {
+      } catch {
         errorText = `HTTP ${evaluateResponse.status} error`;
       }
       logger.error(`Fine-tune API error (${evaluateResponse.status}):`, errorText);
@@ -195,7 +206,7 @@ export async function POST(req: Request) {
       );
     }
 
-    let responseData: any;
+    let responseData: unknown;
     try {
       const contentType = evaluateResponse.headers.get("content-type");
       if (contentType && contentType.includes("application/json")) {
@@ -204,8 +215,8 @@ export async function POST(req: Request) {
         const text = await evaluateResponse.text();
         responseData = text ? JSON.parse(text) : {};
       }
-    } catch (e) {
-      logger.error("Failed to parse success response:", e);
+    } catch (err) {
+      logger.error("Failed to parse success response:", err);
       return new Response(
         JSON.stringify({ 
           error: "Failed to parse response from fine-tune API",

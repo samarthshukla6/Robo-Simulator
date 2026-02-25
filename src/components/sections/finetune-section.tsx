@@ -4,13 +4,14 @@ import { useEffect, useMemo, useState, useCallback, ReactNode, useRef } from "re
 import { Loader3D } from "../loader-3d";
 import { LoadingIcon, SendIcon } from "../icons";
 import styles from "../../app/page.module.css";
+import type { FinetuneFormData, EvaluateResponse, PlanLimits } from "@/hooks/useFinetune";
 
 interface FinetuneSectionProps {
-  formData: any;
-  updateField: (field: any, value: any) => void;
+  formData: Partial<FinetuneFormData>;
+  updateField: <K extends keyof FinetuneFormData>(field: K, value: FinetuneFormData[K]) => void;
   loading: boolean;
   error: string | null;
-  evaluateResponse: any;
+  evaluateResponse: EvaluateResponse | null;
   evaluateFinetune: () => void;
   resetForm: () => void;
   userPlan: "Plus" | "Pro" | null;
@@ -18,7 +19,7 @@ interface FinetuneSectionProps {
   allowVLA: boolean;
   organizationId: string;
   organizations: Array<{ id: string; name: string }>;
-  getPlanLimits: () => any;
+  getPlanLimits: () => PlanLimits;
   llmBaseModels: string[];
   vlaPolicyTypes: string[];
   libraries: string[];
@@ -69,7 +70,7 @@ export function FinetuneSection({
   const actionOptions = ["finetune"];
 
   // Smart input helper - check if field should be read-only
-  const shouldShowAsReadOnly = (options: any[]): boolean => {
+  const shouldShowAsReadOnly = (options: unknown[]): boolean => {
     return options.length === 1;
   };
 
@@ -100,12 +101,12 @@ export function FinetuneSection({
     type Section = {
       id: string;
       label: string;
-      required: string[];
+      required: (keyof FinetuneFormData)[];
       color: string;
       optional?: boolean;
     };
 
-    const modelRequiredFields = formData.type === "vla" ? ["modelName"] : ["baseModelName", "modelName", "modelSize"];
+    const modelRequiredFields: (keyof FinetuneFormData)[] = formData.type === "vla" ? ["modelName"] : ["baseModelName", "modelName", "modelSize"];
 
     const baseSections: Section[] = [
       { 
@@ -129,7 +130,7 @@ export function FinetuneSection({
       { 
         id: 'dataset', 
         label: 'Data Source', 
-        required: formData.type === 'vla' ? ['dataseturl'] : ['dataseturl', 'textField'],
+        required: (formData.type === 'vla' ? ['dataseturl'] : ['dataseturl', 'textField']) as (keyof FinetuneFormData)[],
         color: '#f59e0b'
       },
     ];
@@ -163,7 +164,7 @@ export function FinetuneSection({
     );
 
     return baseSections;
-  }, [formData.type, formData.modelName]);
+  }, [formData.type]);
 
   // Check if section is complete
   const isSectionComplete = useCallback((sectionId: string): boolean | null => {
@@ -287,7 +288,7 @@ export function FinetuneSection({
           const tooltipHeight = tooltipRect.height;
           
           let position: 'top' | 'bottom' | 'left' | 'right' = 'top';
-          let style: React.CSSProperties = {};
+          const style: React.CSSProperties = {};
           
           // Determine best position based on available space
           if (spaceTop >= tooltipHeight + padding && spaceTop >= spaceBottom) {
@@ -422,7 +423,7 @@ export function FinetuneSection({
                 formData.action || "finetune",
                 actionOptions,
                 isActionReadOnly,
-                (value) => updateField("action", value),
+                (value) => updateField("action", value as "finetune"),
                 "Fine-tune"
               )}
             </div>
@@ -468,7 +469,7 @@ export function FinetuneSection({
                 formData.library || "transformers",
                 libraries,
                 isLibraryReadOnly,
-                (value) => updateField("library", value)
+                (value) => updateField("library", value as string)
               )}
             </div>
           </div>
@@ -636,7 +637,7 @@ export function FinetuneSection({
                     formData.batchSize ?? 2,
                     limits.batchSizes,
                     isBatchSizeReadOnly,
-                    (value) => updateField("batchSize", parseInt(value))
+                    (value) => updateField("batchSize", parseInt(value as string))
                   )}
                 </div>
                 <div className={styles.finetuneFormField}>
@@ -649,7 +650,7 @@ export function FinetuneSection({
                     formData.gradientAccumulation ?? 4,
                     limits.gradientAccumulations,
                     isGradientAccumulationReadOnly,
-                    (value) => updateField("gradientAccumulation", parseInt(value))
+                    (value) => updateField("gradientAccumulation", parseInt(value as string))
                   )}
                 </div>
               </div>
@@ -856,29 +857,29 @@ export function FinetuneSection({
   // Render smart input - either read-only display or dropdown
   const renderSmartInput = (
     fieldName: string,
-    value: any,
-    options: any[],
+    value: unknown,
+    options: unknown[],
     isReadOnly: boolean,
-    onChange?: (value: any) => void,
+    onChange?: (value: unknown) => void,
     displayValue?: string
   ) => {
     if (isReadOnly && options.length === 1) {
       return (
         <div className={styles.finetuneFormReadOnly}>
-          {displayValue || value || options[0]}
+          {displayValue ?? String(value ?? options[0] ?? "")}
         </div>
       );
     }
     return (
       <select
         className={styles.finetuneFormSelect}
-        value={value || ""}
+        value={typeof value === "string" || typeof value === "number" ? value : ""}
         onChange={(e) => onChange && onChange(e.target.value)}
         disabled={isFormDisabled || loading}
       >
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {option}
+        {options.map((option, i) => (
+          <option key={i} value={String(option)}>
+            {String(option)}
           </option>
         ))}
       </select>
@@ -1257,7 +1258,7 @@ export function FinetuneSection({
                                   updateField("library", "lerobot");
                                 } else {
                                   updateField("library", "transformers");
-                                  updateField("policyType", undefined as any);
+                                  updateField("policyType", undefined);
                                 }
                               }}
                               disabled={isFormDisabled || loading}
@@ -1299,7 +1300,7 @@ export function FinetuneSection({
                               type="text"
                               className={styles.finetuneFormInput}
                               value={formData.modelName || ""}
-                              onChange={(e) => updateField("modelName", e.target.value as any)}
+                              onChange={(e) => updateField("modelName", e.target.value)}
                               placeholder="my-finetuned-model"
                               disabled={isFormDisabled || loading}
                             />
@@ -1315,7 +1316,7 @@ export function FinetuneSection({
                               <select
                                 className={styles.finetuneFormSelect}
                                 value={formData.policyType || ""}
-                                onChange={(e) => updateField("policyType", e.target.value as any)}
+                                onChange={(e) => updateField("policyType", e.target.value)}
                                 disabled={isFormDisabled || loading}
                               >
                                 <option value="">Select policy type</option>
