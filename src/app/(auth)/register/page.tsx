@@ -6,8 +6,8 @@ import Image from 'next/image';
 import styles from '../auth.module.css';
 
 export const metadata: Metadata = {
-  title: 'Sign Up | Solo-Start',
-  description: 'Sign Up for Solo-Start',
+  title: 'Sign Up | Solo Studio',
+  description: 'Sign Up for Solo Studio',
 };
 
 export default function SignUpPage() {
@@ -20,12 +20,12 @@ export default function SignUpPage() {
         <div className={styles.authCard}>
           <div className={styles.brandSection}>
             <div className={styles.brandMark}>
-              <Image src="/logo.png" alt="Solo-Start logo" width={48} height={48} className={styles.brandLogo} />
+              <Image src="/logo.png" alt="Solo Studio logo" width={48} height={48} className={styles.brandLogo} />
             </div>
-            <p className={styles.brandName}>Solo-Start</p>
+            <p className={styles.brandName}>Solo Studio</p>
           </div>
           <div className={styles.header}>
-            <h1 className={styles.title}>Welcome to Solo-Start</h1>
+            <h1 className={styles.title}>Welcome to Solo Studio</h1>
             <p className={styles.subtitle}>
               Create your account to get started with your AI workspace
             </p>

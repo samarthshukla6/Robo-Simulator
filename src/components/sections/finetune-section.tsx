@@ -940,13 +940,23 @@ export function FinetuneSection({
 
       {isFeatureDisabled && (
         <div className={styles.finetuneDisabled}>
-          <p>Please login to access fine-tuning features.</p>
+          <p>
+            Please login to access fine-tuning features.{" "}
+            <a href="https://hub.getsolo.tech/pricing" target="_blank" rel="noopener noreferrer" className={styles.finetuneSubscribeLink}>
+              Subscribe here
+            </a>
+          </p>
         </div>
       )}
 
       {!isFeatureDisabled && !profileLoading && !hasFinetuneAccess && (
         <div className={styles.finetuneUpgradeBanner}>
-          <p>Upgrade your plan to access fine-tuning. Fine-tune is available on Plus and Pro plans.</p>
+          <p>
+            You need a Plus or Pro subscription to access fine-tuning.{" "}
+            <a href="https://hub.getsolo.tech/pricing" target="_blank" rel="noopener noreferrer" className={styles.finetuneSubscribeLink}>
+              Subscribe here
+            </a>
+          </p>
         </div>
       )}
 
@@ -1349,17 +1359,30 @@ export function FinetuneSection({
                       "#7c3aed"
                     )}
                     <div className={styles.wizardNavigation}>
-                      <span className={styles.wizardStepIndicator}>Express mode</span>
-                      <button
-                        type="button"
-                        className={styles.finetuneSubmitButton}
-                        onClick={evaluateFinetune}
-                        disabled={isFormDisabled || loading}
-                        title="Start Express fine-tune"
-                      >
-                        {loading ? <LoadingIcon size={18} /> : <SendIcon size={18} />}
-                        <span style={{ marginLeft: "8px" }}>Start Express Fine-tune</span>
-                      </button>
+                      <div className={styles.wizardNavCenterSpacer} />
+                      <div className={styles.wizardNavCenter}>
+                        {loading ? (
+                          <Loader3D message="evaluating fine-tune parameters..." />
+                        ) : error ? (
+                          <div className={styles.finetuneErrorInline}>
+                            <p className={styles.errorText}>{error}</p>
+                          </div>
+                        ) : (
+                          <span className={styles.wizardStepIndicator}>Express mode</span>
+                        )}
+                      </div>
+                      <div className={`${styles.wizardNavCenterSpacer} ${styles.wizardNavCenterSpacerRight}`}>
+                        <button
+                          type="button"
+                          className={styles.finetuneSubmitButton}
+                          onClick={evaluateFinetune}
+                          disabled={isFormDisabled || loading}
+                          title="Start Express fine-tune"
+                        >
+                          {loading ? <LoadingIcon size={18} /> : <SendIcon size={18} />}
+                          <span style={{ marginLeft: "8px" }}>Start Express Fine-tune</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1391,9 +1414,19 @@ export function FinetuneSection({
                               >
                                 ← Previous
                               </button>
-                              <span className={styles.wizardStepIndicator}>
-                                Step {currentStep + 1} of {sections.length}
-                              </span>
+                              <div className={styles.wizardNavCenter}>
+                                {loading ? (
+                                  <Loader3D message="evaluating fine-tune parameters..." />
+                                ) : error ? (
+                                  <div className={styles.finetuneErrorInline}>
+                                    <p className={styles.errorText}>{error}</p>
+                                  </div>
+                                ) : (
+                                  <span className={styles.wizardStepIndicator}>
+                                    Step {currentStep + 1} of {sections.length}
+                                  </span>
+                                )}
+                              </div>
                               {currentStep === sections.length - 1 ? (
                                 <button
                                   type="button"
@@ -1429,17 +1462,6 @@ export function FinetuneSection({
             </>
           )}
 
-          {/* Error Display */}
-          {error && (
-            <div className={styles.finetuneError}>
-              <p className={styles.errorText}>{error}</p>
-            </div>
-          )}
-
-          {/* Loading Indicator */}
-          {loading && (
-            <Loader3D message="evaluating fine-tune parameters..." />
-          )}
         </div>
       )}
     </div>

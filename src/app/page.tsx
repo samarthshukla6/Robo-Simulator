@@ -14,6 +14,15 @@ import { ErrorBoundary } from "@/components/error-boundary";
 import { useApp } from "@/hooks/useApp";
 import styles from "./page.module.css";
 
+const SECTION_TITLES: Record<string, string> = {
+  home: "Solo Studio - Physical AI Playground",
+  chat: "Chat | Solo Studio",
+  vision: "Vision | Solo Studio",
+  structured: "Structured JSON | Solo Studio",
+  embeddings: "Embeddings | Solo Studio",
+  finetune: "Fine Tune | Solo Studio",
+};
+
 export default function Home() {
   const {
     theme,
@@ -41,6 +50,12 @@ export default function Home() {
   const handleHomeSend = () => {
     chat.sendChat();
   };
+
+  // Set browser tab title by section
+  useEffect(() => {
+    const title = SECTION_TITLES[activeSection] ?? "Solo Studio";
+    document.title = title;
+  }, [activeSection]);
 
   // Scroll to top when switching to home section to maintain consistent position
   useEffect(() => {

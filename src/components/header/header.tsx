@@ -50,8 +50,6 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
     }
   }, [isAuthenticated, profile, fetchProfile]);
 
-  const currentSection = navSections.find((s) => s.id === activeSection) || navSections[0];
-
   const getDropdownPosition = useCallback(() => {
     if (!sectionsButtonRef.current) return null;
     const rect = sectionsButtonRef.current.getBoundingClientRect();
@@ -151,32 +149,23 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
             title="Go to home"
             aria-label="Go to home"
           >
-            <Image src="/logo.png" alt="Solo-Start logo" width={32} height={32} className={styles.logoImage} />
-            <span className={styles.headerTitle}>Solo-Start</span>
+            <Image src="/logo.png" alt="Solo Studio logo" width={32} height={32} className={styles.logoImage} />
+            <span className={styles.headerTitle}>Solo</span>
           </button>
           <div className={styles.headerNav}>
-            <button
-              type="button"
-              className={`${styles.headerFinetuneButton} ${activeSection === "finetune" ? styles.headerFinetuneButtonActive : ""}`}
-              onClick={() => onSectionChange("finetune")}
-              title="Fine-tune"
-            >
-              <span className={styles.headerFinetuneIcon}>⚡</span>
-              <span className={styles.headerFinetuneLabel}>Fine-tune</span>
-            </button>
             <div className={styles.headerSectionsDropdown}>
               <button
                 ref={sectionsButtonRef}
                 type="button"
-                className={styles.headerNavButton}
+                className={`${styles.headerNavButton} ${sectionsDropdownOpen ? styles.headerNavButtonOpen : ""}`}
                 onClick={handleSectionsClick}
                 onPointerDown={handleSectionsPointerDown}
                 title="Switch section"
                 aria-expanded={sectionsDropdownOpen}
                 aria-haspopup="listbox"
               >
-                <span className={styles.headerNavIcon}>{currentSection.icon}</span>
-                <span className={styles.headerNavLabel}>{currentSection.label}</span>
+                <span className={styles.headerNavIcon}>🎮</span>
+                <span className={styles.headerNavLabel}>Playground</span>
                 <svg
                   width="12"
                   height="12"
@@ -225,6 +214,15 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
                   document.body
                 )}
             </div>
+            <button
+              type="button"
+              className={`${styles.headerFinetuneButton} ${activeSection === "finetune" ? styles.headerFinetuneButtonActive : ""}`}
+              onClick={() => onSectionChange("finetune")}
+              title="Fine-tune"
+            >
+              <span className={styles.headerFinetuneIcon}>⚡</span>
+              <span className={styles.headerFinetuneLabel}>Fine-tune</span>
+            </button>
           </div>
         </div>
 

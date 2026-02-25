@@ -6,7 +6,7 @@ import Image from 'next/image';
 import styles from '../auth.module.css';
 
 export const metadata: Metadata = {
-  title: 'Login | Solo-Start',
+  title: 'Login | Solo Studio',
   description: 'Login to your account',
 };
 
@@ -20,9 +20,9 @@ export default function LoginPage() {
         <div className={styles.authCard}>
           <div className={styles.brandSection}>
             <div className={styles.brandMark}>
-              <Image src="/logo.png" alt="Solo-Start logo" width={48} height={48} className={styles.brandLogo} />
+              <Image src="/logo.png" alt="Solo Studio logo" width={48} height={48} className={styles.brandLogo} />
             </div>
-            <p className={styles.brandName}>Solo-Start</p>
+            <p className={styles.brandName}>Solo Studio</p>
           </div>
           <div className={styles.header}>
             <h1 className={styles.title}>Welcome back</h1>

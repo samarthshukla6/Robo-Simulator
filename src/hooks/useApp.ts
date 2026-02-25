@@ -21,7 +21,7 @@ export function useApp() {
 
   const defaultSystemPrompt =
     model.systemPrompt ??
-    "You are Solo-Start, a concise local-first copilot. Be clear, structured, and brief.";
+    "You are Solo Studio, a concise local-first copilot. Be clear, structured, and brief.";
 
   const effectiveSystemPrompt = defaultSystemPrompt;
 
