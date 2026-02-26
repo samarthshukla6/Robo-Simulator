@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useCallback, ReactNode, useRef } from "react";
 import { Loader3D } from "../loader-3d";
 import { LoadingIcon, SendIcon } from "../icons";
+import { AuthLoginTrigger } from "../auth-login-trigger";
 import styles from "../../app/page.module.css";
 import type { FinetuneFormData, EvaluateResponse, PlanLimits } from "@/hooks/useFinetune";
 
@@ -944,9 +945,9 @@ export function FinetuneSection({
         <div className={styles.finetuneDisabled}>
           <p>
             Please login to access this feature.{" "}
-            <a href="/login" className={styles.finetuneSubscribeLink}>
+            <AuthLoginTrigger className={styles.finetuneSubscribeLink}>
               Log in
-            </a>
+            </AuthLoginTrigger>
           </p>
         </div>
       )}

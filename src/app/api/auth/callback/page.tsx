@@ -23,13 +23,13 @@ export default function CallbackPage() {
       } else if (error) {
         // Authentication failed, redirect to login with error
         logger.error('Authentication error:', error);
-        router.push('/login?error=auth_failed');
+        router.push('/?error=auth_failed');
       } else {
         // No error but not authenticated - might still be processing
         // Give it a moment then check again
         setTimeout(() => {
           if (!isAuthenticated) {
-            router.push('/login');
+            router.push('/');
           }
         }, 1000);
       }

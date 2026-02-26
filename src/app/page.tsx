@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
 import { Notification } from "@/components/notification";
+import { AuthLoginTrigger } from "@/components/auth-login-trigger";
 import { Header } from "@/components/header/header";
 import { Welcome } from "@/components/hero/welcome";
 import { ChatSection } from "@/components/sections/chat-section";
@@ -83,9 +83,9 @@ export default function Home() {
           message={
             <>
               You&apos;ve reached the limit of 10 queries. Please{" "}
-              <Link href="/login" style={{ textDecoration: "underline", fontWeight: 600 }}>
+              <AuthLoginTrigger style={{ textDecoration: "underline", fontWeight: 600 }}>
                 log in
-              </Link>{" "}
+              </AuthLoginTrigger>{" "}
               to access more features.
             </>
           }

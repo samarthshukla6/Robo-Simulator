@@ -3,9 +3,9 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import Link from "next/link";
 import { useAuth0 } from "@/lib/auth0/auth0-context";
 import { useProfile } from "@/hooks/useProfile";
+import { removeSigningUpFlag } from "@/lib/utils/storage";
 import { ThemeToggle } from "../theme-toggle";
 import { ProfileModal } from "../profile/profile-modal";
 import styles from "../../app/page.module.css";
@@ -34,8 +34,9 @@ function getInitials(name: string | undefined | null): string {
 }
 
 export function Header({ theme, onThemeChange, activeSection, onSectionChange }: HeaderProps) {
-  const { user, isLoading, logout, isAuthenticated } = useAuth0();
+  const { user, isLoading, logout, isAuthenticated, loginWithRedirect } = useAuth0();
   const { profile, fetchProfile } = useProfile();
+  const [authRedirecting, setAuthRedirecting] = useState<'login' | 'signup' | null>(null);
   const [sectionsDropdownOpen, setSectionsDropdownOpen] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState<{ top: number; left: number; right?: number; width: number } | null>(null);
   const sectionsButtonRef = useRef<HTMLButtonElement>(null);
@@ -287,8 +288,42 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
             </div>
           ) : (
             <div className={styles.headerAuth}>
-              <Link href="/login" className={styles.headerLogin}>Log in</Link>
-              <Link href="/register" className={styles.headerSignUp}>Sign up</Link>
+              <button
+                type="button"
+                className={styles.headerLogin}
+                style={{ border: "none", cursor: "pointer", font: "inherit", background: "none" }}
+                onClick={async () => {
+                  setAuthRedirecting("login");
+                  removeSigningUpFlag();
+                  await loginWithRedirect();
+                }}
+                disabled={authRedirecting !== null}
+              >
+                {authRedirecting === "login" ? "Redirecting..." : "Log in"}
+              </button>
+              <button
+                type="button"
+                className={styles.headerSignUp}
+                style={{ border: "none", cursor: "pointer", font: "inherit" }}
+                onClick={async () => {
+                  setAuthRedirecting("signup");
+                  try {
+                    if (typeof window !== "undefined") {
+                      sessionStorage.setItem("is_signing_up", "true");
+                    }
+                  } catch {
+                    // sessionStorage might be disabled
+                  }
+                  await loginWithRedirect({
+                    authorizationParams: {
+                      screen_hint: "signup",
+                    },
+                  });
+                }}
+                disabled={authRedirecting !== null}
+              >
+                {authRedirecting === "signup" ? "Redirecting..." : "Sign up"}
+              </button>
             </div>
           )}
           <ThemeToggle theme={theme} onThemeChange={onThemeChange} />
