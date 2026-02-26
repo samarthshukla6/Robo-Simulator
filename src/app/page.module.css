@@ -79,6 +79,13 @@
   gap: 0;
   min-height: 0;
   scroll-behavior: smooth;
+  /* Hide scrollbar, keep scroll */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+.chatFeed::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
 }
 
 
