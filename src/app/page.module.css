@@ -3416,12 +3416,15 @@
 
 .finetuneLoadingPlan,
 .finetuneDisabled {
-  padding: 24px;
+  padding: 12px 24px;
   border-radius: 12px;
   background: var(--panel-strong);
   border: 1px solid var(--border);
   text-align: center;
   color: var(--text-secondary);
+  max-width: 420px;
+  margin-inline: auto;
+  margin-bottom: 12px;
 }
 
 .finetuneDisabled p {
@@ -3429,13 +3432,15 @@
 }
 
 .finetuneUpgradeBanner {
-  padding: 16px 20px;
+  padding: 12px 20px;
   border-radius: 12px;
   background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(34, 211, 238, 0.08));
   border: 1px solid rgba(124, 58, 237, 0.35);
   text-align: center;
   color: var(--text-primary);
-  margin-bottom: 20px;
+  max-width: 500px;
+  margin-inline: auto;
+  margin-bottom: 12px;
 }
 
 .finetuneUpgradeBanner p {

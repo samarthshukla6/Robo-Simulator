@@ -234,6 +234,7 @@ export default function Home() {
                 libraries={finetune.libraries}
                 fetchProfile={finetune.fetchProfile}
                 isFeatureDisabled={auth.isFeatureDisabled}
+                isLoggedIn={!!auth.user}
               />
             </ErrorBoundary>
           )}

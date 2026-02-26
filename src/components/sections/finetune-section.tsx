@@ -25,6 +25,7 @@ interface FinetuneSectionProps {
   libraries: string[];
   fetchProfile: () => void;
   isFeatureDisabled: boolean;
+  isLoggedIn: boolean;
 }
 
 export function FinetuneSection({
@@ -46,6 +47,7 @@ export function FinetuneSection({
   libraries,
   fetchProfile,
   isFeatureDisabled,
+  isLoggedIn,
 }: FinetuneSectionProps) {
   const limits = getPlanLimits();
   const hasFinetuneAccess = !!userPlan;
@@ -938,18 +940,18 @@ export function FinetuneSection({
         </div>
       )}
 
-      {isFeatureDisabled && (
+      {!isLoggedIn && (
         <div className={styles.finetuneDisabled}>
           <p>
-            Please login to access fine-tuning features.{" "}
-            <a href="https://hub.getsolo.tech/pricing" target="_blank" rel="noopener noreferrer" className={styles.finetuneSubscribeLink}>
-              Subscribe here
+            Please login to access this feature.{" "}
+            <a href="/login" className={styles.finetuneSubscribeLink}>
+              Log in
             </a>
           </p>
         </div>
       )}
 
-      {!isFeatureDisabled && !profileLoading && !hasFinetuneAccess && (
+      {isLoggedIn && !profileLoading && !hasFinetuneAccess && (
         <div className={styles.finetuneUpgradeBanner}>
           <p>
             You need a Plus or Pro subscription to access fine-tuning.{" "}
