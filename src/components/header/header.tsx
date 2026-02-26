@@ -11,10 +11,10 @@ import { ProfileModal } from "../profile/profile-modal";
 import styles from "../../app/page.module.css";
 
 const navSections = [
-  { id: "chat", label: "Chat (text)", icon: "💬" },
-  { id: "vision", label: "Vision", icon: "👁️" },
-  { id: "structured", label: "Structured JSON", icon: "📋" },
-  { id: "embeddings", label: "Embeddings", icon: "🔍" },
+  { id: "chat", label: "Chat (text)" },
+  { id: "vision", label: "Vision" },
+  { id: "structured", label: "Structured JSON"},
+  { id: "embeddings", label: "Embeddings"},
 ];
 
 interface HeaderProps {
@@ -164,7 +164,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
                 aria-expanded={sectionsDropdownOpen}
                 aria-haspopup="listbox"
               >
-                <span className={styles.headerNavIcon}>🎮</span>
+                
                 <span className={styles.headerNavLabel}>Playground</span>
                 <svg
                   width="12"
@@ -206,7 +206,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
                           setSectionsDropdownOpen(false);
                         }}
                       >
-                        <span className={styles.headerSectionsDropdownIcon}>{section.icon}</span>
+                        
                         <span className={styles.headerSectionsDropdownLabel}>{section.label}</span>
                       </button>
                     ))}
@@ -220,7 +220,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
               onClick={() => onSectionChange("finetune")}
               title="Fine-tune"
             >
-              <span className={styles.headerFinetuneIcon}>⚡</span>
+              
               <span className={styles.headerFinetuneLabel}>Fine-tune</span>
             </button>
           </div>
