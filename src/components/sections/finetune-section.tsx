@@ -1006,11 +1006,16 @@ export function FinetuneSection({
                 <div className={styles.finetuneHubContent}>
                   <h5 className={styles.finetuneHubTitle}>Your model is being fine-tuned!</h5>
                   <p className={styles.finetuneHubText}>
-                    Once the fine-tuning process completes, you can find your model at{" "}
-                    <a href="https://hub.getsolo.tech" target="_blank" rel="noopener noreferrer" className={styles.finetuneHubLink}>
-                      hub.getsolo.tech
+                    Your fine-tune has begun. You can check the results under your organization at{" "}
+                    <a
+                      href={`https://hub.getsolo.tech/${encodeURIComponent(organizations.find((o) => o.id === (formData.organizationId || organizationId))?.name ?? "")}/${encodeURIComponent(formData.modelName || evaluateResponse?.modelName || "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.finetuneHubLink}
+                    >
+                      hub.getsolo.tech/{organizations.find((o) => o.id === (formData.organizationId || organizationId))?.name ?? ""}/{formData.modelName || evaluateResponse?.modelName || ""}
                     </a>
-                    {" "}under your organization.
+                    .
                   </p>
                 </div>
               </div>
