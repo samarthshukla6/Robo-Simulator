@@ -78,12 +78,6 @@ export function useChat({
     previousSectionRef.current = activeSection;
   }, [activeSection, resetChat]);
 
-  // Auto-scroll chat feed
-  useEffect(() => {
-    if (!chatFeedRef.current) return;
-    chatFeedRef.current.scrollTop = chatFeedRef.current.scrollHeight;
-  }, [messages]);
-
   async function runWebLLMChat(newMessages: ChatMessage[], controller: AbortController) {
     if (!webLLMSupported) {
       throw new Error("WebGPU/WebLLM not supported in this browser");
