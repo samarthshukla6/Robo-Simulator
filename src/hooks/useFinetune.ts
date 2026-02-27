@@ -149,6 +149,19 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     }
   }, [organizationId, formData.organizationId]);
 
+  // Default type by plan: Pro -> VLA, otherwise LLM
+  useEffect(() => {
+    if (!selectedOrgId) return;
+    const defaultType = selectedOrgPlan === "Pro" ? "vla" : "finetune";
+    const defaultLibrary = defaultType === "vla" ? "lerobot" : "transformers";
+    setFormData(prev => ({
+      ...prev,
+      type: defaultType,
+      library: defaultLibrary,
+      ...(defaultType === "finetune" ? { policyType: undefined } : {}),
+    }));
+  }, [selectedOrgId, selectedOrgPlan]);
+
   // Canonical LLM base models and their sizes (in billions of parameters)
   const MODEL_SIZE_BY_BASE_MODEL: Record<string, number> = {
     "google/gemma-3-270m-it": 0.27,
@@ -484,11 +497,13 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     }
   }, [formData, isFeatureDisabled, isAuthenticated, getAccessTokenSilently, validateForm, selectedOrgPlan, formatApiError]);
 
-  // Reset form
+  // Reset form (default type: Pro -> VLA, otherwise LLM)
+  const defaultType = selectedOrgPlan === "Pro" ? "vla" : "finetune";
+  const defaultLibrary = defaultType === "vla" ? "lerobot" : "transformers";
   const resetForm = useCallback(() => {
     setFormData({
       action: "finetune",
-      type: "finetune",
+      type: defaultType,
       epochs: 1,
       steps: 100,
       loraAdapters: 4,
@@ -497,7 +512,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       gradientAccumulation: 4,
       modelName: "",
       baseModelName: "",
-      library: "transformers",
+      library: defaultLibrary,
       dataseturl: "",
       modelSize: 0.6,
       textField: "messages",
@@ -510,7 +525,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     });
     setError(null);
     setEvaluateResponse(null);
-  }, [organizationId]);
+  }, [organizationId, defaultType, defaultLibrary]);
 
   return {
     formData,
