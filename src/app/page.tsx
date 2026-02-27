@@ -223,7 +223,8 @@ export default function Home() {
                 evaluateResponse={finetune.evaluateResponse}
                 evaluateFinetune={finetune.evaluateFinetune}
                 resetForm={finetune.resetForm}
-                userPlan={finetune.userPlan}
+                selectedOrgPlan={finetune.selectedOrgPlan}
+                hasAnyOrgWithPlan={finetune.hasAnyOrgWithPlan}
                 profileLoading={finetune.profileLoading}
                 allowVLA={finetune.allowVLA}
                 organizationId={finetune.organizationId}

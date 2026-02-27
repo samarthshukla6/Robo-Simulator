@@ -15,7 +15,8 @@ interface FinetuneSectionProps {
   evaluateResponse: EvaluateResponse | null;
   evaluateFinetune: () => void;
   resetForm: () => void;
-  userPlan: "Plus" | "Pro" | null;
+  selectedOrgPlan: "Plus" | "Pro" | null;
+  hasAnyOrgWithPlan: boolean;
   profileLoading: boolean;
   allowVLA: boolean;
   organizationId: string;
@@ -37,7 +38,8 @@ export function FinetuneSection({
   evaluateResponse,
   evaluateFinetune,
   resetForm,
-  userPlan,
+  selectedOrgPlan,
+  hasAnyOrgWithPlan,
   profileLoading,
   allowVLA,
   organizationId,
@@ -51,7 +53,7 @@ export function FinetuneSection({
   isLoggedIn,
 }: FinetuneSectionProps) {
   const limits = getPlanLimits();
-  const hasFinetuneAccess = !!userPlan;
+  const hasFinetuneAccess = !!selectedOrgPlan;
   const isFormDisabled = isFeatureDisabled || !hasFinetuneAccess;
   const [currentStep, setCurrentStep] = useState(0);
   const [visitedSteps, setVisitedSteps] = useState<Set<number>>(new Set([0])); // Track visited steps, start with first step
@@ -80,8 +82,8 @@ export function FinetuneSection({
   // Determine read-only states
   const isActionReadOnly = shouldShowAsReadOnly(actionOptions);
   const isLibraryReadOnly = useMemo(() => libraries.length === 1, [libraries]);
-  const isBatchSizeReadOnly = userPlan === "Plus" || (userPlan === "Pro" && limits.batchSizes.length === 1);
-  const isGradientAccumulationReadOnly = userPlan === "Plus" || (userPlan === "Pro" && limits.gradientAccumulations.length === 1);
+  const isBatchSizeReadOnly = selectedOrgPlan === "Plus" || (selectedOrgPlan === "Pro" && limits.batchSizes.length === 1);
+  const isGradientAccumulationReadOnly = selectedOrgPlan === "Plus" || (selectedOrgPlan === "Pro" && limits.gradientAccumulations.length === 1);
 
   // Fetch profile on mount when logged in
   useEffect(() => {
@@ -406,7 +408,7 @@ export function FinetuneSection({
                   className={styles.finetuneFormSelect}
                   value={formData.organizationId || organizationId || ""}
                   onChange={(e) => updateField("organizationId", e.target.value)}
-                  disabled={isFormDisabled || loading}
+                  disabled={isFeatureDisabled || loading}
                 >
                   {organizations.map((org) => (
                     <option key={org.id} value={org.id}>
@@ -456,7 +458,7 @@ export function FinetuneSection({
                   VLA (Robotics){!allowVLA ? " — Pro only" : ""}
                 </option>
               </select>
-              {!allowVLA && userPlan === "Plus" && (
+              {!allowVLA && selectedOrgPlan === "Plus" && (
                 <p className={styles.finetuneTypeUpgradeNote}>
                   For VLA fine-tuning you need to upgrade your subscription to Pro.
                 </p>
@@ -582,7 +584,7 @@ export function FinetuneSection({
                 </select>
               </div>
             </div>
-            <div className={userPlan === "Pro" ? styles.finetuneFormRowLoraDataset : styles.finetuneFormRow}>
+            <div className={selectedOrgPlan === "Pro" ? styles.finetuneFormRowLoraDataset : styles.finetuneFormRow}>
               <div className={styles.finetuneFormField}>
                 <label className={styles.finetuneFormLabel}>
                   LoRA Adapters
@@ -601,7 +603,7 @@ export function FinetuneSection({
                   ))}
                 </select>
               </div>
-              {userPlan === "Pro" && (
+              {selectedOrgPlan === "Pro" && (
                 <div className={styles.finetuneFormFieldLoraAlpha}>
                   <label className={styles.finetuneFormLabel}>LoRA α</label>
                   <div className={styles.finetuneLoraAlphaValue} title="Same as LoRA Adapters (lora_r)">
@@ -628,8 +630,8 @@ export function FinetuneSection({
                 </select>
               </div>
             </div>
-            {(userPlan === "Pro" || userPlan === "Plus") && (
-              <div className={`${styles.finetuneFormRow} ${userPlan === "Pro" ? styles.finetuneFormRowPro : ""}`}>
+            {(selectedOrgPlan === "Pro" || selectedOrgPlan === "Plus") && (
+              <div className={`${styles.finetuneFormRow} ${selectedOrgPlan === "Pro" ? styles.finetuneFormRowPro : ""}`}>
                 <div className={styles.finetuneFormField}>
                   <label className={styles.finetuneFormLabel}>
                     Batch Size
@@ -928,7 +930,7 @@ export function FinetuneSection({
           type="button"
           className={styles.badgeMuted}
           onClick={() => setExpressMode(prev => !prev)}
-          disabled={isFeatureDisabled || (!userPlan && !profileLoading)}
+          disabled={isFeatureDisabled || (!hasAnyOrgWithPlan && !profileLoading)}
           title={expressMode ? "Currently in Express mode. Click to try Advanced mode." : "Currently in Advanced mode. Click to try Express mode."}
         >
           {expressMode ? "Try Advanced mode" : "Try Express mode"}
@@ -952,7 +954,7 @@ export function FinetuneSection({
         </div>
       )}
 
-      {isLoggedIn && !profileLoading && !hasFinetuneAccess && (
+      {isLoggedIn && !profileLoading && !hasAnyOrgWithPlan && (
         <div className={styles.finetuneUpgradeBanner}>
           <p>
             You need a Plus or Pro subscription to access fine-tuning.{" "}
@@ -963,7 +965,15 @@ export function FinetuneSection({
         </div>
       )}
 
-      {(!isFeatureDisabled && (userPlan || !profileLoading)) && (
+      {isLoggedIn && !profileLoading && hasAnyOrgWithPlan && !hasFinetuneAccess && (
+        <div className={styles.finetuneUpgradeBanner}>
+          <p>
+            Selected organization doesn&apos;t have a Plus or Pro plan. Switch to another organization or upgrade.
+          </p>
+        </div>
+      )}
+
+      {((!isFeatureDisabled && isLoggedIn && (profileLoading || organizations.length > 0)) || !isLoggedIn) && (
         <div className={styles.finetuneContainer}>
           {/* Results Display - Show only when response exists and not loading */}
           {evaluateResponse && !loading ? (
@@ -1259,6 +1269,28 @@ export function FinetuneSection({
                       "express",
                       "Express Fine-tune",
                       <>
+                        {organizations.length > 0 && (
+                          <div className={styles.finetuneFormRow}>
+                            <div className={styles.finetuneFormField}>
+                              <label className={styles.finetuneFormLabel}>
+                                Organization
+                                <HelpTooltip text="Select the organization for this fine-tuning job. The model will be associated with this organization." />
+                              </label>
+                              <select
+                                className={styles.finetuneFormSelect}
+                                value={formData.organizationId || organizationId || ""}
+                                onChange={(e) => updateField("organizationId", e.target.value)}
+                                disabled={isFeatureDisabled || loading}
+                              >
+                                {organizations.map((org) => (
+                                  <option key={org.id} value={org.id}>
+                                    {org.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+                        )}
                         <div className={styles.finetuneFormRow}>
                           <div className={styles.finetuneFormField}>
                             <label className={styles.finetuneFormLabel}>
@@ -1290,7 +1322,7 @@ export function FinetuneSection({
                                 VLA (Robotics){!allowVLA ? " — Pro only" : ""}
                               </option>
                             </select>
-                            {!allowVLA && userPlan === "Plus" && (
+                            {!allowVLA && selectedOrgPlan === "Plus" && (
                               <p className={styles.finetuneTypeUpgradeNote}>
                                 For VLA fine-tuning you need to upgrade your subscription to Pro.
                               </p>

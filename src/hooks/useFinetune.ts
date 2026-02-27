@@ -90,28 +90,31 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
   const [error, setError] = useState<string | null>(null);
   const [evaluateResponse, setEvaluateResponse] = useState<EvaluateResponse | null>(null);
 
-  // Get user plan from profile
-  const userPlan = useMemo<PlanType>(() => {
-    if (!profile?.memberships || profile.memberships.length === 0) {
-      return null;
-    }
-
-    // Find the first active subscription
+  // Plan per organization (from profile memberships)
+  const planByOrgId = useMemo<Record<string, PlanType>>(() => {
+    const map: Record<string, PlanType> = {};
+    if (!profile?.memberships) return map;
     for (const membership of profile.memberships) {
+      const orgId = membership.organization?.id;
+      if (!orgId) continue;
       const subscription = membership.organization?.orgSubscription?.subscription;
       if (subscription?.title) {
         const title = subscription.title.toLowerCase();
         if (title.includes("pro")) {
-          return "Pro";
+          map[orgId] = "Pro";
         } else if (title.includes("plus")) {
-          return "Plus";
+          map[orgId] = "Plus";
+        } else {
+          map[orgId] = null;
         }
+      } else {
+        map[orgId] = null;
       }
     }
-    return null;
+    return map;
   }, [profile]);
 
-  // Get organization ID from profile
+  // Get organization ID from profile (default/first org)
   const organizationId = useMemo(() => {
     if (!profile?.memberships || profile.memberships.length === 0) {
       return "";
@@ -129,6 +132,15 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       name: membership.organization?.name || membership.organization?.fullName || "Unknown Organization",
     })).filter(org => org.id); // Filter out any invalid organizations
   }, [profile]);
+
+  // Selected org (form value or first from profile)
+  const selectedOrgId = formData.organizationId || organizationId;
+  const selectedOrgPlan = planByOrgId[selectedOrgId] ?? null;
+
+  // At least one org has Plus or Pro (so user can switch to it)
+  const hasAnyOrgWithPlan = useMemo(() => {
+    return organizations.some((org) => (planByOrgId[org.id] ?? null) !== null);
+  }, [organizations, planByOrgId]);
 
   // Update organizationId when profile changes
   useEffect(() => {
@@ -196,21 +208,21 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     pi05: 3000,
   };
 
-  // LLM base models for current plan (Plus = restricted list, Pro = full list)
+  // LLM base models for selected org's plan (Plus = restricted list, Pro = full list)
   const llmBaseModels = useMemo(() => {
-    if (userPlan === "Pro") return [...PRO_LLM_MODELS];
-    if (userPlan === "Plus") return [...PLUS_LLM_MODELS];
+    if (selectedOrgPlan === "Pro") return [...PRO_LLM_MODELS];
+    if (selectedOrgPlan === "Plus") return [...PLUS_LLM_MODELS];
     return [...PLUS_LLM_MODELS];
-  }, [userPlan]); // eslint-disable-line react-hooks/exhaustive-deps -- PLUS_LLM_MODELS, PRO_LLM_MODELS are stable
+  }, [selectedOrgPlan]); // eslint-disable-line react-hooks/exhaustive-deps -- PLUS_LLM_MODELS, PRO_LLM_MODELS are stable
 
   // Plus: only LLM. Pro: LLM + VLA.
-  const allowVLA = userPlan === "Pro";
+  const allowVLA = selectedOrgPlan === "Pro";
 
-  // Get plan-specific field configurations
+  // Get plan-specific field configurations (based on selected org's plan)
   const getPlanLimits = useCallback(() => {
-    const loraAdapterList = userPlan === "Pro" ? [4, 8, 16, 32, 64] : [4, 8];
+    const loraAdapterList = selectedOrgPlan === "Pro" ? [4, 8, 16, 32, 64] : [4, 8];
     const loraAlphasMatchR = loraAdapterList.map(String);
-    if (userPlan === "Pro") {
+    if (selectedOrgPlan === "Pro") {
       return {
         loraAdapters: loraAdapterList,
         maxEpochs: 3,
@@ -223,7 +235,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
         vlaMaxStepsByPolicy: VLA_MAX_STEPS_BY_POLICY,
       };
     }
-    if (userPlan === "Plus") {
+    if (selectedOrgPlan === "Plus") {
       return {
         loraAdapters: [4, 8],
         maxEpochs: 1,
@@ -247,7 +259,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       vlaBatchSizes: [] as number[],
       vlaMaxStepsByPolicy: {} as Record<string, number>,
     };
-  }, [userPlan]); // eslint-disable-line react-hooks/exhaustive-deps -- VLA_MAX_STEPS_BY_POLICY is stable
+  }, [selectedOrgPlan]); // eslint-disable-line react-hooks/exhaustive-deps -- VLA_MAX_STEPS_BY_POLICY is stable
 
   // Libraries
   const libraries = formData.type === "vla" ? ["transformers", "lerobot"] : ["transformers"];
@@ -300,13 +312,13 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     if (type !== "vla" && !formData.textField) return "Text field is required";
     
     if (formData.epochs && formData.epochs > limits.maxEpochs) {
-      return `Epochs cannot exceed ${limits.maxEpochs} for ${userPlan || "your"} plan`;
+      return `Epochs cannot exceed ${limits.maxEpochs} for ${selectedOrgPlan || "your"} plan`;
     }
     if (formData.steps && formData.steps > limits.maxSteps) {
-      return `Steps cannot exceed ${limits.maxSteps} for ${userPlan || "your"} plan`;
+      return `Steps cannot exceed ${limits.maxSteps} for ${selectedOrgPlan || "your"} plan`;
     }
     if (formData.datasetSize && formData.datasetSize > limits.maxDatasetSize) {
-      return `Dataset size cannot exceed ${limits.maxDatasetSize} for ${userPlan || "your"} plan`;
+      return `Dataset size cannot exceed ${limits.maxDatasetSize} for ${selectedOrgPlan || "your"} plan`;
     }
     if (formData.loraAdapters && !limits.loraAdapters.includes(formData.loraAdapters)) {
       return `LoRA adapters must be one of: ${limits.loraAdapters.join(", ")}`;
@@ -327,13 +339,13 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       return "Weights & Biases token is required when using W&B";
     }
     
-    if (userPlan === "Pro") {
+    if (selectedOrgPlan === "Pro") {
       if (formData.batchSize == null || formData.batchSize === undefined) return "Batch size is required for Pro plan";
       if (formData.gradientAccumulation == null || formData.gradientAccumulation === undefined) return "Gradient accumulation is required for Pro plan";
     }
     
     return null;
-  }, [formData, getPlanLimits, userPlan]);
+  }, [formData, getPlanLimits, selectedOrgPlan]);
 
   // Format API error with details for display
   const formatApiError = useCallback((data: { error?: string; message?: string; details?: Array<{ field?: string; message: string }> | Record<string, string> }) => {
@@ -380,7 +392,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       const accessToken = await getAccessTokenSilently();
 
       // Determine effective type (Plus plan is always LLM fine-tune)
-      const effectiveType: "finetune" | "vla" = userPlan === "Plus" ? "finetune" : (formData.type || "finetune");
+      const effectiveType: "finetune" | "vla" = selectedOrgPlan === "Plus" ? "finetune" : (formData.type || "finetune");
 
       // Build request body based on plan (Plus: LLM only)
       const requestBody: Record<string, unknown> = {
@@ -412,15 +424,15 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       }
 
       // Pro-only: LoRA alpha (lora_r)
-      if (userPlan === "Pro") {
+      if (selectedOrgPlan === "Pro") {
         const loraR = formData.loraAdapters ?? 4;
         requestBody.loraAlpha = String(loraR);
       }
       // Batch size and gradient accumulation: Pro uses form values; Plus uses fixed 2 and 4
-      if (userPlan === "Pro") {
+      if (selectedOrgPlan === "Pro") {
         requestBody.batchSize = formData.batchSize ?? 2;
         requestBody.gradientAccumulation = formData.gradientAccumulation ?? 4;
-      } else if (userPlan === "Plus") {
+      } else if (selectedOrgPlan === "Plus") {
         requestBody.batchSize = 2;
         requestBody.gradientAccumulation = 4;
       }
@@ -470,7 +482,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     } finally {
       setLoading(false);
     }
-  }, [formData, isFeatureDisabled, isAuthenticated, getAccessTokenSilently, validateForm, userPlan, formatApiError]);
+  }, [formData, isFeatureDisabled, isAuthenticated, getAccessTokenSilently, validateForm, selectedOrgPlan, formatApiError]);
 
   // Reset form
   const resetForm = useCallback(() => {
@@ -508,7 +520,8 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     evaluateResponse,
     evaluateFinetune,
     resetForm,
-    userPlan,
+    selectedOrgPlan,
+    hasAnyOrgWithPlan,
     profileLoading,
     allowVLA,
     organizationId,
