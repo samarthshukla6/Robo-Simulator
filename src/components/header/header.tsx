@@ -22,6 +22,7 @@ interface HeaderProps {
   onThemeChange: (theme: "light" | "dark") => void;
   activeSection: string;
   onSectionChange: (section: string) => void;
+  onLogoClick: () => void;
 }
 
 function getInitials(name: string | undefined | null): string {
@@ -33,7 +34,7 @@ function getInitials(name: string | undefined | null): string {
   return name.substring(0, 2).toUpperCase();
 }
 
-export function Header({ theme, onThemeChange, activeSection, onSectionChange }: HeaderProps) {
+export function Header({ theme, onThemeChange, activeSection, onSectionChange, onLogoClick }: HeaderProps) {
   const { user, isLoading, logout, isAuthenticated, loginWithRedirect } = useAuth0();
   const { profile, fetchProfile } = useProfile();
   const [authRedirecting, setAuthRedirecting] = useState<'login' | 'signup' | null>(null);
@@ -145,8 +146,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
           <button
             type="button"
             className={styles.headerLogo}
-            onClick={() => onSectionChange("home")}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+            onClick={onLogoClick}
             title="Go to home"
             aria-label="Go to home"
           >

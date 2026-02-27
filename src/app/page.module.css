@@ -1420,6 +1420,10 @@
 .headerLogo {
   display: flex;
   align-items: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
 }
 
 /* Desktop: full logo with name (header_logo.png) */

@@ -98,6 +98,10 @@ export default function Home() {
         onThemeChange={setTheme}
         activeSection={activeSection}
         onSectionChange={setActiveSection}
+        onLogoClick={() => {
+          handleResetChat();
+          setActiveSection("home");
+        }}
       />
       <div className={styles.mainContainer}>
         <main className={styles.content}>
