@@ -27,7 +27,7 @@ export function AuthLoginTrigger({ children, className, ...props }: AuthLoginTri
       className={className}
       onClick={handleClick}
       disabled={loading}
-      style={{ background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', padding: 0 }}
+      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
       {...props}
     >
       {children}

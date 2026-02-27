@@ -291,7 +291,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
               <button
                 type="button"
                 className={styles.headerLogin}
-                style={{ border: "none", cursor: "pointer", font: "inherit", background: "none" }}
+                style={{ border: "none", cursor: "pointer", background: "none" }}
                 onClick={async () => {
                   setAuthRedirecting("login");
                   removeSigningUpFlag();
@@ -304,7 +304,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
               <button
                 type="button"
                 className={styles.headerSignUp}
-                style={{ border: "none", cursor: "pointer", font: "inherit" }}
+                style={{ border: "none", cursor: "pointer" }}
                 onClick={async () => {
                   setAuthRedirecting("signup");
                   try {
