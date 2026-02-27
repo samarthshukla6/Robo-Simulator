@@ -113,11 +113,14 @@ export function FinetuneSection({
 
     const modelRequiredFields: (keyof FinetuneFormData)[] = formData.type === "vla" ? ["modelName", "policyType"] : ["baseModelName", "modelName", "modelSize"];
 
+    const basicRequired: (keyof FinetuneFormData)[] = formData.type === "vla" ? ["action", "type"] : ["action", "type", "library"];
+    const trainingRequired: (keyof FinetuneFormData)[] = formData.type === "vla" ? ["steps", "datasetSize"] : ["epochs", "steps", "loraAdapters", "datasetSize"];
+
     const baseSections: Section[] = [
       { 
         id: 'basic', 
         label: 'Type & Library', 
-        required: ['action', 'type', 'library'],
+        required: basicRequired,
         color: '#7c3aed'
       },
       { 
@@ -129,7 +132,7 @@ export function FinetuneSection({
       { 
         id: 'training', 
         label: 'Training Parameters', 
-        required: ['epochs', 'steps', 'loraAdapters', 'datasetSize'],
+        required: trainingRequired,
         color: '#10b981'
       },
       { 
@@ -454,19 +457,21 @@ export function FinetuneSection({
                 </p>
               )}
             </div>
-            <div className={styles.finetuneFormField}>
-              <label className={styles.finetuneFormLabel}>
-                Library
-                <HelpTooltip text="The library to use for fine-tuning. Automatically set based on type selection." />
-              </label>
-              {renderSmartInput(
-                "library",
-                formData.library || "transformers",
-                libraries,
-                isLibraryReadOnly,
-                (value) => updateField("library", value as string)
-              )}
-            </div>
+            {formData.type !== "vla" && (
+              <div className={styles.finetuneFormField}>
+                <label className={styles.finetuneFormLabel}>
+                  Library
+                  <HelpTooltip text="The library to use for fine-tuning. Automatically set based on type selection." />
+                </label>
+                {renderSmartInput(
+                  "library",
+                  formData.library || "transformers",
+                  libraries,
+                  isLibraryReadOnly,
+                  (value) => updateField("library", value as string)
+                )}
+              </div>
+            )}
           </div>
         );
       case 'model':
@@ -556,24 +561,26 @@ export function FinetuneSection({
         return (
           <>
             <div className={styles.finetuneFormRow}>
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>
-                  Epochs
-                  <HelpTooltip text="Number of complete passes through the training dataset. More epochs = better learning but longer training time." />
-                </label>
-                <select
-                  className={styles.finetuneFormSelect}
-                  value={formData.epochs || 1}
-                  onChange={(e) => updateField("epochs", parseInt(e.target.value))}
-                  disabled={isFormDisabled || loading}
-                >
-                  {epochsOptions.map((epoch) => (
-                    <option key={epoch} value={epoch}>
-                      {epoch}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {formData.type !== "vla" && (
+                <div className={styles.finetuneFormField}>
+                  <label className={styles.finetuneFormLabel}>
+                    Epochs
+                    <HelpTooltip text="Number of complete passes through the training dataset. More epochs = better learning but longer training time." />
+                  </label>
+                  <select
+                    className={styles.finetuneFormSelect}
+                    value={formData.epochs || 1}
+                    onChange={(e) => updateField("epochs", parseInt(e.target.value))}
+                    disabled={isFormDisabled || loading}
+                  >
+                    {epochsOptions.map((epoch) => (
+                      <option key={epoch} value={epoch}>
+                        {epoch}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <div className={styles.finetuneFormField}>
                 <label className={styles.finetuneFormLabel}>
                   Steps
@@ -594,25 +601,27 @@ export function FinetuneSection({
               </div>
             </div>
             <div className={selectedOrgPlan === "Pro" ? styles.finetuneFormRowLoraDataset : styles.finetuneFormRow}>
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>
-                  LoRA Adapters
-                  <HelpTooltip text="LoRA (Low-Rank Adaptation) adapters control the number of trainable parameters. More adapters = more capacity but slower training." />
-                </label>
-                <select
-                  className={styles.finetuneFormSelect}
-                  value={formData.loraAdapters || 4}
-                  onChange={(e) => updateField("loraAdapters", parseInt(e.target.value))}
-                  disabled={isFormDisabled || loading}
-                >
-                  {limits.loraAdapters.map((adapter: number) => (
-                    <option key={adapter} value={adapter}>
-                      {adapter}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              {selectedOrgPlan === "Pro" && (
+              {formData.type !== "vla" && (
+                <div className={styles.finetuneFormField}>
+                  <label className={styles.finetuneFormLabel}>
+                    LoRA Adapters
+                    <HelpTooltip text="LoRA (Low-Rank Adaptation) adapters control the number of trainable parameters. More adapters = more capacity but slower training." />
+                  </label>
+                  <select
+                    className={styles.finetuneFormSelect}
+                    value={formData.loraAdapters || 4}
+                    onChange={(e) => updateField("loraAdapters", parseInt(e.target.value))}
+                    disabled={isFormDisabled || loading}
+                  >
+                    {limits.loraAdapters.map((adapter: number) => (
+                      <option key={adapter} value={adapter}>
+                        {adapter}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              {formData.type !== "vla" && selectedOrgPlan === "Pro" && (
                 <div className={styles.finetuneFormFieldLoraAlpha}>
                   <label className={styles.finetuneFormLabel}>LoRA α</label>
                   <div className={styles.finetuneLoraAlphaValue} title="Same as LoRA Adapters (lora_r)">
@@ -654,19 +663,21 @@ export function FinetuneSection({
                     (value) => updateField("batchSize", parseInt(value as string))
                   )}
                 </div>
-                <div className={styles.finetuneFormField}>
-                  <label className={styles.finetuneFormLabel}>
-                    Gradient Accumulation
-                    <HelpTooltip text="Number of gradient accumulation steps. Allows effective larger batch sizes without increasing memory usage." />
-                  </label>
-                  {renderSmartInput(
-                    "gradientAccumulation",
-                    formData.gradientAccumulation ?? 4,
-                    limits.gradientAccumulations,
-                    isGradientAccumulationReadOnly,
-                    (value) => updateField("gradientAccumulation", parseInt(value as string))
-                  )}
-                </div>
+                {formData.type !== "vla" && (
+                  <div className={styles.finetuneFormField}>
+                    <label className={styles.finetuneFormLabel}>
+                      Gradient Accumulation
+                      <HelpTooltip text="Number of gradient accumulation steps. Allows effective larger batch sizes without increasing memory usage." />
+                    </label>
+                    {renderSmartInput(
+                      "gradientAccumulation",
+                      formData.gradientAccumulation ?? 4,
+                      limits.gradientAccumulations,
+                      isGradientAccumulationReadOnly,
+                      (value) => updateField("gradientAccumulation", parseInt(value as string))
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </>

@@ -328,21 +328,23 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       }
     }
 
-    if (!formData.library) return "Library is required";
+    if (type !== "vla" && !formData.library) return "Library is required";
     if (!formData.dataseturl) return "Dataset URL is required";
     if (type !== "vla" && !formData.textField) return "Text field is required";
     
-    if (formData.epochs && formData.epochs > limits.maxEpochs) {
-      return `Epochs cannot exceed ${limits.maxEpochs} for ${selectedOrgPlan || "your"} plan`;
+    if (type !== "vla") {
+      if (formData.epochs && formData.epochs > limits.maxEpochs) {
+        return `Epochs cannot exceed ${limits.maxEpochs} for ${selectedOrgPlan || "your"} plan`;
+      }
+      if (formData.loraAdapters && !limits.loraAdapters.includes(formData.loraAdapters)) {
+        return `LoRA adapters must be one of: ${limits.loraAdapters.join(", ")}`;
+      }
     }
     if (formData.steps && formData.steps > limits.maxSteps) {
       return `Steps cannot exceed ${limits.maxSteps} for ${selectedOrgPlan || "your"} plan`;
     }
     if (formData.datasetSize && formData.datasetSize > limits.maxDatasetSize) {
       return `Dataset size cannot exceed ${limits.maxDatasetSize} for ${selectedOrgPlan || "your"} plan`;
-    }
-    if (formData.loraAdapters && !limits.loraAdapters.includes(formData.loraAdapters)) {
-      return `LoRA adapters must be one of: ${limits.loraAdapters.join(", ")}`;
     }
     
     if (type === "vla" && !formData.policyType) {
@@ -362,7 +364,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     
     if (selectedOrgPlan === "Pro") {
       if (formData.batchSize == null || formData.batchSize === undefined) return "Batch size is required for Pro plan";
-      if (formData.gradientAccumulation == null || formData.gradientAccumulation === undefined) return "Gradient accumulation is required for Pro plan";
+      if (type !== "vla" && (formData.gradientAccumulation == null || formData.gradientAccumulation === undefined)) return "Gradient accumulation is required for Pro plan";
     }
     
     return null;
@@ -415,17 +417,14 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
       // Determine effective type (Plus plan is always LLM fine-tune)
       const effectiveType: "finetune" | "vla" = selectedOrgPlan === "Plus" ? "finetune" : (formData.type || "finetune");
 
-      // Build request body based on plan (Plus: LLM only)
+      // Build request body based on plan (Plus: LLM only). VLA must not include epochs, loraAdapters, library, gradientAccumulation.
       const requestBody: Record<string, unknown> = {
         action: formData.action,
         type: effectiveType,
         organizationId: formData.organizationId,
-        epochs: formData.epochs,
         steps: formData.steps,
-        loraAdapters: formData.loraAdapters,
         datasetSize: formData.datasetSize,
         modelName: formData.modelName,
-        library: formData.library,
         dataseturl: formData.dataseturl,
         hfToken: formData.hfToken || "",
         pushToHub: formData.pushToHub || false,
@@ -434,28 +433,32 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
         wandbTokenSecret: formData.wandbTokenSecret || "",
       };
 
-      // Only send baseModelName, modelSize, and textField for non-VLA fine-tunes
-      if (effectiveType !== "vla") {
+      if (effectiveType === "vla") {
+        // VLA: omit epochs, loraAdapters, library, gradientAccumulation, loraAlpha
+        if (selectedOrgPlan === "Pro") {
+          requestBody.batchSize = formData.batchSize ?? 2;
+        } else if (selectedOrgPlan === "Plus") {
+          requestBody.batchSize = 2;
+        }
+      } else {
+        // LLM fine-tune: include all fields
+        requestBody.epochs = formData.epochs;
+        requestBody.loraAdapters = formData.loraAdapters;
+        requestBody.library = formData.library;
         requestBody.baseModelName = formData.baseModelName;
         requestBody.modelSize =
           typeof formData.modelSize === "string"
             ? parseFloat(formData.modelSize) || 0
             : formData.modelSize || 0;
         requestBody.textField = "messages";
-      }
-
-      // Pro-only: LoRA alpha (lora_r)
-      if (selectedOrgPlan === "Pro") {
-        const loraR = formData.loraAdapters ?? 4;
-        requestBody.loraAlpha = String(loraR);
-      }
-      // Batch size and gradient accumulation: Pro uses form values; Plus uses fixed 2 and 4
-      if (selectedOrgPlan === "Pro") {
-        requestBody.batchSize = formData.batchSize ?? 2;
-        requestBody.gradientAccumulation = formData.gradientAccumulation ?? 4;
-      } else if (selectedOrgPlan === "Plus") {
-        requestBody.batchSize = 2;
-        requestBody.gradientAccumulation = 4;
+        if (selectedOrgPlan === "Pro") {
+          requestBody.loraAlpha = String(formData.loraAdapters ?? 4);
+          requestBody.batchSize = formData.batchSize ?? 2;
+          requestBody.gradientAccumulation = formData.gradientAccumulation ?? 4;
+        } else if (selectedOrgPlan === "Plus") {
+          requestBody.batchSize = 2;
+          requestBody.gradientAccumulation = 4;
+        }
       }
 
       // Add VLA-specific fields
