@@ -111,7 +111,7 @@ export function FinetuneSection({
       optional?: boolean;
     };
 
-    const modelRequiredFields: (keyof FinetuneFormData)[] = formData.type === "vla" ? ["modelName"] : ["baseModelName", "modelName", "modelSize"];
+    const modelRequiredFields: (keyof FinetuneFormData)[] = formData.type === "vla" ? ["modelName", "policyType"] : ["baseModelName", "modelName", "modelSize"];
 
     const baseSections: Section[] = [
       { 
@@ -139,16 +139,6 @@ export function FinetuneSection({
         color: '#f59e0b'
       },
     ];
-
-    // Only add VLA section if type is VLA
-    if (formData.type === 'vla') {
-      baseSections.push({
-        id: 'vla', 
-        label: 'VLA Policy', 
-        required: ['policyType'], 
-        color: '#8b5cf6'
-      });
-    }
 
     // Optional sections
     baseSections.push(
@@ -481,7 +471,7 @@ export function FinetuneSection({
         );
       case 'model':
         if (formData.type === "vla") {
-          // VLA: only require model name, no base model or size
+          // VLA: model name and policy type in same row (no base model or size)
           return (
             <div className={styles.finetuneFormRow}>
               <div className={styles.finetuneFormField}>
@@ -497,6 +487,25 @@ export function FinetuneSection({
                   placeholder="my-vla-policy"
                   disabled={isFormDisabled || loading}
                 />
+              </div>
+              <div className={styles.finetuneFormField}>
+                <label className={styles.finetuneFormLabel}>
+                  Policy Type
+                  <HelpTooltip text="Select the VLA policy type: ACT (Action Chunking Transformer), SmolVLA (Small Vision-Language-Action), or PI05 (Physical Intelligence)." />
+                </label>
+                <select
+                  className={styles.finetuneFormSelect}
+                  value={formData.policyType || ""}
+                  onChange={(e) => updateField("policyType", e.target.value)}
+                  disabled={isFormDisabled || loading}
+                >
+                  <option value="">Select policy type</option>
+                  {vlaPolicyTypes.map((policy) => (
+                    <option key={policy} value={policy}>
+                      {policy}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
           );
@@ -697,30 +706,6 @@ export function FinetuneSection({
             )}
           </div>
         );
-      case 'vla':
-        return (
-          <div className={styles.finetuneFormRow}>
-            <div className={`${styles.finetuneFormField} ${styles.finetuneFormFieldFull}`}>
-              <label className={styles.finetuneFormLabel}>
-                Policy Type
-                <HelpTooltip text="Select the VLA policy type: ACT (Action Chunking Transformer), SmolVLA (Small Vision-Language-Action), or PI05 (Physical Intelligence)." />
-              </label>
-              <select
-                className={styles.finetuneFormSelect}
-                value={formData.policyType || ""}
-                onChange={(e) => updateField("policyType", e.target.value)}
-                disabled={isFormDisabled || loading}
-              >
-                <option value="">Select policy type</option>
-                {vlaPolicyTypes.map((policy) => (
-                  <option key={policy} value={policy}>
-                    {policy}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        );
       case 'hf':
         return (
           <>
@@ -819,7 +804,6 @@ export function FinetuneSection({
       'model': 'Choose your base model, assign a unique name, and specify the model size. The base model provides the foundation for fine-tuning, while the name helps identify your custom model.',
       'training': 'Configure training parameters that control how your model learns. Epochs determine training cycles, steps control iterations, LoRA adapters manage trainable parameters, and dataset size affects learning quality.',
       'dataset': 'Provide a URL to your training dataset or the Hugging Face identifier (org-name/dataset-name). The dataset contains the examples your model will learn from during fine-tuning.',
-      'vla': 'Select the VLA policy type that defines how your vision-language-action model processes and responds to inputs. Different policies are optimized for different robotics applications.',
       'hf': 'Optional: Upload your fine-tuned model to HuggingFace Hub for easy sharing and deployment. This allows others to access and use your model.',
       'wandb': 'Optional: Enable Weights & Biases integration to track training metrics, visualize performance, and monitor your fine-tuning progress in real-time.'
     };
@@ -1223,15 +1207,6 @@ export function FinetuneSection({
                                     <path d="M16 13H8" />
                                     <path d="M16 17H8" />
                                     <path d="M10 9H8" />
-                                  </svg>
-                                )}
-                                {section.id === "vla" && (
-                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-                                    <path d="M8 21h8" />
-                                    <path d="M12 17v4" />
-                                    <circle cx="6" cy="8" r="1" />
-                                    <circle cx="18" cy="8" r="1" />
                                   </svg>
                                 )}
                                 {section.id === "hf" && (

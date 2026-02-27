@@ -162,6 +162,14 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     }));
   }, [selectedOrgId, selectedOrgPlan]);
 
+  // Keep library in sync with type: LLM → transformers, VLA → lerobot (no mix-and-match)
+  useEffect(() => {
+    const expectedLibrary = formData.type === "vla" ? "lerobot" : "transformers";
+    if (formData.library !== expectedLibrary) {
+      setFormData(prev => ({ ...prev, library: expectedLibrary }));
+    }
+  }, [formData.type, formData.library]);
+
   // Canonical LLM base models and their sizes (in billions of parameters)
   const MODEL_SIZE_BY_BASE_MODEL: Record<string, number> = {
     "google/gemma-3-270m-it": 0.27,
@@ -274,8 +282,8 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     };
   }, [selectedOrgPlan]); // eslint-disable-line react-hooks/exhaustive-deps -- VLA_MAX_STEPS_BY_POLICY is stable
 
-  // Libraries
-  const libraries = formData.type === "vla" ? ["transformers", "lerobot"] : ["transformers"];
+  // Libraries: one per type — LLM → transformers, VLA → lerobot (UI shows as immutable)
+  const libraries = formData.type === "vla" ? ["lerobot"] : ["transformers"];
 
   // Update form field
   const updateField = useCallback(
