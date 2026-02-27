@@ -8,7 +8,6 @@ import { useProfile } from "@/hooks/useProfile";
 import { removeSigningUpFlag } from "@/lib/utils/storage";
 import { ThemeToggle } from "../theme-toggle";
 import { ProfileModal } from "../profile/profile-modal";
-import styles from "../../app/page.module.css";
 
 const navSections = [
   { id: "chat", label: "Chat (text)" },
@@ -34,6 +33,85 @@ function getInitials(name: string | undefined | null): string {
   return name.substring(0, 2).toUpperCase();
 }
 
+const headerCls =
+  "font-aspekta sticky top-5 z-100 flex items-center justify-between py-2.5 px-[18px] bg-panel border border-border rounded-16 backdrop-blur-custom mx-auto mb-5 max-w-[1200px] w-[calc(100%-40px)] shadow-custom " +
+  "max-md:py-2 max-md:px-3 max-md:w-[calc(100%-20px)] max-md:top-2.5 max-md:flex-nowrap max-md:gap-2 max-md:min-h-0 " +
+  "max-[480px]:py-1.5 max-[480px]:px-2.5 max-[480px]:w-[calc(100%-16px)] max-[480px]:top-2 max-[480px]:flex-nowrap max-[480px]:overflow-hidden";
+const headerLeftCls =
+  "flex items-center gap-3 flex-1 max-md:min-w-0 max-md:gap-2 max-[480px]:overflow-hidden";
+const headerLogoCls =
+  "flex items-center bg-transparent border-0 cursor-pointer p-0 max-md:min-w-0 max-[480px]:flex-1";
+const headerLogoImgDesktopCls =
+  "h-8 w-auto object-contain block max-[480px]:hidden";
+const headerLogoImgMobileCls =
+  "hidden w-7 h-7 rounded-8 object-cover max-[480px]:block max-[480px]:shrink-0";
+const headerNavCls =
+  "flex items-center gap-2 ml-6 max-md:ml-2 max-md:gap-1 max-md:min-w-0 max-[480px]:ml-1 max-[480px]:shrink-0 max-[480px]:gap-0.5";
+const headerNavButtonBase =
+  "font-aspekta flex items-center gap-[5px] py-1.5 px-3 rounded-10 border border-border bg-panel-strong text-text-primary text-13 font-medium tracking-[-0.2px] cursor-pointer transition-all duration-200 ease relative whitespace-nowrap shadow-header-btn touch-manipulation " +
+  "hover:bg-panel hover:border-accent hover:text-accent hover:shadow-[0_2px_8px_rgba(124,58,237,0.15)] active:scale-[0.98] " +
+  "[.theme-light_&]:bg-panel-strong [.theme-light_&]:border-border [.theme-light_&]:text-text-primary [.theme-light_&]:shadow-header-btn " +
+  "[.theme-light_&]:hover:border-accent [.theme-light_&]:hover:text-accent " +
+  "max-md:py-1 max-md:px-1.5 max-md:min-w-8 max-md:min-h-8 max-md:justify-center max-md:gap-0";
+const headerNavButtonOpenCls =
+  "bg-[linear-gradient(135deg,rgba(124,58,237,0.12),rgba(34,211,238,0.08))] border-accent text-accent shadow-[0_2px_8px_rgba(124,58,237,0.2)] " +
+  "hover:bg-[linear-gradient(135deg,rgba(124,58,237,0.18),rgba(34,211,238,0.12))] " +
+  "[.theme-light_&]:bg-[linear-gradient(135deg,rgba(124,58,237,0.1),rgba(34,211,238,0.06))] [.theme-light_&]:border-accent [.theme-light_&]:text-accent";
+const headerNavIconCls =
+  "hidden text-14 leading-none opacity-90 max-md:flex max-md:items-center max-md:justify-center max-md:text-16 [&_svg]:max-md:w-[18px] [&_svg]:max-md:h-[18px]";
+const headerNavLabelCls =
+  "font-aspekta font-medium tracking-[-0.2px] max-md:hidden";
+const headerNavArrowCls =
+  "w-2.5 h-2.5 transition-[transform_0.2s_ease] shrink-0 opacity-90";
+const headerNavArrowOpenCls = "rotate-180";
+const headerSectionsDropdownCls = "relative";
+const headerSectionsDropdownMenuCls =
+  "font-aspekta rounded-xl border border-border backdrop-blur-[20px] shadow-dropdown overflow-hidden z-10000 min-w-[200px] " +
+  "bg-[rgba(16,24,40,0.95)] [.theme-light_&]:bg-[rgba(255,255,255,0.95)] " +
+  "max-md:left-auto max-md:right-0 max-md:min-w-[180px]";
+const headerSectionsDropdownOptionBase =
+  "font-aspekta flex items-center gap-2.5 w-full py-2.5 px-3.5 border-0 bg-transparent text-text-primary text-13 text-left cursor-pointer transition-all duration-150 ease " +
+  "hover:bg-panel";
+const headerSectionsDropdownOptionActiveCls =
+  "bg-[linear-gradient(120deg,rgba(124,58,237,0.15),rgba(34,211,238,0.1))] text-accent font-medium";
+const headerSectionsDropdownLabelCls = "font-aspekta flex-1";
+const headerRightCls =
+  "flex items-center gap-3 max-md:gap-1.5 max-md:shrink-0 max-[480px]:gap-1";
+const headerLoadingCls = "font-aspekta text-text-secondary text-14";
+const headerUserCls = "flex items-center gap-2.5 max-md:gap-1.5";
+const headerAvatarBase =
+  "w-8 h-8 rounded-full overflow-hidden bg-panel-strong flex items-center justify-center transition-all duration-200 ease border-2 border-transparent " +
+  "hover:border-accent hover:scale-105 hover:shadow-[0_0_8px_rgba(124,58,237,0.3)] active:scale-[0.98] " +
+  "max-md:w-7 max-md:h-7";
+const headerAvatarWithInitialsCls =
+  "bg-[linear-gradient(135deg,var(--accent)_0%,var(--accent-2)_100%)]";
+const avatarImageCls = "w-full h-full object-cover";
+const avatarInitialsCls = "text-12 font-semibold text-white";
+const headerSignOutCls =
+  "flex items-center p-1.5 rounded-md text-text-secondary transition-all duration-200 ease hover:bg-panel-strong hover:text-text-primary " +
+  "max-md:p-1 [&_svg]:max-md:w-3.5 [&_svg]:max-md:h-3.5";
+const headerAuthCls = "flex items-center gap-2 max-md:gap-1.5 max-[480px]:gap-1";
+const headerLoginCls =
+  "font-aspekta py-2 px-4 rounded-8 text-text-primary text-14 transition-all duration-200 ease hover:bg-panel-strong " +
+  "max-md:py-1.5 max-md:px-3 max-md:text-12 max-[480px]:py-1.5 max-[480px]:px-2.5 max-[480px]:text-11";
+const headerSignUpCls =
+  "font-aspekta py-2 px-4 rounded-8 bg-accent text-bg text-14 font-medium transition-all duration-200 ease hover:opacity-90 hover:-translate-y-px " +
+  "max-md:py-1.5 max-md:px-3 max-md:text-12 max-[480px]:py-1.5 max-[480px]:px-2.5 max-[480px]:text-11";
+const headerFinetuneButtonBase =
+  "font-aspekta flex items-center gap-[5px] py-1.5 px-3 rounded-10 border border-border bg-panel-strong text-text-primary text-13 font-medium tracking-[-0.2px] cursor-pointer transition-all duration-200 ease relative whitespace-nowrap shadow-header-btn touch-manipulation " +
+  "hover:bg-panel hover:border-accent hover:text-accent hover:shadow-[0_2px_8px_rgba(124,58,237,0.15)] active:scale-[0.98] " +
+  "[.theme-light_&]:bg-panel-strong [.theme-light_&]:border-border [.theme-light_&]:text-text-primary [.theme-light_&]:shadow-header-btn " +
+  "[.theme-light_&]:hover:border-accent [.theme-light_&]:hover:text-accent " +
+  "max-md:py-1 max-md:px-1.5 max-md:min-w-8 max-md:min-h-8 max-md:justify-center max-md:gap-0";
+const headerFinetuneButtonActiveCls =
+  "bg-[linear-gradient(135deg,rgba(124,58,237,0.12),rgba(34,211,238,0.08))] border-accent text-accent shadow-[0_2px_8px_rgba(124,58,237,0.2)] " +
+  "hover:bg-[linear-gradient(135deg,rgba(124,58,237,0.18),rgba(34,211,238,0.12))] " +
+  "[.theme-light_&]:bg-[linear-gradient(135deg,rgba(124,58,237,0.1),rgba(34,211,238,0.06))] [.theme-light_&]:border-accent [.theme-light_&]:text-accent";
+const headerFinetuneIconCls =
+  "hidden text-14 leading-none opacity-90 max-md:flex max-md:items-center max-md:justify-center max-md:text-16 [&_svg]:max-md:w-[18px] [&_svg]:max-md:h-[18px]";
+const headerFinetuneLabelCls =
+  "font-aspekta font-medium tracking-[-0.2px] max-md:hidden";
+
 export function Header({ theme, onThemeChange, activeSection, onSectionChange, onLogoClick }: HeaderProps) {
   const { user, isLoading, logout, isAuthenticated, loginWithRedirect } = useAuth0();
   const { profile, fetchProfile } = useProfile();
@@ -45,7 +123,6 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange, o
   const [imageError, setImageError] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
 
-  // Fetch profile when authenticated
   useEffect(() => {
     if (isAuthenticated && !profile) {
       fetchProfile();
@@ -117,7 +194,6 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange, o
     setSectionsDropdownOpen((prev) => !prev);
   };
 
-  // pointerdown fires immediately on mobile (no 300ms tap delay); preventDefault blocks duplicate click
   const handleSectionsPointerDown = (e: React.PointerEvent) => {
     e.preventDefault();
     lastToggleRef.current = Date.now();
@@ -125,7 +201,6 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange, o
   };
 
   const handleSectionsClick = (e: React.MouseEvent) => {
-    // Skip if pointerdown already handled (avoids double toggle when both fire)
     if (Date.now() - lastToggleRef.current < 100) {
       e.preventDefault();
       return;
@@ -133,7 +208,6 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange, o
     handleSectionsToggle();
   };
 
-  // Reset image error when user changes
   useEffect(() => {
     setImageError(false);
   }, [user?.picture]);
@@ -141,31 +215,31 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange, o
   return (
     <>
       <ProfileModal isOpen={profileModalOpen} onClose={() => setProfileModalOpen(false)} theme={theme} />
-      <header className={styles.header}>
-        <div className={styles.headerLeft}>
+      <header className={headerCls}>
+        <div className={headerLeftCls}>
           <button
             type="button"
-            className={styles.headerLogo}
+            className={headerLogoCls}
             onClick={onLogoClick}
             title="Go to home"
             aria-label="Go to home"
           >
-            <Image src={theme === "light" ? "/header_logo_light.png" : "/header_logo.png"} alt="Solo Studio" width={140} height={32} className={styles.headerLogoImgDesktop} />
-            <Image src="/logo.png" alt="Solo Studio" width={32} height={32} className={styles.headerLogoImgMobile} />
+            <Image src={theme === "light" ? "/header_logo_light.png" : "/header_logo.png"} alt="Solo Studio" width={140} height={32} className={headerLogoImgDesktopCls} />
+            <Image src="/logo.png" alt="Solo Studio" width={32} height={32} className={headerLogoImgMobileCls} />
           </button>
-          <div className={styles.headerNav}>
-            <div className={styles.headerSectionsDropdown}>
+          <div className={headerNavCls}>
+            <div className={headerSectionsDropdownCls}>
               <button
                 ref={sectionsButtonRef}
                 type="button"
-                className={`${styles.headerNavButton} ${sectionsDropdownOpen ? styles.headerNavButtonOpen : ""}`}
+                className={`${headerNavButtonBase} ${sectionsDropdownOpen ? headerNavButtonOpenCls : ""}`}
                 onClick={handleSectionsClick}
                 onPointerDown={handleSectionsPointerDown}
                 title="Switch section"
                 aria-expanded={sectionsDropdownOpen}
                 aria-haspopup="listbox"
               >
-                <span className={styles.headerNavIcon} aria-hidden>
+                <span className={headerNavIconCls} aria-hidden>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <rect x="3" y="3" width="7" height="7" rx="1" />
                     <rect x="14" y="3" width="7" height="7" rx="1" />
@@ -173,7 +247,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange, o
                     <rect x="14" y="14" width="7" height="7" rx="1" />
                   </svg>
                 </span>
-                <span className={styles.headerNavLabel}>Playground</span>
+                <span className={headerNavLabelCls}>Playground</span>
                 <svg
                   width="12"
                   height="12"
@@ -181,7 +255,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange, o
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
-                  className={`${styles.headerNavArrow} ${sectionsDropdownOpen ? styles.headerNavArrowOpen : ""}`}
+                  className={`${headerNavArrowCls} ${sectionsDropdownOpen ? headerNavArrowOpenCls : ""}`}
                 >
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
@@ -192,30 +266,29 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange, o
                 createPortal(
                   <div
                     ref={sectionsDropdownRef}
-                    className={styles.headerSectionsDropdownMenu}
+                    className={headerSectionsDropdownMenuCls}
                     style={{
                       position: "fixed",
                       top: dropdownPosition.top,
                       left: dropdownPosition.right !== undefined ? "auto" : dropdownPosition.left,
                       right: dropdownPosition.right ?? "auto",
                       minWidth: dropdownPosition.width,
-                      zIndex: 99999,
+                      zIndex: 10000,
                     }}
                   >
                     {navSections.map((section) => (
                       <button
                         key={section.id}
                         type="button"
-                        className={`${styles.headerSectionsDropdownOption} ${
-                          activeSection === section.id ? styles.headerSectionsDropdownOptionActive : ""
+                        className={`${headerSectionsDropdownOptionBase} ${
+                          activeSection === section.id ? headerSectionsDropdownOptionActiveCls : ""
                         }`}
                         onClick={() => {
                           onSectionChange(section.id === "chat" ? "home" : section.id);
                           setSectionsDropdownOpen(false);
                         }}
                       >
-                        
-                        <span className={styles.headerSectionsDropdownLabel}>{section.label}</span>
+                        <span className={headerSectionsDropdownLabelCls}>{section.label}</span>
                       </button>
                     ))}
                   </div>,
@@ -224,11 +297,11 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange, o
             </div>
             <button
               type="button"
-              className={`${styles.headerFinetuneButton} ${activeSection === "finetune" ? styles.headerFinetuneButtonActive : ""}`}
+              className={`${headerFinetuneButtonBase} ${activeSection === "finetune" ? headerFinetuneButtonActiveCls : ""}`}
               onClick={() => onSectionChange("finetune")}
               title="Fine-tune"
             >
-              <span className={styles.headerFinetuneIcon} aria-hidden>
+              <span className={headerFinetuneIconCls} aria-hidden>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="4" y1="21" x2="4" y2="14" />
                   <line x1="4" y1="10" x2="4" y2="3" />
@@ -241,20 +314,20 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange, o
                   <line x1="17" y1="16" x2="23" y2="16" />
                 </svg>
               </span>
-              <span className={styles.headerFinetuneLabel}>Fine-tune</span>
+              <span className={headerFinetuneLabelCls}>Fine-tune</span>
             </button>
           </div>
         </div>
 
-        <div className={styles.headerRight}>
+        <div className={headerRightCls}>
           {isLoading ? (
-            <div className={styles.headerLoading}>Loading...</div>
+            <div className={headerLoadingCls}>Loading...</div>
           ) : user ? (
-            <div className={styles.headerUser}>
+            <div className={headerUserCls}>
               <button
                 type="button"
                 onClick={() => setProfileModalOpen(true)}
-                className={`${styles.headerAvatar} ${!user.picture || imageError ? styles.headerAvatarWithInitials : ""}`}
+                className={`${headerAvatarBase} ${!user.picture || imageError ? headerAvatarWithInitialsCls : ""}`}
                 style={{ border: 'none', cursor: 'pointer', padding: 0 }}
                 title="View profile"
                 aria-label="View profile"
@@ -265,17 +338,17 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange, o
                     alt={user.name || "User"}
                     width={28}
                     height={28}
-                    className={styles.avatarImage}
+                    className={avatarImageCls}
                     onError={() => setImageError(true)}
                   />
                 ) : (
-                  <span className={styles.avatarInitials}>{getInitials(profile?.name || user.name || user.email)}</span>
+                  <span className={avatarInitialsCls}>{getInitials(profile?.name || user.name || user.email)}</span>
                 )}
               </button>
               <button
                 type="button"
                 onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}
-                className={styles.headerSignOut}
+                className={headerSignOutCls}
                 title="Sign out"
                 style={{ background: 'none', border: 'none', cursor: 'pointer' }}
               >
@@ -287,10 +360,10 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange, o
               </button>
             </div>
           ) : (
-            <div className={styles.headerAuth}>
+            <div className={headerAuthCls}>
               <button
                 type="button"
-                className={styles.headerLogin}
+                className={headerLoginCls}
                 style={{ border: "none", cursor: "pointer", background: "none" }}
                 onClick={async () => {
                   setAuthRedirecting("login");
@@ -303,7 +376,7 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange, o
               </button>
               <button
                 type="button"
-                className={styles.headerSignUp}
+                className={headerSignUpCls}
                 style={{ border: "none", cursor: "pointer" }}
                 onClick={async () => {
                   setAuthRedirecting("signup");
@@ -332,4 +405,3 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange, o
     </>
   );
 }
-

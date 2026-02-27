@@ -9,7 +9,37 @@ import { Welcome } from "../hero/welcome";
 import { SectionToggle } from "../section-toggle";
 import { ModelSelector } from "../model-selector";
 import { PlusIcon, StopIcon, LoadingIcon, SendIcon } from "../icons";
-import styles from "../../app/page.module.css";
+
+const chatSectionCls =
+  "flex flex-col h-[calc(100vh-140px)] max-w-[1200px] mx-auto w-full relative overflow-hidden";
+const chatWelcomeCls =
+  "flex-1 flex items-center justify-center py-10 px-5 min-h-0 max-md:py-5 max-md:px-4";
+const chatHeaderCls =
+  "flex items-center py-3 mb-4 shrink-0";
+const newChatButtonCls =
+  "flex items-center gap-2 py-2 px-4 rounded-8 border border-border bg-panel-strong text-text-primary text-14 cursor-pointer transition-all duration-200 ease hover:bg-panel hover:border-accent";
+const chatInputContainerCls =
+  "sticky bottom-0 left-0 right-0 py-5 bg-transparent mt-0 transition-all duration-[0.4s] ease-[cubic-bezier(0.4,0,0.2,1)] z-10 border-t-0 flex-shrink-0";
+const chatInputWrapperCls =
+  "max-w-[1200px] mx-auto w-full";
+const chatInputInnerCls =
+  "font-aspekta relative rounded-16 border border-border bg-panel shadow-[0_2px_12px_rgba(0,0,0,0.1)] overflow-hidden transition-all duration-200 ease p-0 focus-within:shadow-[0_2px_12px_rgba(0,0,0,0.15)] focus-within:border-accent";
+const chatInputGreetingCls =
+  "font-aspekta absolute top-[18px] left-6 pointer-events-none text-15 text-text-secondary z-[1] transition-opacity duration-200 ease";
+const chatInputGreetingHighlightCls =
+  "bg-gradient-to-br from-accent to-accent-2 bg-clip-text text-transparent";
+const chatInputCls =
+  "font-aspekta w-full min-h-[60px] max-h-[300px] pt-[18px] px-6 pb-2 border-0 bg-transparent text-text-primary text-15 resize-none relative z-[2] overflow-y-auto transition-all duration-200 ease focus:outline-none";
+const chatInputBottomBarCls =
+  "flex items-center justify-between py-2 px-3 border-t border-border bg-transparent max-md:flex-wrap max-md:gap-2";
+const chatInputLeftActionsCls =
+  "flex items-center gap-1.5 max-md:w-full max-md:justify-between";
+const chatInputRightActionsCls =
+  "flex items-center gap-1.5 max-md:w-full max-md:justify-between";
+const chatSendButtonCls =
+  "w-8 h-8 rounded-8 border-0 bg-accent text-white flex items-center justify-center cursor-pointer transition-all duration-200 ease shrink-0 hover:enabled:bg-accent-2 hover:enabled:scale-105 disabled:opacity-50 disabled:cursor-not-allowed";
+const chatStopButtonCls =
+  "w-8 h-8 rounded-8 border border-border bg-transparent text-text-secondary flex items-center justify-center cursor-pointer transition-all duration-200 ease shrink-0 hover:bg-panel-strong hover:text-text-primary";
 
 interface ChatSectionProps {
   messages: ChatMessage[];
@@ -83,18 +113,18 @@ export function ChatSection({
   const showWelcome = messages.length === 0 && !pending;
 
   return (
-    <div className={styles.chatSection}>
+    <div className={chatSectionCls}>
       {showWelcome && (
-        <div className={styles.chatWelcome}>
+        <div className={chatWelcomeCls}>
           <Welcome />
         </div>
       )}
       
       {messages.length > 0 && (
-        <div className={styles.chatHeader}>
+        <div className={chatHeaderCls}>
           <button
             type="button"
-            className={styles.newChatButton}
+            className={newChatButtonCls}
             onClick={onReset}
             title="New chat"
           >
@@ -113,16 +143,16 @@ export function ChatSection({
         modelProgress={modelProgress}
       />
 
-      <div className={`${styles.chatInputContainer} ${messages.length === 0 && !pending ? styles.centered : ""}`}>
-        <div className={styles.chatInputWrapper}>
-          <div className={styles.chatInputInner}>
+      <div className={chatInputContainerCls}>
+        <div className={chatInputWrapperCls}>
+          <div className={chatInputInnerCls}>
             {!isFeatureDisabled && firstName && !input && (
-              <label className={styles.chatInputGreeting}>
-                <span className={styles.chatInputGreetingHighlight}>Hello {firstName}</span>, How can I help you today?
+              <label className={chatInputGreetingCls}>
+                <span className={chatInputGreetingHighlightCls}>Hello {firstName}</span>, How can I help you today?
               </label>
             )}
             <textarea
-              className={styles.chatInput}
+              className={chatInputCls}
               value={input}
               onChange={(e) => onInputChange(e.target.value)}
               placeholder={isFeatureDisabled ? "Please login to continue..." : (!firstName ? "How can I help you today?" : "")}
@@ -130,11 +160,11 @@ export function ChatSection({
               onKeyDown={handleEnterSend}
               rows={1}
             />
-            <div className={styles.chatInputBottomBar}>
-              <div className={styles.chatInputLeftActions}>
+            <div className={chatInputBottomBarCls}>
+              <div className={chatInputLeftActionsCls}>
                 <SectionToggle activeSection={activeSection} onSectionChange={onSectionChange} />
               </div>
-              <div className={styles.chatInputRightActions}>
+              <div className={chatInputRightActionsCls}>
                 <ModelSelector
                   modelId={modelId}
                   onModelChange={onModelChange}
@@ -144,7 +174,7 @@ export function ChatSection({
                 {pending && (
                   <button
                     type="button"
-                    className={styles.chatStopButton}
+                    className={chatStopButtonCls}
                     onClick={onStop}
                     title="Stop generation"
                   >
@@ -153,7 +183,7 @@ export function ChatSection({
                 )}
                 <button
                   type="button"
-                  className={styles.chatSendButton}
+                  className={chatSendButtonCls}
                   onClick={onSend}
                   disabled={pending || !input.trim() || isFeatureDisabled}
                   title="Send message"

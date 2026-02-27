@@ -12,7 +12,6 @@ import { EmbeddingsSection } from "@/components/sections/embeddings-section";
 import { FinetuneSection } from "@/components/sections/finetune-section";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { useApp } from "@/hooks/useApp";
-import styles from "./page.module.css";
 
 const SECTION_TITLES: Record<string, string> = {
   home: "Solo Studio - Physical AI Playground",
@@ -57,6 +56,14 @@ export default function Home() {
     document.title = title;
   }, [activeSection]);
 
+  // Sync theme to html and body so portaled dropdowns get [.theme-light_&] and first-paint script stays in sync
+  useEffect(() => {
+    document.documentElement.classList.toggle("theme-light", theme === "light");
+    document.documentElement.classList.toggle("theme-dark", theme === "dark");
+    document.body.classList.toggle("theme-light", theme === "light");
+    document.body.classList.toggle("theme-dark", theme === "dark");
+  }, [theme]);
+
   // Scroll to top when switching to home section to maintain consistent position
   useEffect(() => {
     if (activeSection === "home" && chat.messages.length === 0) {
@@ -69,8 +76,12 @@ export default function Home() {
   // Show chat section when on home with messages
   const showChat = activeSection === "home" && chat.messages.length > 0;
 
+  const pageBgClass =
+    theme === "light"
+      ? "bg-[radial-gradient(circle_at_10%_20%,rgba(124,58,237,0.12),transparent_30%),radial-gradient(circle_at_80%_0%,rgba(34,211,238,0.12),transparent_32%),linear-gradient(145deg,#f6f8ff_0%,#e9edff_40%,#f6f8ff_100%)]"
+      : "bg-[radial-gradient(circle_at_10%_20%,rgba(124,58,237,0.2),transparent_30%),radial-gradient(circle_at_80%_0%,rgba(34,211,238,0.18),transparent_32%),linear-gradient(145deg,#05080f_0%,#0a1223_40%,#05080f_100%)]";
   return (
-    <div className={`${styles.page} ${styles[theme]}`}>
+    <div className={`page ${theme} ${theme === "light" ? "theme-light" : "theme-dark"} min-h-screen text-text-primary font-aspekta p-0 transition-[background_0.3s_ease,color_0.3s_ease] ${pageBgClass}`}>
       {auth.showOnboardingNotification && (
         <Notification
           message="Check the link on email to complete onboarding to access all features"
@@ -103,8 +114,8 @@ export default function Home() {
           setActiveSection("home");
         }}
       />
-      <div className={styles.mainContainer}>
-        <main className={styles.content}>
+      <div className="flex relative items-stretch min-h-[calc(100vh-80px)] max-lg:min-h-[calc(100vh-100px)]">
+        <main className="flex-1 p-6 w-full max-w-full min-h-0 relative flex flex-col items-stretch justify-start overflow-x-hidden gap-4.5 max-lg:p-4">
           {showHero && (
             <Welcome 
               onNavigateToSection={setActiveSection}

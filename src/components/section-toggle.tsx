@@ -2,7 +2,20 @@
 
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
-import styles from "../app/page.module.css";
+
+const sectionToggleCls = "relative";
+const sectionToggleButtonCls =
+  "font-aspekta flex items-center gap-1.5 py-1.5 px-2.5 rounded-8 border border-transparent bg-transparent text-text-secondary text-12 cursor-pointer transition-all duration-200 ease hover:bg-panel-strong hover:text-text-primary";
+const sectionToggleLabelCls = "font-medium";
+const sectionToggleArrowCls = "w-2.5 h-2.5 transition-[transform_0.2s_ease]";
+const sectionToggleArrowOpenCls = "rotate-180";
+const sectionToggleDropdownCls =
+  "font-aspekta absolute bottom-full left-0 mb-2 min-w-[200px] rounded-xl border border-border bg-[rgba(16,24,40,0.95)] backdrop-blur-[20px] shadow-dropdown overflow-hidden z-10000 [.theme-light_&]:bg-[rgba(255,255,255,0.95)] [.theme-light_&]:shadow-[0_8px_24px_rgba(15,23,42,0.15)] max-md:left-auto max-md:right-0";
+const sectionToggleOptionCls =
+  "font-aspekta flex items-center gap-2.5 w-full py-2.5 px-3.5 border-0 bg-transparent text-text-primary text-13 font-medium text-left cursor-pointer transition-all duration-150 ease hover:bg-white/10 [.theme-light_&]:hover:bg-[rgba(15,23,42,0.08)]";
+const sectionToggleOptionActiveCls =
+  "bg-[linear-gradient(120deg,rgba(124,58,237,0.15),rgba(34,211,238,0.1))] text-accent font-semibold opacity-100 [.theme-light_&]:bg-[linear-gradient(120deg,rgba(107,33,168,0.12),rgba(8,145,178,0.08))] [.theme-light_&]:text-accent";
+const sectionToggleOptionLabelCls = "flex-1";
 
 const navSections = [
   { id: "chat", label: "Chat (text)"},
@@ -74,7 +87,7 @@ export function SectionToggle({ activeSection, onSectionChange }: SectionToggleP
   const dropdownContent = isOpen && dropdownPosition ? (
     <div
       ref={dropdownRef}
-      className={styles.sectionToggleDropdown}
+      className={sectionToggleDropdownCls}
       style={{
         position: "fixed",
         top: `${dropdownPosition.top}px`,
@@ -89,16 +102,15 @@ export function SectionToggle({ activeSection, onSectionChange }: SectionToggleP
         <button
           key={section.id}
           type="button"
-          className={`${styles.sectionToggleOption} ${
-            activeSection === section.id ? styles.sectionToggleOptionActive : ""
+          className={`${sectionToggleOptionCls} ${
+            activeSection === section.id ? sectionToggleOptionActiveCls : ""
           }`}
           onClick={() => {
             onSectionChange(section.id === "chat" ? "home" : section.id);
             setIsOpen(false);
           }}
         >
-          
-          <span className={styles.sectionToggleOptionLabel}>{section.label}</span>
+          <span className={sectionToggleOptionLabelCls}>{section.label}</span>
         </button>
       ))}
     </div>
@@ -121,16 +133,15 @@ export function SectionToggle({ activeSection, onSectionChange }: SectionToggleP
   };
 
   return (
-    <div className={styles.sectionToggle}>
+    <div className={sectionToggleCls}>
       <button
         ref={buttonRef}
         type="button"
-        className={styles.sectionToggleButton}
+        className={sectionToggleButtonCls}
         onClick={handleToggle}
         title="Switch section"
       >
-        
-        <span className={styles.sectionToggleLabel}>{currentSection.label}</span>
+        <span className={sectionToggleLabelCls}>{currentSection.label}</span>
         <svg
           width="12"
           height="12"
@@ -138,7 +149,7 @@ export function SectionToggle({ activeSection, onSectionChange }: SectionToggleP
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
-          className={`${styles.sectionToggleArrow} ${isOpen ? styles.sectionToggleArrowOpen : ""}`}
+          className={`${sectionToggleArrowCls} ${isOpen ? sectionToggleArrowOpenCls : ""}`}
         >
           <polyline points="6 9 12 15 18 9" />
         </svg>

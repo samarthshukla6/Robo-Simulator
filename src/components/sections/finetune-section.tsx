@@ -4,8 +4,106 @@ import { useEffect, useMemo, useState, useCallback, ReactNode, useRef } from "re
 import { Loader3D } from "../loader-3d";
 import { LoadingIcon, SendIcon } from "../icons";
 import { AuthLoginTrigger } from "../auth-login-trigger";
-import styles from "../../app/page.module.css";
 import type { FinetuneFormData, EvaluateResponse, PlanLimits } from "@/hooks/useFinetune";
+
+/* Batch 1: Section shell & form layout */
+const finetuneSectionCls = "max-w-[1200px] mx-auto w-full p-6";
+const sectionHeaderCls = "flex items-center justify-between mb-6 pb-4 border-b border-border";
+const sectionHeaderRightCls = "flex items-center gap-3";
+const sectionTitleMainCls = "text-28 font-bold tracking-[-0.6px] text-text-primary";
+const finetuneHeaderCls = "flex flex-col gap-2";
+const finetuneHookLineCls = "text-16 font-normal text-text-secondary m-0 tracking-[0.2px]";
+const finetuneOptionalBadgeCls =
+  "inline-block py-0.5 px-2 rounded border border-amber-400/30 bg-amber-400/15 text-amber-400 text-[10px] font-semibold uppercase tracking-[0.5px]";
+const finetuneContainerCls = "flex flex-col gap-4";
+const finetuneFormCls = "flex flex-col gap-6";
+const finetuneFormGroupCls =
+  "flex flex-col gap-3 p-4 rounded-[10px] bg-panel-strong border border-border border-l-[3px] border-l-border transition-all duration-200 ease h-fit relative";
+const finetuneFormGroupHeaderCls = "mb-2 pb-2 border-b border-border";
+const finetuneFormGroupTitleCls =
+  "text-13 font-semibold text-text-primary m-0 flex items-center gap-2 uppercase tracking-[0.5px] select-none";
+const finetuneFormGroupDescriptionCls =
+  "text-12 text-text-secondary leading-[1.6] m-0 mb-3 p-0";
+const finetuneFormContentCls = "flex flex-col gap-3";
+const finetuneFormRowCls = "grid grid-cols-2 gap-2.5";
+const finetuneFormFieldFullCls = "col-span-full";
+const finetuneFormRowBasicCls = "grid-cols-3";
+const finetuneFormRowModelCls = "grid-cols-3";
+const finetuneFormRowTrainingCls = "grid-cols-4";
+const finetuneFormRowDatasetCls = "grid-cols-2";
+const finetuneFormRowHFCls = "grid-cols-3";
+const finetuneFormRowWandBCls = "grid-cols-2";
+const finetuneFormRowLoraDatasetCls = "grid grid-cols-3 gap-2.5";
+const finetuneFormRowProCls = "border-t border-border pt-4 mt-2";
+const finetuneFormFieldCls = "flex flex-col gap-2";
+const finetuneFormFieldSpan2Cls = "col-span-2";
+const finetuneFormFieldSpan3Cls = "col-span-3";
+
+/* Batch 2: Form controls (exact px: min-h 36px, padding 8px 10px, radius 6px; checkbox 18x18) */
+const finetuneFormLabelCls =
+  "text-[11px] font-medium text-text-secondary flex items-center gap-1.5 uppercase tracking-[0.3px] mb-1";
+const finetuneFormSelectCls =
+  "py-2 px-2.5 rounded-md border border-border bg-panel text-text-primary text-13 font-aspekta transition-all duration-200 ease w-full min-h-[36px] focus:outline-none focus:border-accent focus:shadow-[0_0_0_3px_rgba(124,58,237,0.1)] disabled:opacity-50 disabled:cursor-not-allowed";
+const finetuneFormInputCls =
+  "py-2 px-2.5 rounded-md border border-border bg-panel text-text-primary text-13 font-aspekta transition-all duration-200 ease w-full min-h-[36px] focus:outline-none focus:border-accent focus:shadow-[0_0_0_3px_rgba(124,58,237,0.1)] disabled:opacity-50 disabled:cursor-not-allowed";
+const finetuneFormReadOnlyCls =
+  "py-2 px-2.5 rounded-md bg-panel text-text-primary text-13 font-medium min-h-[36px] flex items-center border border-transparent";
+const finetuneFormCheckboxLabelCls =
+  "text-12 font-medium text-text-secondary flex items-center gap-2 cursor-pointer uppercase tracking-[0.5px]";
+const finetuneFormCheckboxCls = "w-[18px] h-[18px] cursor-pointer accent-accent";
+const finetuneFormFieldLoraAlphaCls = "flex flex-col gap-2 min-w-[72px]";
+const finetuneLoraAlphaValueCls =
+  "py-2.5 px-3 rounded-lg border border-border bg-panel text-text-secondary text-14 font-semibold text-center min-h-[40px] flex items-center justify-center";
+const finetuneTypeUpgradeNoteCls = "mt-2 text-13 text-text-secondary leading-[1.4]";
+
+/* Batch 3: Buttons & banners */
+const finetuneFormActionsCls = "flex justify-end items-center py-4 border-t border-border mt-2";
+const finetuneFormActionsRightCls = "flex items-center gap-3";
+const finetuneResetButtonCls =
+  "py-3 px-5 rounded-lg border border-border bg-panel-strong text-text-secondary text-14 font-medium cursor-pointer transition-all duration-200 ease font-aspekta min-h-[44px] flex items-center justify-center hover:enabled:bg-panel hover:enabled:text-text-primary hover:enabled:border-accent disabled:opacity-50 disabled:cursor-not-allowed";
+const finetuneSubmitButtonCls =
+  "py-3 px-5 rounded-lg border-0 bg-accent text-white text-14 font-semibold cursor-pointer transition-all duration-200 ease font-aspekta min-h-[44px] flex items-center justify-center shadow-[0_2px_4px_rgba(0,0,0,0.1)] hover:enabled:opacity-90 hover:enabled:shadow-[0_4px_8px_rgba(0,0,0,0.15)] hover:enabled:-translate-y-px disabled:opacity-50 disabled:cursor-not-allowed";
+const finetuneLoadingPlanCls =
+  "py-3 px-6 rounded-xl bg-panel-strong border border-border text-center text-text-secondary max-w-[420px] mx-auto mb-3";
+const finetuneDisabledCls =
+  "py-3 px-6 rounded-xl bg-panel-strong border border-border text-center text-text-secondary max-w-[420px] mx-auto mb-3";
+const finetuneUpgradeBannerCls =
+  "py-3 px-5 rounded-xl bg-gradient-to-br from-accent/10 to-accent-2/8 border border-accent/35 text-center text-text-primary max-w-[500px] mx-auto mb-3";
+const finetuneSubscribeLinkCls = "text-accent font-semibold no-underline transition-colors duration-200 inline-block hover:text-accent-2";
+const finetuneErrorCls =
+  "p-4 rounded-lg bg-red-500/10 border border-red-500/30 mt-4";
+const finetuneErrorTextCls = "whitespace-pre-line";
+
+/* Batch 4: Results & hub (line-height 1.6, overflow-wrap, word-break per plan) */
+const finetuneResultsCls =
+  "p-6 rounded-2xl bg-gradient-to-br from-panel-strong to-accent/5 border border-border mb-4 shadow-[0_4px_20px_rgba(0,0,0,0.1)]";
+const finetuneResultsHeaderCls = "flex justify-between items-center mb-5 pb-4 border-b border-border";
+const finetuneResultsGridCls = "grid grid-cols-2 gap-4";
+const finetuneResultItemCls = "flex flex-col gap-2 p-4 rounded-lg bg-panel border border-border";
+const finetuneResultLabelCls = "font-medium text-text-secondary text-12 uppercase tracking-[0.5px]";
+const finetuneResultValueCls = "text-text-primary text-14 font-mono break-all";
+const finetuneResultValueCreditCls = "text-18 font-semibold text-accent";
+const finetuneStatusBadgeCls = "py-1.5 px-3 rounded-md text-12 font-semibold uppercase tracking-[0.5px]";
+const finetuneStatusBadgeSuccessCls = "bg-green-500/10 text-green-500 border border-green-500/30";
+const finetuneStatusBadgePendingCls = "bg-amber-400/10 text-amber-400 border border-amber-400/30";
+const finetuneStatusBadgeErrorCls = "bg-red-500/10 text-red-500 border border-red-500/30";
+const finetuneResultErrorCls =
+  "mt-4 p-4 rounded-lg bg-red-500/10 border border-red-500/30 flex flex-col gap-2";
+const finetuneResultErrorLabelCls = "font-medium text-red-500 text-12 uppercase tracking-[0.5px]";
+const finetuneResultErrorValueCls = "text-red-500 text-14 font-mono";
+const finetuneHubMessageCls =
+  "flex gap-4 p-5 mt-6 rounded-xl bg-gradient-to-br from-accent/10 to-accent-2/8 border border-accent/20 items-start min-w-0 break-words";
+const finetuneHubIconCls =
+  "shrink-0 w-10 h-10 flex items-center justify-center rounded-[10px] bg-gradient-to-br from-accent/20 to-accent-2/15 border border-accent/30 text-accent";
+const finetuneHubContentCls = "flex-1 min-w-0 flex flex-col gap-2 break-words";
+const finetuneHubTitleCls = "text-16 font-semibold text-text-primary m-0";
+const finetuneHubTextCls =
+  "text-14 text-text-secondary leading-[1.6] m-0 break-words break-word";
+const finetuneHubLinkCls =
+  "text-accent no-underline font-medium transition-colors duration-200 break-words break-word hover:text-accent-2 hover:underline";
+const finetuneResultsActionsCls = "flex justify-center mt-6 pt-5 border-t border-border";
+const finetuneStartNewButtonCls =
+  "py-3.5 px-7 rounded-[10px] border-0 bg-gradient-to-br from-accent to-accent-2 text-white font-semibold cursor-pointer transition-all duration-200 hover:opacity-90 disabled:opacity-50";
 
 interface FinetuneSectionProps {
   formData: Partial<FinetuneFormData>;
@@ -233,7 +331,7 @@ export function FinetuneSection({
     placeholder: string = "Select base model"
   ) => (
     <select
-      className={styles.finetuneFormSelect}
+      className={finetuneFormSelectCls}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       disabled={isFormDisabled || loading}
@@ -348,11 +446,11 @@ export function FinetuneSection({
     }, [showTooltip]);
 
     return (
-      <div className={styles.helpTooltipContainer} ref={tooltipRef}>
+      <div className="helpTooltipContainer" ref={tooltipRef}>
         <button
           ref={iconRef}
           type="button"
-          className={styles.helpIcon}
+          className="helpIcon"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -369,7 +467,7 @@ export function FinetuneSection({
         {showTooltip && (
           <div 
             ref={tooltipContentRef}
-            className={`${styles.helpTooltip} ${styles[`helpTooltip${tooltipPosition.charAt(0).toUpperCase() + tooltipPosition.slice(1)}`]}`}
+            className={`helpTooltip helpTooltip${tooltipPosition.charAt(0).toUpperCase() + tooltipPosition.slice(1)}`}
             style={tooltipStyle}
           >
             {text}
@@ -387,15 +485,15 @@ export function FinetuneSection({
     switch (sectionId) {
       case 'basic':
         return (
-          <div className={styles.finetuneFormRow}>
+          <div className={finetuneFormRowCls}>
             {organizations.length > 0 && (
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>
+              <div className={finetuneFormFieldCls}>
+                <label className={finetuneFormLabelCls}>
                   Organization
                   <HelpTooltip text="Select the organization for this fine-tuning job. The model will be associated with this organization." />
                 </label>
                 <select
-                  className={styles.finetuneFormSelect}
+                  className={finetuneFormSelectCls}
                   value={formData.organizationId || organizationId || ""}
                   onChange={(e) => updateField("organizationId", e.target.value)}
                   disabled={isFeatureDisabled || loading}
@@ -408,8 +506,8 @@ export function FinetuneSection({
                 </select>
               </div>
             )}
-            <div className={styles.finetuneFormField}>
-              <label className={styles.finetuneFormLabel}>
+            <div className={finetuneFormFieldCls}>
+              <label className={finetuneFormLabelCls}>
                 Action
                 <HelpTooltip text="The action type for fine-tuning. Currently only 'Fine-tune' is available." />
               </label>
@@ -422,13 +520,13 @@ export function FinetuneSection({
                 "Fine-tune"
               )}
             </div>
-            <div className={styles.finetuneFormField}>
-              <label className={styles.finetuneFormLabel}>
+            <div className={finetuneFormFieldCls}>
+              <label className={finetuneFormLabelCls}>
                 Type
                 <HelpTooltip text="Choose between LLM Fine-tuning for language models or VLA (Vision-Language-Action) for robotics. VLA requires Pro subscription." />
               </label>
               <select
-                className={styles.finetuneFormSelect}
+                className={finetuneFormSelectCls}
                 value={formData.type || "finetune"}
                 onChange={(e) => {
                   const value = e.target.value as "finetune" | "vla";
@@ -449,13 +547,13 @@ export function FinetuneSection({
                 </option>
               </select>
               {!allowVLA && selectedOrgPlan === "Plus" && (
-                <p className={styles.finetuneTypeUpgradeNote}>
+                <p className={finetuneTypeUpgradeNoteCls}>
                   For VLA fine-tuning you need to upgrade your subscription to Pro.
                 </p>
               )}
             </div>
-            <div className={styles.finetuneFormField}>
-              <label className={styles.finetuneFormLabel}>
+            <div className={finetuneFormFieldCls}>
+              <label className={finetuneFormLabelCls}>
                 Library
                 <HelpTooltip text="The library to use for fine-tuning. Automatically set based on type selection." />
               </label>
@@ -473,28 +571,28 @@ export function FinetuneSection({
         if (formData.type === "vla") {
           // VLA: model name and policy type in same row (no base model or size)
           return (
-            <div className={styles.finetuneFormRow}>
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>
+            <div className={finetuneFormRowCls}>
+              <div className={finetuneFormFieldCls}>
+                <label className={finetuneFormLabelCls}>
                   Model Name
                   <HelpTooltip text="A unique name for your VLA policy. This will be used to identify your model." />
                 </label>
                 <input
                   type="text"
-                  className={styles.finetuneFormInput}
+                  className={finetuneFormInputCls}
                   value={formData.modelName || ""}
                   onChange={(e) => updateField("modelName", e.target.value)}
                   placeholder="my-vla-policy"
                   disabled={isFormDisabled || loading}
                 />
               </div>
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>
+              <div className={finetuneFormFieldCls}>
+                <label className={finetuneFormLabelCls}>
                   Policy Type
                   <HelpTooltip text="Select the VLA policy type: ACT (Action Chunking Transformer), SmolVLA (Small Vision-Language-Action), or PI05 (Physical Intelligence)." />
                 </label>
                 <select
-                  className={styles.finetuneFormSelect}
+                  className={finetuneFormSelectCls}
                   value={formData.policyType || ""}
                   onChange={(e) => updateField("policyType", e.target.value)}
                   disabled={isFormDisabled || loading}
@@ -513,37 +611,37 @@ export function FinetuneSection({
 
         // LLM fine-tune: show base model, model name, and derived model size (read-only)
         return (
-          <div className={styles.finetuneFormRow}>
-            <div className={`${styles.finetuneFormField} ${styles.finetuneFormFieldFull}`}>
-              <label className={styles.finetuneFormLabel}>
+          <div className={finetuneFormRowCls}>
+            <div className={`${finetuneFormFieldCls} ${finetuneFormFieldFullCls}`}>
+              <label className={finetuneFormLabelCls}>
                 Base Model
                 <HelpTooltip text="Select the pre-trained base model to fine-tune. Different models have different capabilities and sizes." />
               </label>
               {renderBaseModelSelect(formData.baseModelName || "", (val) => updateField("baseModelName", val))}
             </div>
-            <div className={styles.finetuneFormField}>
-              <label className={styles.finetuneFormLabel}>
+            <div className={finetuneFormFieldCls}>
+              <label className={finetuneFormLabelCls}>
                 Model Name
                 <HelpTooltip text="A unique name for your fine-tuned model. This will be used to identify your model." />
               </label>
               <input
                 type="text"
-                className={styles.finetuneFormInput}
+                className={finetuneFormInputCls}
                 value={formData.modelName || ""}
                 onChange={(e) => updateField("modelName", e.target.value)}
                 placeholder="my-finetuned-model"
                 disabled={isFormDisabled || loading}
               />
             </div>
-            <div className={styles.finetuneFormField}>
-              <label className={styles.finetuneFormLabel}>
+            <div className={finetuneFormFieldCls}>
+              <label className={finetuneFormLabelCls}>
                 Model Size
                 <HelpTooltip text="The size of the model in billions of parameters. Automatically derived from the selected base model." />
               </label>
               <input
                 type="number"
                 step="0.1"
-                className={styles.finetuneFormInput}
+                className={finetuneFormInputCls}
                 value={formData.modelSize ?? ""}
                 readOnly
                 disabled
@@ -555,14 +653,14 @@ export function FinetuneSection({
       case 'training':
         return (
           <>
-            <div className={styles.finetuneFormRow}>
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>
+            <div className={finetuneFormRowCls}>
+              <div className={finetuneFormFieldCls}>
+                <label className={finetuneFormLabelCls}>
                   Epochs
                   <HelpTooltip text="Number of complete passes through the training dataset. More epochs = better learning but longer training time." />
                 </label>
                 <select
-                  className={styles.finetuneFormSelect}
+                  className={finetuneFormSelectCls}
                   value={formData.epochs || 1}
                   onChange={(e) => updateField("epochs", parseInt(e.target.value))}
                   disabled={isFormDisabled || loading}
@@ -574,13 +672,13 @@ export function FinetuneSection({
                   ))}
                 </select>
               </div>
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>
+              <div className={finetuneFormFieldCls}>
+                <label className={finetuneFormLabelCls}>
                   Steps
                   <HelpTooltip text="Number of training steps. Each step processes a batch of data. Higher steps = more training iterations." />
                 </label>
                 <select
-                  className={styles.finetuneFormSelect}
+                  className={finetuneFormSelectCls}
                   value={formData.steps || 100}
                   onChange={(e) => updateField("steps", parseInt(e.target.value))}
                   disabled={isFormDisabled || loading}
@@ -593,14 +691,14 @@ export function FinetuneSection({
                 </select>
               </div>
             </div>
-            <div className={selectedOrgPlan === "Pro" ? styles.finetuneFormRowLoraDataset : styles.finetuneFormRow}>
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>
+            <div className={selectedOrgPlan === "Pro" ? finetuneFormRowLoraDatasetCls : finetuneFormRowCls}>
+              <div className={finetuneFormFieldCls}>
+                <label className={finetuneFormLabelCls}>
                   LoRA Adapters
                   <HelpTooltip text="LoRA (Low-Rank Adaptation) adapters control the number of trainable parameters. More adapters = more capacity but slower training." />
                 </label>
                 <select
-                  className={styles.finetuneFormSelect}
+                  className={finetuneFormSelectCls}
                   value={formData.loraAdapters || 4}
                   onChange={(e) => updateField("loraAdapters", parseInt(e.target.value))}
                   disabled={isFormDisabled || loading}
@@ -613,20 +711,20 @@ export function FinetuneSection({
                 </select>
               </div>
               {selectedOrgPlan === "Pro" && (
-                <div className={styles.finetuneFormFieldLoraAlpha}>
-                  <label className={styles.finetuneFormLabel}>LoRA α</label>
-                  <div className={styles.finetuneLoraAlphaValue} title="Same as LoRA Adapters (lora_r)">
+                <div className={finetuneFormFieldLoraAlphaCls}>
+                  <label className={finetuneFormLabelCls}>LoRA α</label>
+                  <div className={finetuneLoraAlphaValueCls} title="Same as LoRA Adapters (lora_r)">
                     {formData.loraAdapters ?? 4}
                   </div>
                 </div>
               )}
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>
+              <div className={finetuneFormFieldCls}>
+                <label className={finetuneFormLabelCls}>
                   Dataset Size
                   <HelpTooltip text="The number of training examples in your dataset. Larger datasets generally improve model performance." />
                 </label>
                 <select
-                  className={styles.finetuneFormSelect}
+                  className={finetuneFormSelectCls}
                   value={formData.datasetSize || 100}
                   onChange={(e) => updateField("datasetSize", parseInt(e.target.value))}
                   disabled={isFormDisabled || loading}
@@ -640,9 +738,9 @@ export function FinetuneSection({
               </div>
             </div>
             {(selectedOrgPlan === "Pro" || selectedOrgPlan === "Plus") && (
-              <div className={`${styles.finetuneFormRow} ${selectedOrgPlan === "Pro" ? styles.finetuneFormRowPro : ""}`}>
-                <div className={styles.finetuneFormField}>
-                  <label className={styles.finetuneFormLabel}>
+              <div className={`${finetuneFormRowCls} ${selectedOrgPlan === "Pro" ? finetuneFormRowProCls : ""}`}>
+                <div className={finetuneFormFieldCls}>
+                  <label className={finetuneFormLabelCls}>
                     Batch Size
                     <HelpTooltip text="Number of samples processed in one forward/backward pass. Larger batches = faster training but more memory." />
                   </label>
@@ -654,8 +752,8 @@ export function FinetuneSection({
                     (value) => updateField("batchSize", parseInt(value as string))
                   )}
                 </div>
-                <div className={styles.finetuneFormField}>
-                  <label className={styles.finetuneFormLabel}>
+                <div className={finetuneFormFieldCls}>
+                  <label className={finetuneFormLabelCls}>
                     Gradient Accumulation
                     <HelpTooltip text="Number of gradient accumulation steps. Allows effective larger batch sizes without increasing memory usage." />
                   </label>
@@ -673,15 +771,15 @@ export function FinetuneSection({
         );
       case 'dataset':
         return (
-          <div className={styles.finetuneFormRow}>
-            <div className={`${styles.finetuneFormField} ${styles.finetuneFormFieldFull}`}>
-              <label className={styles.finetuneFormLabel}>
+          <div className={finetuneFormRowCls}>
+            <div className={`${finetuneFormFieldCls} ${finetuneFormFieldFullCls}`}>
+              <label className={finetuneFormLabelCls}>
                 Dataset URL or HF identifier
                 <HelpTooltip text="Enter a full URL to your training dataset, or copy the org-name/dataset-name from the Hugging Face dataset page (e.g. username/my-dataset) and paste it here. The dataset should be in a format compatible with the selected library." />
               </label>
               <input
                 type="text"
-                className={styles.finetuneFormInput}
+                className={finetuneFormInputCls}
                 value={formData.dataseturl || ""}
                 onChange={(e) => updateField("dataseturl", e.target.value)}
                 placeholder="https://... or org-name/dataset-name"
@@ -689,14 +787,14 @@ export function FinetuneSection({
               />
             </div>
             {formData.type !== "vla" && (
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>
+              <div className={finetuneFormFieldCls}>
+                <label className={finetuneFormLabelCls}>
                   Text Field
                   <HelpTooltip text="The field name in your dataset that contains the text to fine-tune on. Default is 'messages'." />
                 </label>
                 <input
                   type="text"
-                  className={styles.finetuneFormInput}
+                  className={finetuneFormInputCls}
                   value="messages"
                   placeholder="messages"
                   readOnly
@@ -709,12 +807,12 @@ export function FinetuneSection({
       case 'hf':
         return (
           <>
-            <div className={styles.finetuneFormRow}>
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormCheckboxLabel}>
+            <div className={finetuneFormRowCls}>
+              <div className={finetuneFormFieldCls}>
+                <label className={finetuneFormCheckboxLabelCls}>
                   <input
                     type="checkbox"
-                    className={styles.finetuneFormCheckbox}
+                    className={finetuneFormCheckboxCls}
                     checked={formData.pushToHub || false}
                     onChange={(e) => updateField("pushToHub", e.target.checked)}
                     disabled={isFormDisabled || loading}
@@ -725,29 +823,29 @@ export function FinetuneSection({
               </div>
             </div>
             {formData.pushToHub && (
-              <div className={styles.finetuneFormRow}>
-                <div className={styles.finetuneFormField}>
-                  <label className={styles.finetuneFormLabel}>
+              <div className={finetuneFormRowCls}>
+                <div className={finetuneFormFieldCls}>
+                  <label className={finetuneFormLabelCls}>
                     HF Token
                     <HelpTooltip text="Your HuggingFace access token. Get it from https://huggingface.co/settings/tokens" />
                   </label>
                   <input
                     type="text"
-                    className={styles.finetuneFormInput}
+                    className={finetuneFormInputCls}
                     value={formData.hfToken || ""}
                     onChange={(e) => updateField("hfToken", e.target.value)}
                     placeholder="hf_..."
                     disabled={isFormDisabled || loading}
                   />
                 </div>
-                <div className={styles.finetuneFormField}>
-                  <label className={styles.finetuneFormLabel}>
+                <div className={finetuneFormFieldCls}>
+                  <label className={finetuneFormLabelCls}>
                     HF Repository
                     <HelpTooltip text="Repository name in format 'username/repo-name'. The repository will be created if it doesn't exist." />
                   </label>
                   <input
                     type="text"
-                    className={styles.finetuneFormInput}
+                    className={finetuneFormInputCls}
                     value={formData.hfRepoName || ""}
                     onChange={(e) => updateField("hfRepoName", e.target.value)}
                     placeholder="username/repo"
@@ -760,12 +858,12 @@ export function FinetuneSection({
         );
       case 'wandb':
         return (
-          <div className={styles.finetuneFormRow}>
-            <div className={styles.finetuneFormField}>
-              <label className={styles.finetuneFormCheckboxLabel}>
+          <div className={finetuneFormRowCls}>
+            <div className={finetuneFormFieldCls}>
+              <label className={finetuneFormCheckboxLabelCls}>
                 <input
                   type="checkbox"
-                  className={styles.finetuneFormCheckbox}
+                  className={finetuneFormCheckboxCls}
                   checked={formData.isWandbTokenSecret || false}
                   onChange={(e) => updateField("isWandbTokenSecret", e.target.checked)}
                   disabled={isFormDisabled || loading}
@@ -775,14 +873,14 @@ export function FinetuneSection({
               </label>
             </div>
             {formData.isWandbTokenSecret && (
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>
+              <div className={finetuneFormFieldCls}>
+                <label className={finetuneFormLabelCls}>
                   W&B Token
                   <HelpTooltip text="Your Weights & Biases API token. Get it from https://wandb.ai/authorize" />
                 </label>
                 <input
                   type="text"
-                  className={styles.finetuneFormInput}
+                  className={finetuneFormInputCls}
                   value={formData.wandbTokenSecret || ""}
                   onChange={(e) => updateField("wandbTokenSecret", e.target.value)}
                   placeholder="wandb_token"
@@ -822,21 +920,21 @@ export function FinetuneSection({
     return (
       <div 
         id={`section-${sectionId}`}
-        className={styles.finetuneFormGroup}
+        className={finetuneFormGroupCls}
         style={{ borderLeftColor: color, borderLeftWidth: '3px', borderLeftStyle: 'solid' }}
       >
-        <div className={styles.finetuneFormGroupHeader}>
-          <h3 className={styles.finetuneFormGroupTitle}>
+        <div className={finetuneFormGroupHeaderCls}>
+          <h3 className={finetuneFormGroupTitleCls}>
             {title}
-            {isOptional && <span className={styles.finetuneOptionalBadge}>Optional</span>}
+            {isOptional && <span className={finetuneOptionalBadgeCls}>Optional</span>}
           </h3>
         </div>
         {description && (
-          <p className={styles.finetuneFormGroupDescription}>
+          <p className={finetuneFormGroupDescriptionCls}>
             {description}
           </p>
         )}
-        <div className={styles.finetuneFormContent}>
+        <div className={finetuneFormContentCls}>
           {children}
         </div>
       </div>
@@ -854,14 +952,14 @@ export function FinetuneSection({
   ) => {
     if (isReadOnly && options.length === 1) {
       return (
-        <div className={styles.finetuneFormReadOnly}>
+        <div className={finetuneFormReadOnlyCls}>
           {displayValue ?? String(value ?? options[0] ?? "")}
         </div>
       );
     }
     return (
       <select
-        className={styles.finetuneFormSelect}
+        className={finetuneFormSelectCls}
         value={typeof value === "string" || typeof value === "number" ? value : ""}
         onChange={(e) => onChange && onChange(e.target.value)}
         disabled={isFormDisabled || loading}
@@ -879,15 +977,15 @@ export function FinetuneSection({
   const getStatusBadgeClass = (status: string) => {
     const statusLower = status?.toLowerCase() || "";
     if (statusLower.includes("success") || statusLower.includes("completed")) {
-      return styles.finetuneStatusBadgeSuccess;
+      return finetuneStatusBadgeSuccessCls;
     }
     if (statusLower.includes("pending") || statusLower.includes("processing")) {
-      return styles.finetuneStatusBadgePending;
+      return finetuneStatusBadgePendingCls;
     }
     if (statusLower.includes("error") || statusLower.includes("failed")) {
-      return styles.finetuneStatusBadgeError;
+      return finetuneStatusBadgeErrorCls;
     }
-    return styles.finetuneStatusBadge;
+    return finetuneStatusBadgeCls;
   };
 
   // Handle start new fine-tune
@@ -904,15 +1002,15 @@ export function FinetuneSection({
   };
 
   return (
-    <div className={styles.finetuneSection}>
-      <div className={styles.sectionHeader}>
-        <div className={styles.finetuneHeader}>
-          <h2 className={styles.sectionTitle}>CREATE POWERFUL MODELS FOR YOUR WORLD!</h2>
-          <p className={styles.finetuneHookLine}>A new way to automatically train, evaluate, and deploy state-of-the-art LLM and VLA models.</p>
+    <div className={finetuneSectionCls}>
+      <div className={sectionHeaderCls}>
+        <div className={finetuneHeaderCls}>
+          <h2 className={sectionTitleMainCls}>CREATE POWERFUL MODELS FOR YOUR WORLD!</h2>
+          <p className={finetuneHookLineCls}>A new way to automatically train, evaluate, and deploy state-of-the-art LLM and VLA models.</p>
         </div>
         <button
           type="button"
-          className={styles.badgeMuted}
+          className="badgeMuted"
           onClick={() => setExpressMode(prev => !prev)}
           disabled={isFeatureDisabled || (!hasAnyOrgWithPlan && !profileLoading)}
           title={expressMode ? "Currently in Express mode. Click to try Advanced mode." : "Currently in Advanced mode. Click to try Express mode."}
@@ -922,16 +1020,16 @@ export function FinetuneSection({
       </div>
 
       {profileLoading && !isFeatureDisabled && (
-        <div className={styles.finetuneLoadingPlan}>
+        <div className={finetuneLoadingPlanCls}>
           <p>Loading your subscription plan...</p>
         </div>
       )}
 
       {!isLoggedIn && (
-        <div className={styles.finetuneDisabled}>
+        <div className={finetuneDisabledCls}>
           <p>
             Please login to access this feature.{" "}
-            <AuthLoginTrigger className={styles.finetuneSubscribeLink}>
+            <AuthLoginTrigger className={finetuneSubscribeLinkCls}>
               Log in
             </AuthLoginTrigger>
           </p>
@@ -939,10 +1037,10 @@ export function FinetuneSection({
       )}
 
       {isLoggedIn && !profileLoading && !hasAnyOrgWithPlan && (
-        <div className={styles.finetuneUpgradeBanner}>
+        <div className={finetuneUpgradeBannerCls}>
           <p>
             You need a Plus or Pro subscription to access fine-tuning.{" "}
-            <a href="https://hub.getsolo.tech/pricing" target="_blank" rel="noopener noreferrer" className={styles.finetuneSubscribeLink}>
+            <a href="https://hub.getsolo.tech/pricing" target="_blank" rel="noopener noreferrer" className={finetuneSubscribeLinkCls}>
               Subscribe here
             </a>
           </p>
@@ -950,7 +1048,7 @@ export function FinetuneSection({
       )}
 
       {isLoggedIn && !profileLoading && hasAnyOrgWithPlan && !hasFinetuneAccess && (
-        <div className={styles.finetuneUpgradeBanner}>
+        <div className={finetuneUpgradeBannerCls}>
           <p>
             Selected organization doesn&apos;t have a Plus or Pro plan. Switch to another organization or upgrade.
           </p>
@@ -958,57 +1056,57 @@ export function FinetuneSection({
       )}
 
       {((!isFeatureDisabled && isLoggedIn && (profileLoading || organizations.length > 0)) || !isLoggedIn) && (
-        <div className={styles.finetuneContainer}>
+        <div className={finetuneContainerCls}>
           {/* Results Display - Show only when response exists and not loading */}
           {evaluateResponse && !loading ? (
-            <div className={styles.finetuneResults}>
-              <div className={styles.finetuneResultsHeader}>
-                <h4 className={styles.resultsTitle}>Fine-tuning Results</h4>
-                <span className={`${styles.finetuneStatusBadge} ${getStatusBadgeClass(evaluateResponse.status)}`}>
+            <div className={finetuneResultsCls}>
+              <div className={finetuneResultsHeaderCls}>
+                <h4 className="text-15 font-semibold mb-3 text-text-primary">Fine-tuning Results</h4>
+                <span className={`${finetuneStatusBadgeCls} ${getStatusBadgeClass(evaluateResponse.status)}`}>
                   {evaluateResponse.status}
                 </span>
               </div>
-              <div className={styles.finetuneResultsGrid}>
-                <div className={styles.finetuneResultItem}>
-                  <span className={styles.finetuneResultLabel}>Job ID</span>
-                  <span className={styles.finetuneResultValue}>{evaluateResponse.id}</span>
+              <div className={finetuneResultsGridCls}>
+                <div className={finetuneResultItemCls}>
+                  <span className={finetuneResultLabelCls}>Job ID</span>
+                  <span className={finetuneResultValueCls}>{evaluateResponse.id}</span>
                 </div>
-                <div className={styles.finetuneResultItem}>
-                  <span className={styles.finetuneResultLabel}>Model Name</span>
-                  <span className={styles.finetuneResultValue}>{evaluateResponse.modelName}</span>
+                <div className={finetuneResultItemCls}>
+                  <span className={finetuneResultLabelCls}>Model Name</span>
+                  <span className={finetuneResultValueCls}>{evaluateResponse.modelName}</span>
                 </div>
                 {/* Credit estimate card - display commented out for now
-                <div className={styles.finetuneResultItem}>
-                  <span className={styles.finetuneResultLabel}>Credit Estimate</span>
-                  <span className={`${styles.finetuneResultValue} ${styles.finetuneResultValueCredit}`}>
+                <div className={finetuneResultItemCls}>
+                  <span className={finetuneResultLabelCls}>Credit Estimate</span>
+                  <span className={`${finetuneResultValueCls} ${finetuneResultValueClsCredit}`}>
                     {evaluateResponse.creditsEstimate || evaluateResponse.creditEstimation || "N/A"}
                   </span>
                 </div>
                 */}
               </div>
               {evaluateResponse.errors && (
-                <div className={styles.finetuneResultError}>
-                  <span className={styles.finetuneResultErrorLabel}>Errors</span>
-                  <span className={styles.finetuneResultErrorValue}>{evaluateResponse.errors}</span>
+                <div className={finetuneResultErrorCls}>
+                  <span className={finetuneResultErrorLabelCls}>Errors</span>
+                  <span className={finetuneResultErrorValueCls}>{evaluateResponse.errors}</span>
                 </div>
               )}
-              <div className={styles.finetuneHubMessage}>
-                <div className={styles.finetuneHubIcon}>
+              <div className={finetuneHubMessageCls}>
+                <div className={finetuneHubIconCls}>
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     <path d="M2 17L12 22L22 17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     <path d="M2 12L12 17L22 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </div>
-                <div className={styles.finetuneHubContent}>
-                  <h5 className={styles.finetuneHubTitle}>Your model is being fine-tuned!</h5>
-                  <p className={styles.finetuneHubText}>
+                <div className={finetuneHubContentCls}>
+                  <h5 className={finetuneHubTitleCls}>Your model is being fine-tuned!</h5>
+                  <p className={finetuneHubTextCls}>
                     Your fine-tune has begun. You can check the results under your organization at{" "}
                     <a
                       href={`https://hub.getsolo.tech/${encodeURIComponent(organizations.find((o) => o.id === (formData.organizationId || organizationId))?.name ?? "")}/${encodeURIComponent(formData.modelName || evaluateResponse?.modelName || "")}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={styles.finetuneHubLink}
+                      className={finetuneHubLinkCls}
                     >
                       hub.getsolo.tech/{organizations.find((o) => o.id === (formData.organizationId || organizationId))?.name ?? ""}/{formData.modelName || evaluateResponse?.modelName || ""}
                     </a>
@@ -1016,10 +1114,10 @@ export function FinetuneSection({
                   </p>
                 </div>
               </div>
-              <div className={styles.finetuneResultsActions}>
+              <div className={finetuneResultsActionsCls}>
                 <button
                   type="button"
-                  className={styles.finetuneStartNewButton}
+                  className={finetuneStartNewButtonCls}
                   onClick={handleStartNewFinetune}
                   disabled={loading}
                 >
@@ -1031,24 +1129,24 @@ export function FinetuneSection({
             <>
               {/* Progress Checkpoint Component - Only show when no results */}
               {expressMode ? (
-                <div className={styles.progressCheckpoint}>
-                  <div className={styles.progressHeader}>
-                    <span className={styles.progressTitle}>Express Setup</span>
-                    <span className={styles.progressCount}>
+                <div className={"progressCheckpoint"}>
+                  <div className={"progressHeader"}>
+                    <span className={"progressTitle"}>Express Setup</span>
+                    <span className={"progressCount"}>
                       {isExpressComplete ? "1" : "0"}/1
                     </span>
                   </div>
-                  <div className={styles.progressSteps}>
-                    <div className={styles.progressStep}>
+                  <div className={"progressSteps"}>
+                    <div className={"progressStep"}>
                       <div
-                        className={`${styles.progressCircle} ${
-                          isExpressComplete ? styles.progressComplete : styles.progressIncomplete
+                        className={`progressCircle ${
+                          isExpressComplete ? "progressComplete" : "progressIncomplete"
                         }`}
                         title={isExpressComplete ? "Express setup ready" : "Provide required fields to continue"}
                       >
                         {isExpressComplete ? (
                           <svg
-                            className={styles.progressCheckmarkIcon}
+                            className="progressCheckmarkIcon"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
@@ -1057,7 +1155,7 @@ export function FinetuneSection({
                             <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
                         ) : (
-                          <div className={styles.progressIcon}>
+                          <div className="progressIcon">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                               <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
                               <path d="M9 9h6v6H9z" />
@@ -1065,20 +1163,20 @@ export function FinetuneSection({
                           </div>
                         )}
                       </div>
-                      <span className={styles.progressLabel}>Express</span>
+                      <span className="progressLabel">Express</span>
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className={styles.progressCheckpoint}>
-                  <div className={styles.progressHeader}>
-                    <span className={styles.progressTitle}>Setup Progress</span>
-                    <span className={styles.progressCount}>
+                <div className={"progressCheckpoint"}>
+                  <div className={"progressHeader"}>
+                    <span className={"progressTitle"}>Setup Progress</span>
+                    <span className={"progressCount"}>
                       {completionStats.completed}/{completionStats.total}
                     </span>
                   </div>
-                  <div className={styles.progressSteps}>
-                    <div className={styles.progressConnectorsLayer} aria-hidden>
+                  <div className={"progressSteps"}>
+                    <div className="progressConnectorsLayer" aria-hidden>
                       {sections.length > 1 &&
                         sections.map((_, index) => {
                           if (index === 0) return null;
@@ -1089,8 +1187,8 @@ export function FinetuneSection({
                           return (
                             <div
                               key={`connector-${index}`}
-                              className={`${styles.progressConnectorSegment} ${
-                                prevComplete ? styles.progressConnectorComplete : ""
+                              className={`progressConnectorSegment ${
+                                prevComplete ? "progressConnectorComplete" : ""
                               }`}
                               style={{
                                 left: `calc(20px + ${segmentLeft} * (100% - 40px))`,
@@ -1101,7 +1199,7 @@ export function FinetuneSection({
                         })}
                     </div>
                     <div
-                      className={styles.progressRobotWrapper}
+                      className="progressRobotWrapper"
                       style={{
                         left:
                           sections.length > 0
@@ -1113,7 +1211,7 @@ export function FinetuneSection({
                       aria-hidden
                     >
                       <svg
-                        className={styles.progressRobotIcon}
+                        className="progressRobotIcon"
                         viewBox="0 0 32 32"
                         fill="none"
                         xmlns="http://www.w3.org/2000/svg"
@@ -1159,14 +1257,14 @@ export function FinetuneSection({
                       const showCheckmark = isComplete === true && hasBeenVisited;
 
                       return (
-                        <div key={section.id} className={styles.progressStep}>
+                        <div key={section.id} className={"progressStep"}>
                           <div
-                            className={`${styles.progressCircle} ${
+                            className={`progressCircle ${
                               showCheckmark
-                                ? styles.progressComplete
+                                ? "progressComplete"
                                 : isComplete === false
-                                ? styles.progressIncomplete
-                                : styles.progressSkipped
+                                ? "progressIncomplete"
+                                : "progressSkipped"
                             }`}
                             onClick={() => handleStepChange(index)}
                             style={{ borderColor: section.color }}
@@ -1174,7 +1272,7 @@ export function FinetuneSection({
                           >
                             {showCheckmark ? (
                               <svg
-                                className={styles.progressCheckmarkIcon}
+                                className="progressCheckmarkIcon"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
@@ -1183,7 +1281,7 @@ export function FinetuneSection({
                                 <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
                               </svg>
                             ) : (
-                              <div className={styles.progressIcon} style={{ borderColor: section.color }}>
+                              <div className="progressIcon" style={{ borderColor: section.color }}>
                                 {section.id === "basic" && (
                                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                     <circle cx="12" cy="12" r="3" />
@@ -1230,7 +1328,7 @@ export function FinetuneSection({
                               </div>
                             )}
                           </div>
-                          <span className={styles.progressLabel}>{section.label}</span>
+                          <span className="progressLabel">{section.label}</span>
                         </div>
                       );
                     })}
@@ -1240,21 +1338,21 @@ export function FinetuneSection({
 
               {/* Wizard / Express modes */}
               {expressMode ? (
-                <div className={styles.wizardContainer}>
-                  <div className={styles.wizardStep}>
+                <div className={"wizardContainer"}>
+                  <div className={"wizardStep"}>
                     {renderFormSection(
                       "express",
                       "Express Fine-tune",
                       <>
-                        <div className={styles.finetuneFormRow}>
+                        <div className={finetuneFormRowCls}>
                           {organizations.length > 0 && (
-                            <div className={styles.finetuneFormField}>
-                              <label className={styles.finetuneFormLabel}>
+                            <div className={finetuneFormFieldCls}>
+                              <label className={finetuneFormLabelCls}>
                                 Organization
                                 <HelpTooltip text="Select the organization for this fine-tuning job. The model will be associated with this organization." />
                               </label>
                               <select
-                                className={styles.finetuneFormSelect}
+                                className={finetuneFormSelectCls}
                                 value={formData.organizationId || organizationId || ""}
                                 onChange={(e) => updateField("organizationId", e.target.value)}
                                 disabled={isFeatureDisabled || loading}
@@ -1267,13 +1365,13 @@ export function FinetuneSection({
                               </select>
                             </div>
                           )}
-                          <div className={styles.finetuneFormField}>
-                            <label className={styles.finetuneFormLabel}>
+                          <div className={finetuneFormFieldCls}>
+                            <label className={finetuneFormLabelCls}>
                               Type
                               <HelpTooltip text="Choose between LLM Fine-tuning for language models or VLA (Vision-Language-Action) for robotics. VLA requires Pro subscription." />
                             </label>
                             <select
-                              className={styles.finetuneFormSelect}
+                              className={finetuneFormSelectCls}
                               value={formData.type || "finetune"}
                               onChange={(e) => {
                                 const value = e.target.value as "finetune" | "vla";
@@ -1298,16 +1396,16 @@ export function FinetuneSection({
                               </option>
                             </select>
                             {!allowVLA && selectedOrgPlan === "Plus" && (
-                              <p className={styles.finetuneTypeUpgradeNote}>
+                              <p className={finetuneTypeUpgradeNoteCls}>
                                 For VLA fine-tuning you need to upgrade your subscription to Pro.
                               </p>
                             )}
                           </div>
                         </div>
-                        <div className={styles.finetuneFormRow}>
+                        <div className={finetuneFormRowCls}>
                           {formData.type !== "vla" && (
-                            <div className={styles.finetuneFormField}>
-                              <label className={styles.finetuneFormLabel}>
+                            <div className={finetuneFormFieldCls}>
+                              <label className={finetuneFormLabelCls}>
                                 Base Model
                                 <HelpTooltip text="Select the pre-trained base model to fine-tune. Different models have different capabilities and sizes." />
                               </label>
@@ -1318,14 +1416,14 @@ export function FinetuneSection({
                               )}
                             </div>
                           )}
-                          <div className={styles.finetuneFormField}>
-                            <label className={styles.finetuneFormLabel}>
+                          <div className={finetuneFormFieldCls}>
+                            <label className={finetuneFormLabelCls}>
                               Model Name
                               <HelpTooltip text="A unique name for your fine-tuned model. This will be used to identify your model." />
                             </label>
                             <input
                               type="text"
-                              className={styles.finetuneFormInput}
+                              className={finetuneFormInputCls}
                               value={formData.modelName || ""}
                               onChange={(e) => updateField("modelName", e.target.value)}
                               placeholder="my-finetuned-model"
@@ -1333,13 +1431,13 @@ export function FinetuneSection({
                             />
                           </div>
                           {formData.type === "vla" && allowVLA && (
-                            <div className={styles.finetuneFormField}>
-                              <label className={styles.finetuneFormLabel}>
+                            <div className={finetuneFormFieldCls}>
+                              <label className={finetuneFormLabelCls}>
                                 Policy Type
                                 <HelpTooltip text="Select the VLA policy type: ACT (Action Chunking Transformer), SmolVLA (Small Vision-Language-Action), or PI05 (Physical Intelligence)." />
                               </label>
                               <select
-                                className={styles.finetuneFormSelect}
+                                className={finetuneFormSelectCls}
                                 value={formData.policyType || ""}
                                 onChange={(e) => updateField("policyType", e.target.value)}
                                 disabled={isFormDisabled || loading}
@@ -1354,15 +1452,15 @@ export function FinetuneSection({
                             </div>
                           )}
                         </div>
-                        <div className={styles.finetuneFormRow}>
-                          <div className={`${styles.finetuneFormField} ${styles.finetuneFormFieldFull}`}>
-                            <label className={styles.finetuneFormLabel}>
+                        <div className={finetuneFormRowCls}>
+                          <div className={`${finetuneFormFieldCls} ${finetuneFormFieldFullCls}`}>
+                            <label className={finetuneFormLabelCls}>
                               Dataset URL / HF identifier
                               <HelpTooltip text="Enter a full URL to your training dataset, or copy the org-name/dataset-name from the Hugging Face dataset page (e.g. username/my-dataset) and paste it here. The dataset should be in a format compatible with the selected library." />
                             </label>
                             <input
                               type="text"
-                              className={styles.finetuneFormInput}
+                              className={finetuneFormInputCls}
                               value={formData.dataseturl || ""}
                               onChange={(e) => updateField("dataseturl", e.target.value)}
                               placeholder="https://... or org-name/dataset-name"
@@ -1373,21 +1471,21 @@ export function FinetuneSection({
                       </>,
                       "#7c3aed"
                     )}
-                    <div className={`${styles.wizardNavigation} ${styles.wizardNavigationExpress}`}>
-                      <div className={styles.wizardNavLeft}>
+                    <div className={"wizardNavigation wizardNavigationExpress"}>
+                      <div className={"wizardNavLeft"}>
                         {loading ? (
                           <Loader3D message="evaluating fine-tune parameters..." />
                         ) : error ? (
-                          <div className={styles.finetuneErrorInline}>
-                            <p className={styles.errorText}>{error}</p>
+                          <div className={"finetuneErrorInline"}>
+                            <p className={"errorText"}>{error}</p>
                           </div>
                         ) : null}
                       </div>
-                      <div className={styles.wizardNavCenterSpacer} />
-                      <div className={styles.wizardNavCenterSpacerRight}>
+                      <div className={"wizardNavCenterSpacer"} />
+                      <div className="wizardNavCenterSpacerRight">
                         <button
                           type="button"
-                          className={styles.finetuneSubmitButton}
+                          className={`finetuneSubmitButton ${finetuneSubmitButtonCls}`}
                           onClick={evaluateFinetune}
                           disabled={isFormDisabled || loading}
                           title="Fine-tune"
@@ -1404,8 +1502,8 @@ export function FinetuneSection({
                   const currentSection = sections[currentStep];
 
                   return (
-                    <div className={styles.wizardContainer}>
-                      <div className={styles.wizardStep}>
+                    <div className={"wizardContainer"}>
+                      <div className={"wizardStep"}>
                         {currentSection && (
                           <>
                             {renderFormSection(
@@ -1415,10 +1513,10 @@ export function FinetuneSection({
                               currentSection.color,
                               currentSection.optional
                             )}
-                            <div className={styles.wizardNavigation}>
+                            <div className={"wizardNavigation"}>
                               <button
                                 type="button"
-                                className={styles.wizardNavButton}
+                                className={"wizardNavButton"}
                                 onClick={() => {
                                   const prevStep = Math.max(0, currentStep - 1);
                                   handleStepChange(prevStep);
@@ -1427,15 +1525,15 @@ export function FinetuneSection({
                               >
                                 ← Previous
                               </button>
-                              <div className={styles.wizardNavCenter}>
+                              <div className={"wizardNavCenter"}>
                                 {loading ? (
                                   <Loader3D message="evaluating fine-tune parameters..." />
                                 ) : error ? (
-                                  <div className={styles.finetuneErrorInline}>
-                                    <p className={styles.errorText}>{error}</p>
+                                  <div className={"finetuneErrorInline"}>
+                                    <p className={"errorText"}>{error}</p>
                                   </div>
                                 ) : (
-                                  <span className={styles.wizardStepIndicator}>
+                                  <span className="wizardStepIndicator">
                                     Step {currentStep + 1} of {sections.length}
                                   </span>
                                 )}
@@ -1443,7 +1541,7 @@ export function FinetuneSection({
                               {currentStep === sections.length - 1 ? (
                                 <button
                                   type="button"
-                                  className={styles.finetuneSubmitButton}
+                                  className={`finetuneSubmitButton ${finetuneSubmitButtonCls}`}
                                   onClick={evaluateFinetune}
                                   disabled={isFormDisabled || loading}
                                   title="Fine-tune"
@@ -1454,7 +1552,7 @@ export function FinetuneSection({
                               ) : (
                                 <button
                                   type="button"
-                                  className={styles.wizardNavButton}
+                                  className={"wizardNavButton"}
                                   onClick={() => {
                                     const nextStep = Math.min(sections.length - 1, currentStep + 1);
                                     handleStepChange(nextStep);

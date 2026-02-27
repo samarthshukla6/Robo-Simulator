@@ -4,7 +4,32 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { MODEL_PRESETS } from "@/lib/ai/models";
 import type { ModelPreset } from "@/lib/ai/models";
-import styles from "../app/page.module.css";
+
+const modelSelectorCls = "relative";
+const modelSelectorButtonCls =
+  "font-aspekta flex items-center gap-2 py-2 px-2.5 min-h-9 rounded-md border border-border bg-[rgba(16,24,40,0.95)] text-text-primary text-13 cursor-pointer transition-all duration-200 ease w-full min-w-0 " +
+  "[.theme-light_&]:bg-[rgba(255,255,255,0.95)] " +
+  "hover:enabled:border-[rgba(124,58,237,0.4)] hover:enabled:bg-[rgba(16,24,40,0.98)] [.theme-light_&]:hover:enabled:bg-[rgba(255,255,255,0.98)] " +
+  "focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed";
+const modelSelectorButtonOpenCls =
+  "border-accent shadow-[0_0_0_3px_rgba(124,58,237,0.1)] [.theme-light_&]:shadow-[0_0_0_3px_rgba(107,33,168,0.12)]";
+const modelSelectorLabelCls =
+  "font-medium flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-left";
+const modelSelectorArrowCls =
+  "w-2.5 h-2.5 transition-[transform_0.2s_ease] shrink-0 opacity-80";
+const modelSelectorArrowOpenCls = "rotate-180";
+const modelSelectorDropdownCls =
+  "font-aspekta absolute bottom-full right-0 mb-2 min-w-[260px] max-w-[320px] max-h-[320px] overflow-y-auto rounded-md border border-border bg-[rgba(16,24,40,0.98)] shadow-[0_4px_20px_rgba(0,0,0,0.25)] z-10000 [.theme-light_&]:bg-[rgba(255,255,255,0.98)] [.theme-light_&]:shadow-[0_4px_20px_rgba(15,23,42,0.12)]";
+const modelSelectorGroupCls = "py-1.5 pb-0.5 [&:first-child]:pt-2";
+const modelSelectorGroupLabelCls =
+  "py-1 px-3 pb-1.5 text-11 font-semibold uppercase tracking-[0.06em] text-text-secondary";
+const modelSelectorOptionCls =
+  "flex items-center justify-between w-full py-2 px-3 border-0 bg-transparent text-text-primary text-13 font-medium text-left cursor-pointer transition-all duration-150 ease hover:bg-panel-strong [.theme-light_&]:hover:bg-[rgba(15,23,42,0.06)]";
+const modelSelectorOptionActiveCls =
+  "bg-[linear-gradient(120deg,rgba(124,58,237,0.12),rgba(34,211,238,0.08))] text-accent font-semibold [.theme-light_&]:bg-[linear-gradient(120deg,rgba(107,33,168,0.1),rgba(8,145,178,0.06))] [.theme-light_&]:text-accent";
+const modelSelectorOptionLabelCls =
+  "flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap";
+const modelSelectorStarCls = "text-12 ml-2";
 
 interface ModelSelectorProps {
   modelId: string;
@@ -99,7 +124,7 @@ export function ModelSelector({ modelId, onModelChange, activeSection, disabled 
   const dropdownContent = isOpen && dropdownPosition ? (
     <div
       ref={dropdownRef}
-      className={styles.modelSelectorDropdown}
+      className={modelSelectorDropdownCls}
       style={{
         position: "fixed",
         top: `${dropdownPosition.top}px`,
@@ -113,22 +138,22 @@ export function ModelSelector({ modelId, onModelChange, activeSection, disabled 
       }}
     >
       {groupedPresets.map(({ label: groupLabel, models }) => (
-        <div key={groupLabel} className={styles.modelSelectorGroup}>
-          <div className={styles.modelSelectorGroupLabel}>{groupLabel}</div>
+        <div key={groupLabel} className={modelSelectorGroupCls}>
+          <div className={modelSelectorGroupLabelCls}>{groupLabel}</div>
           {models.map((preset) => (
             <button
               key={preset.id}
               type="button"
-              className={`${styles.modelSelectorOption} ${
-                modelId === preset.id ? styles.modelSelectorOptionActive : ""
+              className={`${modelSelectorOptionCls} ${
+                modelId === preset.id ? modelSelectorOptionActiveCls : ""
               }`}
               onClick={() => {
                 onModelChange(preset.id);
                 setIsOpen(false);
               }}
             >
-              <span className={styles.modelSelectorOptionLabel}>{preset.label}</span>
-              {preset.id.includes("general") && <span className={styles.modelSelectorStar}>⭐</span>}
+              <span className={modelSelectorOptionLabelCls}>{preset.label}</span>
+              {preset.id.includes("general") && <span className={modelSelectorStarCls}>⭐</span>}
             </button>
           ))}
         </div>
@@ -155,16 +180,16 @@ export function ModelSelector({ modelId, onModelChange, activeSection, disabled 
   };
 
   return (
-    <div className={styles.modelSelector}>
+    <div className={modelSelectorCls}>
       <button
         ref={buttonRef}
         type="button"
-        className={`${styles.modelSelectorButton} ${isOpen ? styles.modelSelectorButtonOpen : ""}`}
+        className={`${modelSelectorButtonCls} ${isOpen ? modelSelectorButtonOpenCls : ""}`}
         onClick={handleToggle}
         disabled={disabled}
         title="Select model"
       >
-        <span className={styles.modelSelectorLabel}>{currentPreset?.label || "Select model"}</span>
+        <span className={modelSelectorLabelCls}>{currentPreset?.label || "Select model"}</span>
         <svg
           width="12"
           height="12"
@@ -172,7 +197,7 @@ export function ModelSelector({ modelId, onModelChange, activeSection, disabled 
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
-          className={`${styles.modelSelectorArrow} ${isOpen ? styles.modelSelectorArrowOpen : ""}`}
+          className={`${modelSelectorArrowCls} ${isOpen ? modelSelectorArrowOpenCls : ""}`}
         >
           <polyline points="6 9 12 15 18 9" />
         </svg>
