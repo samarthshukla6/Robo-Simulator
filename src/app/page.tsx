@@ -1,17 +1,27 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
 import { Notification } from "@/components/notification";
+import { AuthLoginTrigger } from "@/components/auth-login-trigger";
 import { Header } from "@/components/header/header";
 import { Welcome } from "@/components/hero/welcome";
 import { ChatSection } from "@/components/sections/chat-section";
 import { VisionSection } from "@/components/sections/vision-section";
 import { StructuredSection } from "@/components/sections/structured-section";
 import { EmbeddingsSection } from "@/components/sections/embeddings-section";
+import { FinetuneSection } from "@/components/sections/finetune-section";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { useApp } from "@/hooks/useApp";
 import styles from "./page.module.css";
+
+const SECTION_TITLES: Record<string, string> = {
+  home: "Solo Studio - Physical AI Playground",
+  chat: "Chat | Solo Studio",
+  vision: "Vision | Solo Studio",
+  structured: "Structured JSON | Solo Studio",
+  embeddings: "Embeddings | Solo Studio",
+  finetune: "Fine Tune | Solo Studio",
+};
 
 export default function Home() {
   const {
@@ -25,6 +35,7 @@ export default function Home() {
     chat,
     structured,
     embeddings,
+    finetune,
   } = useApp();
 
   const handleResetChat = () => {
@@ -39,6 +50,12 @@ export default function Home() {
   const handleHomeSend = () => {
     chat.sendChat();
   };
+
+  // Set browser tab title by section
+  useEffect(() => {
+    const title = SECTION_TITLES[activeSection] ?? "Solo Studio";
+    document.title = title;
+  }, [activeSection]);
 
   // Scroll to top when switching to home section to maintain consistent position
   useEffect(() => {
@@ -66,9 +83,9 @@ export default function Home() {
           message={
             <>
               You&apos;ve reached the limit of 10 queries. Please{" "}
-              <Link href="/login" style={{ textDecoration: "underline", fontWeight: 600 }}>
+              <AuthLoginTrigger style={{ textDecoration: "underline", fontWeight: 600 }}>
                 log in
-              </Link>{" "}
+              </AuthLoginTrigger>{" "}
               to access more features.
             </>
           }
@@ -81,6 +98,10 @@ export default function Home() {
         onThemeChange={setTheme}
         activeSection={activeSection}
         onSectionChange={setActiveSection}
+        onLogoClick={() => {
+          handleResetChat();
+          setActiveSection("home");
+        }}
       />
       <div className={styles.mainContainer}>
         <main className={styles.content}>
@@ -159,7 +180,6 @@ export default function Home() {
                 structuredError={structured.structuredError}
                 structuredLoading={structured.structuredLoading}
                 isProcessing={chat.isProcessing}
-                selectedPreset={model.selectedPreset}
                 onCopy={structured.copyStructuredJSON}
                 onDownload={structured.downloadStructuredJSON}
                 copySuccess={structured.copySuccess}
@@ -193,6 +213,33 @@ export default function Home() {
                 isFeatureDisabled={auth.isFeatureDisabled}
                 activeSection={activeSection}
                 onSectionChange={setActiveSection}
+              />
+            </ErrorBoundary>
+          )}
+
+          {activeSection === "finetune" && (
+            <ErrorBoundary>
+              <FinetuneSection
+                formData={finetune.formData}
+                updateField={finetune.updateField}
+                loading={finetune.loading}
+                error={finetune.error}
+                evaluateResponse={finetune.evaluateResponse}
+                evaluateFinetune={finetune.evaluateFinetune}
+                resetForm={finetune.resetForm}
+                selectedOrgPlan={finetune.selectedOrgPlan}
+                hasAnyOrgWithPlan={finetune.hasAnyOrgWithPlan}
+                profileLoading={finetune.profileLoading}
+                allowVLA={finetune.allowVLA}
+                organizationId={finetune.organizationId}
+                organizations={finetune.organizations}
+                getPlanLimits={finetune.getPlanLimits}
+                llmBaseModels={finetune.llmBaseModels}
+                vlaPolicyTypes={finetune.vlaPolicyTypes}
+                libraries={finetune.libraries}
+                fetchProfile={finetune.fetchProfile}
+                isFeatureDisabled={auth.isFeatureDisabled}
+                isLoggedIn={!!auth.user}
               />
             </ErrorBoundary>
           )}

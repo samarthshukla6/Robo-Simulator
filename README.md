@@ -2,7 +2,7 @@
 
 **A local-first AI copilot workspace for chat, vision, embeddings, transcription, and structured output—all running on your server with zero cloud API keys.**
 
-Solo-Start is a Next.js application that leverages open-source AI models to provide a comprehensive AI workspace. It runs models entirely on your server using Transformers.js and WebLLM, eliminating the need for external API keys while maintaining powerful AI capabilities.
+Solo Studio is a Next.js application that leverages open-source AI models to provide a comprehensive AI workspace. It runs models entirely on your server using Transformers.js and WebLLM, eliminating the need for external API keys while maintaining powerful AI capabilities.
 
 ![Solo-Start](https://img.shields.io/badge/Next.js-16.0.8-black?style=flat-square&logo=next.js)
 ![React](https://img.shields.io/badge/React-19.2.1-61DAFB?style=flat-square&logo=react)
@@ -165,7 +165,6 @@ The application includes domain-specific system prompts for specialized use case
 Solo-Start/
 ├── src/
 │   ├── app/
-│   │   ├── (auth)/              # Auth pages (login, register)
 │   │   ├── api/
 │   │   │   ├── auth/            # Auth0 routes
 │   │   │   ├── chat/            # Text & vision chat endpoint
@@ -176,9 +175,8 @@ Solo-Start/
 │   │   ├── page.tsx             # Main application UI
 │   │   └── web-llm-worker.ts    # WebLLM Web Worker
 │   ├── components/
-│   │   ├── auth-status.tsx      # Auth status component
-│   │   ├── user-auth-form.tsx   # Login form
-│   │   └── user-signup-form.tsx # Registration form
+│   │   ├── auth-login-trigger.tsx # Inline login trigger (opens Auth0)
+│   │   └── auth-status.tsx      # Auth status component
 │   └── lib/
 │       └── ai/
 │           └── models.ts        # Model configurations & presets
@@ -315,7 +313,7 @@ npm start
    - Use `openssl rand -hex 32` to generate `AUTH0_SECRET`
 
 3. **Test Authentication**
-   - Navigate to `/login` or `/register`
+   - Click **Log in** or **Sign up** in the app header to open Auth0
    - Complete the Auth0 flow
    - You'll be redirected back to the app
 

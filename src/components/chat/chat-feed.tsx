@@ -14,42 +14,35 @@ interface ChatFeedProps {
 }
 
 export function ChatFeed({ messages, isProcessing, processingText, chatFeedRef, modelLoading, modelProgress }: ChatFeedProps) {
-  const previousMessagesLengthRef = useRef(0);
   const messageRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+  const previousMessagesLengthRef = useRef(0);
 
-  // Scroll to latest query when user sends a new message
+  // When user sends a new message, scroll so that message is brought to the top
   useEffect(() => {
-    if (!chatFeedRef.current) return;
+    const container = chatFeedRef.current;
+    if (!container) return;
 
-    // Check if a new user message was added
-    const currentMessagesLength = messages.length;
-    const lastMessage = messages[messages.length - 1];
-    const isNewUserMessage = 
-      currentMessagesLength > previousMessagesLengthRef.current && 
-      lastMessage?.role === "user";
+    const currentLength = messages.length;
+    const lastMessage = messages[currentLength - 1];
+    const isNewUserMessage =
+      currentLength > previousMessagesLengthRef.current && lastMessage?.role === "user";
 
-    if (isNewUserMessage) {
-      // Find the index of the last user message
-      const lastUserMessageIndex = messages.length - 1;
-      
-      // Scroll to that message so it appears at the top
-      // Use a small delay to ensure DOM is updated
-      setTimeout(() => {
-        const messageElement = messageRefs.current.get(lastUserMessageIndex);
-        if (messageElement && chatFeedRef.current) {
-          const container = chatFeedRef.current;
-          const containerRect = container.getBoundingClientRect();
-          const messageRect = messageElement.getBoundingClientRect();
-          
-          // Calculate scroll position: current scroll + (message top relative to container top)
-          const scrollTop = container.scrollTop + (messageRect.top - containerRect.top);
-          
-          container.scrollTop = scrollTop;
-        }
-      }, 10);
-    }
+    previousMessagesLengthRef.current = currentLength;
 
-    previousMessagesLengthRef.current = currentMessagesLength;
+    if (!isNewUserMessage) return;
+
+    const lastUserMessageIndex = currentLength - 1;
+    const scrollToMessage = () => {
+      const el = messageRefs.current.get(lastUserMessageIndex);
+      if (el && container) {
+        const scrollTop = container.scrollTop + (el.getBoundingClientRect().top - container.getBoundingClientRect().top);
+        container.scrollTop = scrollTop;
+      }
+    };
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(scrollToMessage);
+    });
   }, [messages, chatFeedRef]);
 
   function renderMessages() {

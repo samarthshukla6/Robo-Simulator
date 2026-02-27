@@ -1,6 +1,5 @@
 "use client";
 import { SectionToggle } from "../section-toggle";
-import { ModelPreset } from "@/lib/ai/models";
 import { Loader3D } from "../loader-3d";
 import { LoadingIcon, SendIcon } from "../icons";
 import styles from "../../app/page.module.css";
@@ -13,7 +12,6 @@ interface StructuredSectionProps {
   structuredError: string;
   structuredLoading: boolean;
   isProcessing: boolean;
-  selectedPreset: ModelPreset;
   onCopy: () => void;
   onDownload: () => void;
   copySuccess: boolean;
@@ -30,7 +28,6 @@ export function StructuredSection({
   structuredError,
   structuredLoading,
   isProcessing,
-  selectedPreset,
   onCopy,
   onDownload,
   copySuccess,
@@ -49,7 +46,6 @@ export function StructuredSection({
     <div className={styles.structuredSection}>
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle}>Structured JSON</h2>
-        <span className={styles.badgeMuted}>{selectedPreset.label}</span>
       </div>
       <p className={styles.panelHelper}>
         Describe the JSON you want. The model returns a typed object (title, summary, steps)

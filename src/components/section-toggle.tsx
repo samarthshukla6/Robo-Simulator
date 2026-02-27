@@ -5,10 +5,10 @@ import { createPortal } from "react-dom";
 import styles from "../app/page.module.css";
 
 const navSections = [
-  { id: "chat", label: "Chat (text)", icon: "💬" },
-  { id: "vision", label: "Vision", icon: "👁️" },
-  { id: "structured", label: "Structured JSON", icon: "📋" },
-  { id: "embeddings", label: "Embeddings", icon: "🔍" },
+  { id: "chat", label: "Chat (text)"},
+  { id: "vision", label: "Vision" },
+  { id: "structured", label: "Structured JSON"},
+  { id: "embeddings", label: "Embeddings"},
 ];
 
 interface SectionToggleProps {
@@ -97,7 +97,7 @@ export function SectionToggle({ activeSection, onSectionChange }: SectionToggleP
             setIsOpen(false);
           }}
         >
-          <span className={styles.sectionToggleOptionIcon}>{section.icon}</span>
+          
           <span className={styles.sectionToggleOptionLabel}>{section.label}</span>
         </button>
       ))}
@@ -129,7 +129,7 @@ export function SectionToggle({ activeSection, onSectionChange }: SectionToggleP
         onClick={handleToggle}
         title="Switch section"
       >
-        <span className={styles.sectionToggleIcon}>{currentSection.icon}</span>
+        
         <span className={styles.sectionToggleLabel}>{currentSection.label}</span>
         <svg
           width="12"

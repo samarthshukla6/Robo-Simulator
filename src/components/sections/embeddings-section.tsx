@@ -54,7 +54,6 @@ export function EmbeddingsSection({
     <div className={styles.embeddingsSection}>
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle}>Embeddings</h2>
-        <span className={styles.badgeMuted}>Semantic search, comparison & visualization</span>
       </div>
       {/* Tab Navigation */}
       <div className={styles.tabContainer}>
