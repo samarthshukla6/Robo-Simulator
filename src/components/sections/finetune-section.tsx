@@ -1269,8 +1269,8 @@ export function FinetuneSection({
                       "express",
                       "Express Fine-tune",
                       <>
-                        {organizations.length > 0 && (
-                          <div className={styles.finetuneFormRow}>
+                        <div className={styles.finetuneFormRow}>
+                          {organizations.length > 0 && (
                             <div className={styles.finetuneFormField}>
                               <label className={styles.finetuneFormLabel}>
                                 Organization
@@ -1289,9 +1289,7 @@ export function FinetuneSection({
                                 ))}
                               </select>
                             </div>
-                          </div>
-                        )}
-                        <div className={styles.finetuneFormRow}>
+                          )}
                           <div className={styles.finetuneFormField}>
                             <label className={styles.finetuneFormLabel}>
                               Type
@@ -1328,6 +1326,8 @@ export function FinetuneSection({
                               </p>
                             )}
                           </div>
+                        </div>
+                        <div className={styles.finetuneFormRow}>
                           {formData.type !== "vla" && (
                             <div className={styles.finetuneFormField}>
                               <label className={styles.finetuneFormLabel}>
@@ -1355,10 +1355,8 @@ export function FinetuneSection({
                               disabled={isFormDisabled || loading}
                             />
                           </div>
-                        </div>
-                        {formData.type === "vla" && allowVLA && (
-                          <div className={styles.finetuneFormRow}>
-                            <div className={`${styles.finetuneFormField} ${styles.finetuneFormFieldFull}`}>
+                          {formData.type === "vla" && allowVLA && (
+                            <div className={styles.finetuneFormField}>
                               <label className={styles.finetuneFormLabel}>
                                 Policy Type
                                 <HelpTooltip text="Select the VLA policy type: ACT (Action Chunking Transformer), SmolVLA (Small Vision-Language-Action), or PI05 (Physical Intelligence)." />
@@ -1377,8 +1375,8 @@ export function FinetuneSection({
                                 ))}
                               </select>
                             </div>
-                          </div>
-                        )}
+                          )}
+                        </div>
                         <div className={styles.finetuneFormRow}>
                           <div className={`${styles.finetuneFormField} ${styles.finetuneFormFieldFull}`}>
                             <label className={styles.finetuneFormLabel}>
@@ -1398,29 +1396,27 @@ export function FinetuneSection({
                       </>,
                       "#7c3aed"
                     )}
-                    <div className={styles.wizardNavigation}>
-                      <div className={styles.wizardNavCenterSpacer} />
-                      <div className={styles.wizardNavCenter}>
+                    <div className={`${styles.wizardNavigation} ${styles.wizardNavigationExpress}`}>
+                      <div className={styles.wizardNavLeft}>
                         {loading ? (
                           <Loader3D message="evaluating fine-tune parameters..." />
                         ) : error ? (
                           <div className={styles.finetuneErrorInline}>
                             <p className={styles.errorText}>{error}</p>
                           </div>
-                        ) : (
-                          <span className={styles.wizardStepIndicator}>Express mode</span>
-                        )}
+                        ) : null}
                       </div>
-                      <div className={`${styles.wizardNavCenterSpacer} ${styles.wizardNavCenterSpacerRight}`}>
+                      <div className={styles.wizardNavCenterSpacer} />
+                      <div className={styles.wizardNavCenterSpacerRight}>
                         <button
                           type="button"
                           className={styles.finetuneSubmitButton}
                           onClick={evaluateFinetune}
                           disabled={isFormDisabled || loading}
-                          title="Start Express fine-tune"
+                          title="Fine-tune"
                         >
                           {loading ? <LoadingIcon size={18} /> : <SendIcon size={18} />}
-                          <span style={{ marginLeft: "8px" }}>Start Express Fine-tune</span>
+                          <span style={{ marginLeft: "8px" }}>Fine-tune</span>
                         </button>
                       </div>
                     </div>
