@@ -19,7 +19,7 @@
   color: var(--text-primary);
   transition: background 0.3s ease, color 0.3s ease;
   padding: 0;
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
 }
 
 .light {
@@ -504,7 +504,7 @@
 }
 
 .badgeMuted {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -667,7 +667,7 @@
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
 }
 
 .jsonActionButton:hover {
@@ -998,7 +998,7 @@
   cursor: pointer;
   border-bottom: 2px solid transparent;
   transition: all 0.2s ease;
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
 }
 
 .tab:hover {
@@ -1212,7 +1212,7 @@
   align-items: center;
   justify-content: center;
   transition: all 0.2s ease;
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   padding: 0;
 }
 
@@ -1392,7 +1392,7 @@
 
 /* Header */
 .header {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   position: sticky;
   top: 20px;
   z-index: 100;
@@ -1431,7 +1431,7 @@
 }
 
 .headerTitle {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   font-size: 32px;
   font-weight: 400;
   letter-spacing: -1px;
@@ -1451,7 +1451,7 @@
 
 /* Playground button - matches Fine-tune styling */
 .headerNavButton {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -1518,7 +1518,7 @@
 }
 
 .headerNavLabel {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   font-weight: 500;
   letter-spacing: -0.2px;
 }
@@ -1544,7 +1544,7 @@
 }
 
 .headerSectionsDropdownMenu {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
@@ -1565,7 +1565,7 @@
 }
 
 .headerSectionsDropdownOption {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1595,7 +1595,7 @@
 }
 
 .headerSectionsDropdownLabel {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   flex: 1;
 }
 
@@ -1613,7 +1613,7 @@
 }
 
 .headerLoading {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   color: var(--text-secondary);
   font-size: 14px;
 }
@@ -1684,7 +1684,7 @@
 }
 
 .headerLogin {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   padding: 8px 16px;
   border-radius: 8px;
   color: var(--text-primary);
@@ -1697,7 +1697,7 @@
 }
 
 .headerSignUp {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   padding: 8px 16px;
   border-radius: 8px;
   background: var(--accent);
@@ -1714,7 +1714,7 @@
 
 /* Fine-tune Button - Professional Sleek Styling (paired with Playground) */
 .headerFinetuneButton {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -1782,7 +1782,7 @@
 }
 
 .headerFinetuneLabel {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   font-weight: 500;
   letter-spacing: -0.2px;
 }
@@ -1836,7 +1836,7 @@
 }
 
 .welcomeTitle {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   font-size: 56px;
   font-weight: 700;
   letter-spacing: -2px;
@@ -2264,7 +2264,7 @@
 }
 
 .chatInputInner {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   position: relative;
   border-radius: 16px;
   border: 1px solid var(--border);
@@ -2281,7 +2281,7 @@
 }
 
 .chatInputGreeting {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   position: absolute;
   top: 18px;
   left: 24px;
@@ -2300,7 +2300,7 @@
 }
 
 .chatInput {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   width: 100%;
   min-height: 60px;
   max-height: 300px;
@@ -2347,7 +2347,7 @@
 }
 
 .modelSelectorButton {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2415,7 +2415,7 @@
 }
 
 .modelSelectorDropdown {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   position: absolute;
   bottom: 100%;
   right: 0;
@@ -2578,7 +2578,7 @@
 }
 
 .sectionToggleButton {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -2616,7 +2616,7 @@
 }
 
 .sectionToggleDropdown {
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   position: absolute;
   bottom: 100%;
   left: 0;
@@ -2871,7 +2871,7 @@
     overflow: visible !important;
     animation: none !important;
     transform: none !important;
-    font-family: "Aspetka", sans-serif;
+    font-family: "Aspekta", sans-serif;
     font-size: 15px;
     font-weight: 500;
     letter-spacing: normal;
@@ -2922,7 +2922,7 @@
   background: var(--panel-strong);
   color: var(--text-primary);
   font-size: 14px;
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   resize: vertical;
   transition: all 0.2s ease;
 }
@@ -3318,7 +3318,7 @@
   background: var(--panel);
   color: var(--text-primary);
   font-size: 13px;
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   transition: all 0.2s ease;
   width: 100%;
   min-height: 36px;
@@ -3460,7 +3460,7 @@
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   min-height: 44px;
   display: flex;
   align-items: center;
@@ -3488,7 +3488,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   min-height: 44px;
   display: flex;
   align-items: center;
@@ -3750,7 +3750,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
   box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
 }
 
@@ -4031,7 +4031,7 @@
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-family: "Aspetka", sans-serif;
+  font-family: "Aspekta", sans-serif;
 }
 
 .wizardNavButton:hover:not(:disabled) {
