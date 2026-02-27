@@ -977,12 +977,14 @@ export function FinetuneSection({
                   <span className={styles.finetuneResultLabel}>Model Name</span>
                   <span className={styles.finetuneResultValue}>{evaluateResponse.modelName}</span>
                 </div>
+                {/* Credit estimate card - display commented out for now
                 <div className={styles.finetuneResultItem}>
                   <span className={styles.finetuneResultLabel}>Credit Estimate</span>
                   <span className={`${styles.finetuneResultValue} ${styles.finetuneResultValueCredit}`}>
                     {evaluateResponse.creditsEstimate || evaluateResponse.creditEstimation || "N/A"}
                   </span>
                 </div>
+                */}
               </div>
               {evaluateResponse.errors && (
                 <div className={styles.finetuneResultError}>
