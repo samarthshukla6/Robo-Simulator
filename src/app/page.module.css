@@ -3009,6 +3009,20 @@
   margin-top: 8px;
 }
 
+/* Training section: single compact grid — VLA 2 cols, LLM 3 cols x 2 rows */
+.finetuneTrainingGrid {
+  display: grid;
+  gap: 10px;
+}
+
+.finetuneTrainingGridVla {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.finetuneTrainingGridLlm {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .finetuneFormField {
   display: flex;
   flex-direction: column;
@@ -4128,7 +4142,9 @@
   .finetuneFormRowDataset,
   .finetuneFormRowLoraDataset,
   .finetuneFormRowHF,
-  .finetuneFormRowWandB {
+  .finetuneFormRowWandB,
+  .finetuneTrainingGridVla,
+  .finetuneTrainingGridLlm {
     grid-template-columns: 1fr;
   }
 

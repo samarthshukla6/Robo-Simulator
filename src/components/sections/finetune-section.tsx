@@ -114,7 +114,7 @@ export function FinetuneSection({
     const modelRequiredFields: (keyof FinetuneFormData)[] = formData.type === "vla" ? ["modelName", "policyType"] : ["baseModelName", "modelName", "modelSize"];
 
     const basicRequired: (keyof FinetuneFormData)[] = formData.type === "vla" ? ["action", "type"] : ["action", "type", "library"];
-    const trainingRequired: (keyof FinetuneFormData)[] = formData.type === "vla" ? ["steps", "datasetSize"] : ["epochs", "steps", "loraAdapters", "datasetSize"];
+    const trainingRequired: (keyof FinetuneFormData)[] = formData.type === "vla" ? ["steps"] : ["epochs", "steps", "loraAdapters"];
 
     const baseSections: Section[] = [
       { 
@@ -138,7 +138,7 @@ export function FinetuneSection({
       { 
         id: 'dataset', 
         label: 'Data Source', 
-        required: (formData.type === 'vla' ? ['dataseturl'] : ['dataseturl', 'textField']) as (keyof FinetuneFormData)[],
+        required: (formData.type === 'vla' ? ['dataseturl', 'datasetSize'] : ['dataseturl', 'textField', 'datasetSize']) as (keyof FinetuneFormData)[],
         color: '#f59e0b'
       },
     ];
@@ -557,11 +557,51 @@ export function FinetuneSection({
             </div>
           </div>
         );
-      case 'training':
+      case 'training': {
+        const isVla = formData.type === "vla";
+        const gridClass = isVla
+          ? `${styles.finetuneTrainingGrid} ${styles.finetuneTrainingGridVla}`
+          : `${styles.finetuneTrainingGrid} ${styles.finetuneTrainingGridLlm}`;
         return (
-          <>
-            <div className={styles.finetuneFormRow}>
-              {formData.type !== "vla" && (
+          <div className={gridClass}>
+            {isVla ? (
+              <>
+                <div className={styles.finetuneFormField}>
+                  <label className={styles.finetuneFormLabel}>
+                    Steps
+                    <HelpTooltip text="Number of training steps. Each step processes a batch of data. Higher steps = more training iterations." />
+                  </label>
+                  <select
+                    className={styles.finetuneFormSelect}
+                    value={formData.steps || 100}
+                    onChange={(e) => updateField("steps", parseInt(e.target.value))}
+                    disabled={isFormDisabled || loading}
+                  >
+                    {stepsOptions.map((step) => (
+                      <option key={step} value={step}>
+                        {step}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {(selectedOrgPlan === "Pro" || selectedOrgPlan === "Plus") && (
+                  <div className={styles.finetuneFormField}>
+                    <label className={styles.finetuneFormLabel}>
+                      Batch Size
+                      <HelpTooltip text="Number of samples processed in one forward/backward pass. Larger batches = faster training but more memory." />
+                    </label>
+                    {renderSmartInput(
+                      "batchSize",
+                      formData.batchSize ?? 2,
+                      limits.batchSizes,
+                      isBatchSizeReadOnly,
+                      (value) => updateField("batchSize", parseInt(value as string))
+                    )}
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
                 <div className={styles.finetuneFormField}>
                   <label className={styles.finetuneFormLabel}>
                     Epochs
@@ -580,28 +620,24 @@ export function FinetuneSection({
                     ))}
                   </select>
                 </div>
-              )}
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>
-                  Steps
-                  <HelpTooltip text="Number of training steps. Each step processes a batch of data. Higher steps = more training iterations." />
-                </label>
-                <select
-                  className={styles.finetuneFormSelect}
-                  value={formData.steps || 100}
-                  onChange={(e) => updateField("steps", parseInt(e.target.value))}
-                  disabled={isFormDisabled || loading}
-                >
-                  {stepsOptions.map((step) => (
-                    <option key={step} value={step}>
-                      {step}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div className={selectedOrgPlan === "Pro" ? styles.finetuneFormRowLoraDataset : styles.finetuneFormRow}>
-              {formData.type !== "vla" && (
+                <div className={styles.finetuneFormField}>
+                  <label className={styles.finetuneFormLabel}>
+                    Steps
+                    <HelpTooltip text="Number of training steps. Each step processes a batch of data. Higher steps = more training iterations." />
+                  </label>
+                  <select
+                    className={styles.finetuneFormSelect}
+                    value={formData.steps || 100}
+                    onChange={(e) => updateField("steps", parseInt(e.target.value))}
+                    disabled={isFormDisabled || loading}
+                  >
+                    {stepsOptions.map((step) => (
+                      <option key={step} value={step}>
+                        {step}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <div className={styles.finetuneFormField}>
                   <label className={styles.finetuneFormLabel}>
                     LoRA Adapters
@@ -620,50 +656,30 @@ export function FinetuneSection({
                     ))}
                   </select>
                 </div>
-              )}
-              {formData.type !== "vla" && selectedOrgPlan === "Pro" && (
-                <div className={styles.finetuneFormFieldLoraAlpha}>
-                  <label className={styles.finetuneFormLabel}>LoRA α</label>
-                  <div className={styles.finetuneLoraAlphaValue} title="Same as LoRA Adapters (lora_r)">
-                    {formData.loraAdapters ?? 4}
+                {selectedOrgPlan === "Pro" && (
+                  <div className={styles.finetuneFormFieldLoraAlpha}>
+                    <label className={styles.finetuneFormLabel}>LoRA α</label>
+                    <div className={styles.finetuneLoraAlphaValue} title="Same as LoRA Adapters (lora_r)">
+                      {formData.loraAdapters ?? 4}
+                    </div>
                   </div>
-                </div>
-              )}
-              <div className={styles.finetuneFormField}>
-                <label className={styles.finetuneFormLabel}>
-                  Dataset Size
-                  <HelpTooltip text="The number of training examples in your dataset. Larger datasets generally improve model performance." />
-                </label>
-                <select
-                  className={styles.finetuneFormSelect}
-                  value={formData.datasetSize || 100}
-                  onChange={(e) => updateField("datasetSize", parseInt(e.target.value))}
-                  disabled={isFormDisabled || loading}
-                >
-                  {datasetSizeOptions.map((size) => (
-                    <option key={size} value={size}>
-                      {size}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            {(selectedOrgPlan === "Pro" || selectedOrgPlan === "Plus") && (
-              <div className={`${styles.finetuneFormRow} ${selectedOrgPlan === "Pro" ? styles.finetuneFormRowPro : ""}`}>
-                <div className={styles.finetuneFormField}>
-                  <label className={styles.finetuneFormLabel}>
-                    Batch Size
-                    <HelpTooltip text="Number of samples processed in one forward/backward pass. Larger batches = faster training but more memory." />
-                  </label>
-                  {renderSmartInput(
-                    "batchSize",
-                    formData.batchSize ?? 2,
-                    limits.batchSizes,
-                    isBatchSizeReadOnly,
-                    (value) => updateField("batchSize", parseInt(value as string))
-                  )}
-                </div>
-                {formData.type !== "vla" && (
+                )}
+                {(selectedOrgPlan === "Pro" || selectedOrgPlan === "Plus") && (
+                  <div className={styles.finetuneFormField}>
+                    <label className={styles.finetuneFormLabel}>
+                      Batch Size
+                      <HelpTooltip text="Number of samples processed in one forward/backward pass. Larger batches = faster training but more memory." />
+                    </label>
+                    {renderSmartInput(
+                      "batchSize",
+                      formData.batchSize ?? 2,
+                      limits.batchSizes,
+                      isBatchSizeReadOnly,
+                      (value) => updateField("batchSize", parseInt(value as string))
+                    )}
+                  </div>
+                )}
+                {(selectedOrgPlan === "Pro" || selectedOrgPlan === "Plus") && (
                   <div className={styles.finetuneFormField}>
                     <label className={styles.finetuneFormLabel}>
                       Gradient Accumulation
@@ -678,44 +694,88 @@ export function FinetuneSection({
                     )}
                   </div>
                 )}
-              </div>
+              </>
             )}
-          </>
+          </div>
         );
+      }
       case 'dataset':
         return (
-          <div className={styles.finetuneFormRow}>
-            <div className={`${styles.finetuneFormField} ${styles.finetuneFormFieldFull}`}>
-              <label className={styles.finetuneFormLabel}>
-                Dataset URL or HF identifier
-                <HelpTooltip text="Enter a full URL to your training dataset, or copy the org-name/dataset-name from the Hugging Face dataset page (e.g. username/my-dataset) and paste it here. The dataset should be in a format compatible with the selected library." />
-              </label>
-              <input
-                type="text"
-                className={styles.finetuneFormInput}
-                value={formData.dataseturl || ""}
-                onChange={(e) => updateField("dataseturl", e.target.value)}
-                placeholder="https://... or org-name/dataset-name"
-                disabled={isFormDisabled || loading}
-              />
-            </div>
-            {formData.type !== "vla" && (
-              <div className={styles.finetuneFormField}>
+          <>
+            <div className={styles.finetuneFormRow}>
+              <div className={`${styles.finetuneFormField} ${styles.finetuneFormFieldFull}`}>
                 <label className={styles.finetuneFormLabel}>
-                  Text Field
-                  <HelpTooltip text="The field name in your dataset that contains the text to fine-tune on. Default is 'messages'." />
+                  Dataset URL or HF identifier
+                  <HelpTooltip text="Enter a full URL to your training dataset, or copy the org-name/dataset-name from the Hugging Face dataset page (e.g. username/my-dataset) and paste it here. The dataset should be in a format compatible with the selected library." />
                 </label>
                 <input
                   type="text"
                   className={styles.finetuneFormInput}
-                  value="messages"
-                  placeholder="messages"
-                  readOnly
+                  value={formData.dataseturl || ""}
+                  onChange={(e) => updateField("dataseturl", e.target.value)}
+                  placeholder="https://... or org-name/dataset-name"
                   disabled={isFormDisabled || loading}
                 />
               </div>
+            </div>
+            {formData.type === "vla" ? (
+              <div className={styles.finetuneFormRow}>
+                <div className={styles.finetuneFormField}>
+                  <label className={styles.finetuneFormLabel}>
+                    Dataset Size
+                    <HelpTooltip text="The number of training examples in your dataset. Larger datasets generally improve model performance." />
+                  </label>
+                  <select
+                    className={styles.finetuneFormSelect}
+                    value={formData.datasetSize || 100}
+                    onChange={(e) => updateField("datasetSize", parseInt(e.target.value))}
+                    disabled={isFormDisabled || loading}
+                  >
+                    {datasetSizeOptions.map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            ) : (
+              <div className={styles.finetuneFormRow}>
+                <div className={styles.finetuneFormField}>
+                  <label className={styles.finetuneFormLabel}>
+                    Text Field
+                    <HelpTooltip text="The field name in your dataset that contains the text to fine-tune on. Default is 'messages'." />
+                  </label>
+                  <input
+                    type="text"
+                    className={styles.finetuneFormInput}
+                    value="messages"
+                    placeholder="messages"
+                    readOnly
+                    disabled={isFormDisabled || loading}
+                  />
+                </div>
+                <div className={styles.finetuneFormField}>
+                  <label className={styles.finetuneFormLabel}>
+                    Dataset Size
+                    <HelpTooltip text="The number of training examples in your dataset. Larger datasets generally improve model performance." />
+                  </label>
+                  <select
+                    className={styles.finetuneFormSelect}
+                    value={formData.datasetSize || 100}
+                    onChange={(e) => updateField("datasetSize", parseInt(e.target.value))}
+                    disabled={isFormDisabled || loading}
+                  >
+                    {datasetSizeOptions.map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
             )}
-          </div>
+          </>
         );
       case 'hf':
         return (
