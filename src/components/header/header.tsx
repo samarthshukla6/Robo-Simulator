@@ -150,8 +150,8 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange }:
             title="Go to home"
             aria-label="Go to home"
           >
-            <Image src="/logo.png" alt="Solo Studio logo" width={32} height={32} className={styles.logoImage} />
-            <span className={styles.headerTitle}>Solo</span>
+            <Image src={theme === "light" ? "/header_logo_light.png" : "/header_logo.png"} alt="Solo Studio" width={140} height={32} className={styles.headerLogoImgDesktop} />
+            <Image src="/logo.png" alt="Solo Studio" width={32} height={32} className={styles.headerLogoImgMobile} />
           </button>
           <div className={styles.headerNav}>
             <div className={styles.headerSectionsDropdown}>

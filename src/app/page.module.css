@@ -1420,26 +1420,23 @@
 .headerLogo {
   display: flex;
   align-items: center;
-  gap: 10px;
 }
 
-.logoImage {
-  width: 32px;
+/* Desktop: full logo with name (header_logo.png) */
+.headerLogoImgDesktop {
   height: 32px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+/* Mobile: icon only (logo.png) - hidden by default */
+.headerLogoImgMobile {
+  display: none;
+  width: 28px;
+  height: 28px;
   border-radius: 8px;
   object-fit: cover;
-}
-
-.headerTitle {
-  font-family: "Aspekta", sans-serif;
-  font-size: 32px;
-  font-weight: 400;
-  letter-spacing: -1px;
-  color: #ffffff;
-  line-height: 1.2;
-}
-.light .headerTitle {
-  color: var(--text-primary);
 }
 
 .headerNav {
@@ -4322,23 +4319,7 @@
   }
 
   .headerLogo {
-    gap: 6px;
     min-width: 0;
-  }
-
-  .logoImage {
-    width: 28px;
-    height: 28px;
-    flex-shrink: 0;
-  }
-
-  .headerTitle {
-    font-size: 20px;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 120px;
   }
 
   .headerNav {
@@ -4565,12 +4546,15 @@
     flex: 1 1 auto;
   }
 
-  .headerTitle {
-    font-size: 18px;
-    font-weight: 600;
-    max-width: 140px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .headerLogoImgDesktop {
+    display: none;
+  }
+
+  .headerLogoImgMobile {
+    display: block;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
   }
 
   .headerNav {
