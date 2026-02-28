@@ -2,15 +2,15 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { VisionSection } from "@/components/sections/vision-section";
-import { ErrorBoundary } from "@/components/error-boundary";
-import { useApp } from "@/hooks/useApp";
+import { VisionSection } from "@/app/(studio)/_components/features/vision/vision-section";
+import { ErrorBoundary } from "@/app/(studio)/_components/common/error-boundary";
+import { useChatSection } from "@/hooks/useChatSection";
 import { getPageTitle } from "@/lib/page-titles";
 
 export default function VisionPage() {
   const pathname = usePathname();
   const router = useRouter();
-  const { auth, model, vision, chat } = useApp("vision");
+  const { auth, model, vision, chat } = useChatSection("vision");
 
   useEffect(() => {
     document.title = getPageTitle(pathname ?? "/vision");

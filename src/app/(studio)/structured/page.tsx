@@ -2,15 +2,15 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { StructuredSection } from "@/components/sections/structured-section";
-import { ErrorBoundary } from "@/components/error-boundary";
-import { useApp } from "@/hooks/useApp";
+import { StructuredSection } from "@/app/(studio)/_components/features/structured/structured-section";
+import { ErrorBoundary } from "@/app/(studio)/_components/common/error-boundary";
+import { useStructuredSection } from "@/hooks/useStructuredSection";
 import { getPageTitle } from "@/lib/page-titles";
 
 export default function StructuredPage() {
   const pathname = usePathname();
   const router = useRouter();
-  const { auth, structured, chat } = useApp("structured");
+  const { auth, structured, chat } = useStructuredSection();
 
   useEffect(() => {
     document.title = getPageTitle(pathname ?? "/structured");

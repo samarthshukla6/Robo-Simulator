@@ -2,15 +2,15 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ChatSection } from "@/components/sections/chat-section";
-import { ErrorBoundary } from "@/components/error-boundary";
-import { useApp } from "@/hooks/useApp";
+import { ChatSection } from "@/app/(studio)/_components/features/chat/chat-section";
+import { ErrorBoundary } from "@/app/(studio)/_components/common/error-boundary";
+import { useChatSection } from "@/hooks/useChatSection";
 import { getPageTitle } from "@/lib/page-titles";
 
 export default function ChatPage() {
   const pathname = usePathname();
   const router = useRouter();
-  const { auth, model, vision, chat } = useApp("chat");
+  const { auth, model, vision, chat } = useChatSection("chat");
 
   useEffect(() => {
     document.title = getPageTitle(pathname ?? "/chat");

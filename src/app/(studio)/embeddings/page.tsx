@@ -2,15 +2,15 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { EmbeddingsSection } from "@/components/sections/embeddings-section";
-import { ErrorBoundary } from "@/components/error-boundary";
-import { useApp } from "@/hooks/useApp";
+import { EmbeddingsSection } from "@/app/(studio)/_components/features/embeddings/embeddings-section";
+import { ErrorBoundary } from "@/app/(studio)/_components/common/error-boundary";
+import { useEmbeddingsSection } from "@/hooks/useEmbeddingsSection";
 import { getPageTitle } from "@/lib/page-titles";
 
 export default function EmbeddingsPage() {
   const pathname = usePathname();
   const router = useRouter();
-  const { auth, embeddings } = useApp("embeddings");
+  const { auth, embeddings } = useEmbeddingsSection();
 
   useEffect(() => {
     document.title = getPageTitle(pathname ?? "/embeddings");

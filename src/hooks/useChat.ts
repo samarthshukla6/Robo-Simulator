@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { streamText } from "ai";
 import { webLLM } from "@built-in-ai/web-llm";
 import { transformersJS } from "@built-in-ai/transformers-js";
-import { ChatMessage } from "@/components/chat/types";
+import { ChatMessage } from "@/app/(studio)/_components/features/chat/types";
 import { ModelPreset } from "@/lib/ai/models";
 
 interface UseChatProps {

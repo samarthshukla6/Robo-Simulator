@@ -2,10 +2,10 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Welcome } from "@/components/hero/welcome";
-import { ChatSection } from "@/components/sections/chat-section";
-import { ErrorBoundary } from "@/components/error-boundary";
-import { useApp } from "@/hooks/useApp";
+import { Welcome } from "@/app/(studio)/_components/features/home/welcome";
+import { ChatSection } from "@/app/(studio)/_components/features/chat/chat-section";
+import { ErrorBoundary } from "@/app/(studio)/_components/common/error-boundary";
+import { useChatSection } from "@/hooks/useChatSection";
 import { getPageTitle } from "@/lib/page-titles";
 
 function navigateToSection(section: string, router: ReturnType<typeof useRouter>) {
@@ -15,7 +15,7 @@ function navigateToSection(section: string, router: ReturnType<typeof useRouter>
 export default function HomePage() {
   const pathname = usePathname();
   const router = useRouter();
-  const { auth, model, vision, chat } = useApp("home");
+  const { auth, model, vision, chat } = useChatSection("home");
 
   useEffect(() => {
     document.title = getPageTitle(pathname ?? "/");

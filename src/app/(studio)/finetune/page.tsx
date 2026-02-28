@@ -2,14 +2,14 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { FinetuneSection } from "@/components/sections/finetune-section";
-import { ErrorBoundary } from "@/components/error-boundary";
-import { useApp } from "@/hooks/useApp";
+import { FinetuneSection } from "@/app/(studio)/_components/features/finetune/finetune-section";
+import { ErrorBoundary } from "@/app/(studio)/_components/common/error-boundary";
+import { useFinetuneSection } from "@/hooks/useFinetuneSection";
 import { getPageTitle } from "@/lib/page-titles";
 
 export default function FinetunePage() {
   const pathname = usePathname();
-  const { auth, finetune } = useApp("finetune");
+  const { auth, finetune } = useFinetuneSection();
 
   useEffect(() => {
     document.title = getPageTitle(pathname ?? "/finetune");
