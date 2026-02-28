@@ -1,6 +1,7 @@
 export const runtime = "nodejs";
 
-import { auth0 } from "@/lib/auth0";
+import { NextResponse } from "next/server";
+import { getSessionAndToken } from "@/lib/auth0-api";
 import { logger } from "@/lib/utils/logger";
 
 const FINETUNE_API_BASE_URL =
@@ -15,24 +16,14 @@ interface ErrorDataShape {
   details?: unknown;
 }
 
-export async function POST(req: Request) {
+async function evaluateHandler(
+  req: Request,
+  _ctx: { params: Promise<Record<string, string | string[]>> }
+) {
   try {
-    const session = await auth0.getSession();
-    if (!session) {
-      return new Response(
-        JSON.stringify({
-          error: "Unauthorized - No session",
-          message: "Authentication required",
-          status: 401,
-        }),
-        { status: 401, headers: { "Content-Type": "application/json" } }
-      );
-    }
-
-    const { token } = await auth0.getAccessToken({
-      audience: AUTH0_AUDIENCE ?? undefined,
-    });
-    if (!token) {
+    const tokenRes = new NextResponse();
+    const result = await getSessionAndToken(req, tokenRes, AUTH0_AUDIENCE ?? undefined);
+    if (!result) {
       return new Response(
         JSON.stringify({
           error: "Unauthorized - No access token",
@@ -62,7 +53,7 @@ export async function POST(req: Request) {
     const evaluateResponse = await fetch(FINETUNE_API_URL, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${result.token}`,
         "Content-Type": "application/json",
         accept: "application/json",
       },
@@ -226,23 +217,16 @@ export async function POST(req: Request) {
       );
     }
 
-  
-
-    return new Response(
-      JSON.stringify(responseData),
-      { 
-        status: 200, 
-        headers: { "Content-Type": "application/json" } 
-      }
-    );
+    const out = NextResponse.json(responseData);
+    tokenRes.headers.forEach((value, key) => out.headers.set(key, value));
+    return out;
   } catch (error) {
     logger.error("Error in fine-tune evaluate API route:", error);
-    return new Response(
-      JSON.stringify({ 
-        error: error instanceof Error ? error.message : "Unknown error occurred",
-        status: 500 
-      }),
-      { status: 500, headers: { "Content-Type": "application/json" } }
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Unknown error occurred", status: 500 },
+      { status: 500 }
     );
   }
 }
+
+export const POST = evaluateHandler;

@@ -30,12 +30,12 @@ export function ProfileModal({ isOpen, onClose, theme = "dark" }: ProfileModalPr
     }, 200);
   }, [onClose]);
 
-  // Fetch profile when modal opens
+  // Fetch profile when modal opens (skip if already have error to avoid retry loop)
   useEffect(() => {
-    if (isOpen && !profile && !loading) {
+    if (isOpen && !profile && !loading && !error) {
       fetchProfile();
     }
-  }, [isOpen, profile, loading, fetchProfile]);
+  }, [isOpen, profile, loading, error, fetchProfile]);
 
   // Handle ESC key to close
   useEffect(() => {

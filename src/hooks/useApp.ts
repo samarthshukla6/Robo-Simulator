@@ -1,8 +1,8 @@
 /**
- * Main hook that combines all feature hooks
+ * Main hook that combines all feature hooks.
+ * activeSection is derived from the current route (pathname) and passed in.
  */
 
-import { useEffect, useState } from "react";
 import { useAuth } from "./useAuth";
 import { useModel } from "./useModel";
 import { useChat } from "./useChat";
@@ -10,11 +10,10 @@ import { useVision } from "./useVision";
 import { useStructured } from "./useStructured";
 import { useEmbeddings } from "./useEmbeddings";
 import { useFinetune } from "./useFinetune";
+import { useTheme } from "@/contexts/ThemeContext";
 
-export function useApp() {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [activeSection, setActiveSection] = useState<string>("home");
-
+export function useApp(activeSection: string) {
+  const { theme, setTheme } = useTheme();
   const auth = useAuth();
   const model = useModel(activeSection);
   const vision = useVision();
@@ -65,35 +64,10 @@ export function useApp() {
     isFeatureDisabled: auth.isFeatureDisabled,
   });
 
-  // Load theme from localStorage or system preference on mount
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedTheme = localStorage.getItem('theme') as "light" | "dark" | null;
-      if (savedTheme && (savedTheme === "light" || savedTheme === "dark")) {
-        setTheme(savedTheme);
-        document.documentElement.setAttribute('data-theme', savedTheme);
-      } else {
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const systemTheme = prefersDark ? "dark" : "light";
-        setTheme(systemTheme);
-        document.documentElement.setAttribute('data-theme', systemTheme);
-      }
-    }
-  }, []);
-
-  // Persist theme changes to localStorage
-  useEffect(() => {
-    if (typeof window !== 'undefined' && theme) {
-      localStorage.setItem('theme', theme);
-      document.documentElement.setAttribute('data-theme', theme);
-    }
-  }, [theme]);
-
   return {
     theme,
     setTheme,
     activeSection,
-    setActiveSection,
     auth,
     model,
     vision,

@@ -1,6 +1,7 @@
 export const runtime = "nodejs";
 
-import { auth0 } from "@/lib/auth0";
+import { NextResponse } from "next/server";
+import { getSessionAndToken } from "@/lib/auth0-api";
 import { logger } from "@/lib/utils/logger";
 
 const PROFILE_API_BASE_URL =
@@ -10,102 +11,69 @@ const PROFILE_API_BASE_URL =
 const PROFILE_API_URL = `${PROFILE_API_BASE_URL}/api/v1/user/my-profile`;
 const AUTH0_AUDIENCE = process.env.AUTH0_AUDIENCE;
 
-export async function GET() {
+async function profileHandler(
+  request: Request,
+  _ctx: { params: Promise<Record<string, string | string[]>> }
+) {
   try {
     if (!PROFILE_API_BASE_URL) {
       logger.error("PROFILE_API_BASE_URL is not configured");
-      return new Response(
-        JSON.stringify({ error: "Profile API base URL is not configured" }),
-        { status: 500, headers: { "Content-Type": "application/json" } }
+      return NextResponse.json(
+        { error: "Profile API base URL is not configured" },
+        { status: 500 }
       );
     }
 
-    const session = await auth0.getSession();
-    if (!session) {
-      return new Response(
-        JSON.stringify({
-          error: "Unauthorized - No session",
-          status: 401,
-        }),
-        { status: 401, headers: { "Content-Type": "application/json" } }
-      );
-    }
-
-    const { token } = await auth0.getAccessToken({
-      audience: AUTH0_AUDIENCE ?? undefined,
-    });
-
-    if (!token) {
-      return new Response(
-        JSON.stringify({
-          error: "Unauthorized - No access token",
-          status: 401,
-        }),
-        { status: 401, headers: { "Content-Type": "application/json" } }
+    const tokenRes = new NextResponse();
+    const result = await getSessionAndToken(request, tokenRes, AUTH0_AUDIENCE ?? undefined);
+    if (!result) {
+      return NextResponse.json(
+        { error: "Unauthorized - No access token", status: 401 },
+        { status: 401 }
       );
     }
 
     const profileResponse = await fetch(PROFILE_API_URL, {
       method: "GET",
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${result.token}`,
         "Content-Type": "application/json",
       },
     });
 
     if (profileResponse.status === 401) {
-      return new Response(
-        JSON.stringify({
-          error: "Unauthorized - Invalid or expired token",
-          status: 401,
-        }),
-        { status: 401, headers: { "Content-Type": "application/json" } }
+      return NextResponse.json(
+        { error: "Unauthorized - Invalid or expired token", status: 401 },
+        { status: 401 }
       );
     }
 
     if (profileResponse.status === 404) {
-      return new Response(
-        JSON.stringify({
-          error: "User not found",
-          status: 404,
-        }),
-        { status: 404, headers: { "Content-Type": "application/json" } }
+      return NextResponse.json(
+        { error: "User not found", status: 404 },
+        { status: 404 }
       );
     }
 
     if (!profileResponse.ok) {
       const errorText = await profileResponse.text();
-      return new Response(
-        JSON.stringify({
-          error: `Profile API error: ${errorText}`,
-          status: profileResponse.status,
-        }),
-        {
-          status: profileResponse.status,
-          headers: { "Content-Type": "application/json" },
-        }
+      return NextResponse.json(
+        { error: `Profile API error: ${errorText}`, status: profileResponse.status },
+        { status: profileResponse.status }
       );
     }
 
     const profileData = await profileResponse.json();
-
-    return new Response(
-      JSON.stringify({
-        profile: profileData,
-      }),
-      {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      }
-    );
+    const out = NextResponse.json({ profile: profileData });
+    tokenRes.headers.forEach((value, key) => out.headers.set(key, value));
+    return out;
   } catch (error) {
     logger.error("Error in profile API route:", error);
-    return new Response(
-      JSON.stringify({
-        error:
-          error instanceof Error ? error.message : "Unknown error occurred",
-      }),
-      { status: 500, headers: { "Content-Type": "application/json" } }
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Unknown error occurred" },
+      { status: 500 }
     );
   }
 }
+
+export const GET = profileHandler;
