@@ -1,14 +1,13 @@
 export const runtime = "nodejs";
 
+import { auth0 } from "@/lib/auth0";
 import { logger } from "@/lib/utils/logger";
 
-const FINETUNE_API_BASE_URL = process.env.NEXT_PUBLIC_FINETUNE_API_BASE_URL || "https://devhub.getsolo.tech";
+const FINETUNE_API_BASE_URL =
+  process.env.NEXT_PUBLIC_FINETUNE_API_BASE_URL ||
+  "https://devhub.getsolo.tech";
 const FINETUNE_API_URL = `${FINETUNE_API_BASE_URL}/api/v1/internal/evaluate`;
-
-interface EvaluateRequestBody {
-  token: string;
-  [key: string]: unknown;
-}
+const AUTH0_AUDIENCE = process.env.AUTH0_AUDIENCE;
 
 interface ErrorDataShape {
   message?: string;
@@ -18,55 +17,59 @@ interface ErrorDataShape {
 
 export async function POST(req: Request) {
   try {
+    const session = await auth0.getSession();
+    if (!session) {
+      return new Response(
+        JSON.stringify({
+          error: "Unauthorized - No session",
+          message: "Authentication required",
+          status: 401,
+        }),
+        { status: 401, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    const { token } = await auth0.getAccessToken({
+      audience: AUTH0_AUDIENCE ?? undefined,
+    });
+    if (!token) {
+      return new Response(
+        JSON.stringify({
+          error: "Unauthorized - No access token",
+          message: "Authentication required",
+          status: 401,
+        }),
+        { status: 401, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
     let body: unknown;
     try {
       body = await req.json();
     } catch (parseError) {
       logger.error("Failed to parse request body:", parseError);
       return new Response(
-        JSON.stringify({ error: "Invalid JSON body", message: "The request body must be valid JSON" }),
+        JSON.stringify({
+          error: "Invalid JSON body",
+          message: "The request body must be valid JSON",
+        }),
         { status: 400, headers: { "Content-Type": "application/json" } }
       );
     }
 
-    // Log the FULL incoming request body from frontend
-    console.log("\n========== INCOMING REQUEST FROM FRONTEND ==========");
-    console.log("Full Request Body (with token):", JSON.stringify(body, null, 2));
-    console.log("===================================================\n");
+    const requestBody = body as Record<string, unknown>;
 
-    const { token, ...requestBody } = body as EvaluateRequestBody;
-
-    if (!token) {
-      return new Response(
-        JSON.stringify({ error: "Token is required", message: "Authentication token is required" }),
-        { status: 400, headers: { "Content-Type": "application/json" } }
-      );
-    }
-
-    // Log the request body being sent to external API (without token)
-    console.log("\n========== REQUEST TO EXTERNAL API ==========");
-    console.log("URL:", FINETUNE_API_URL);
-    console.log("Method: POST");
-    console.log("Request Body (without token):", JSON.stringify(requestBody, null, 2));
-    console.log("Token (first 20 chars):", token.substring(0, 20) + "...");
-    console.log("============================================\n");
-
-    // Call the fine-tune evaluate API with the bearer token
     const evaluateResponse = await fetch(FINETUNE_API_URL, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
-        "accept": "application/json",
+        accept: "application/json",
       },
       body: JSON.stringify(requestBody),
     });
 
-    // Log response status
-    console.log("\n========== FINE-TUNE EVALUATE RESPONSE ==========");
-    console.log("Status:", evaluateResponse.status);
-    console.log("Status Text:", evaluateResponse.statusText);
-    console.log("===============================================\n");
+   
 
     // Handle different response statuses
     if (evaluateResponse.status === 401) {
@@ -163,10 +166,7 @@ export async function POST(req: Request) {
         errorData = { error: "ValidationError: The request contains invalid or missing parameters.", message: "Invalid request" };
       }
       
-      // Log error details
-      console.log("\n========== 400 ERROR RESPONSE ==========");
-      console.log("Error Data:", JSON.stringify(errorData, null, 2));
-      console.log("========================================\n");
+      
       
       return new Response(
         JSON.stringify({ 
@@ -226,10 +226,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // Log success response
-    console.log("\n========== SUCCESS RESPONSE ==========");
-    console.log("Response Data:", JSON.stringify(responseData, null, 2));
-    console.log("=====================================\n");
+  
 
     return new Response(
       JSON.stringify(responseData),

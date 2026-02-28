@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { useAuth0 } from "@/lib/auth0/auth0-context";
+import { useUser } from "@auth0/nextjs-auth0/client";
 import { useProfile } from "@/hooks/useProfile";
 import { removeSigningUpFlag } from "@/lib/utils/storage";
 import { ThemeToggle } from "../theme-toggle";
@@ -35,9 +35,9 @@ function getInitials(name: string | undefined | null): string {
 }
 
 export function Header({ theme, onThemeChange, activeSection, onSectionChange, onLogoClick }: HeaderProps) {
-  const { user, isLoading, logout, isAuthenticated, loginWithRedirect } = useAuth0();
+  const { user, isLoading } = useUser();
+  const isAuthenticated = !!user;
   const { profile, fetchProfile } = useProfile();
-  const [authRedirecting, setAuthRedirecting] = useState<'login' | 'signup' | null>(null);
   const [sectionsDropdownOpen, setSectionsDropdownOpen] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState<{ top: number; left: number; right?: number; width: number } | null>(null);
   const sectionsButtonRef = useRef<HTMLButtonElement>(null);
@@ -272,41 +272,34 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange, o
                   <span className={styles.avatarInitials}>{getInitials(profile?.name || user.name || user.email)}</span>
                 )}
               </button>
-              <button
-                type="button"
-                onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}
+              <a
+                href="/auth/logout"
                 className={styles.headerSignOut}
                 title="Sign out"
-                style={{ background: 'none', border: 'none', cursor: 'pointer' }}
+                style={{ background: "none", border: "none", cursor: "pointer" }}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" strokeLinecap="round" />
                   <polyline points="16 17 21 12 16 7" strokeLinecap="round" strokeLinejoin="round" />
                   <line x1="21" y1="12" x2="9" y2="12" strokeLinecap="round" />
                 </svg>
-              </button>
+              </a>
             </div>
           ) : (
             <div className={styles.headerAuth}>
-              <button
-                type="button"
+              <a
+                href="/auth/login"
                 className={styles.headerLogin}
                 style={{ border: "none", cursor: "pointer", background: "none" }}
-                onClick={async () => {
-                  setAuthRedirecting("login");
-                  removeSigningUpFlag();
-                  await loginWithRedirect();
-                }}
-                disabled={authRedirecting !== null}
+                onClick={() => removeSigningUpFlag()}
               >
-                {authRedirecting === "login" ? "Redirecting..." : "Log in"}
-              </button>
-              <button
-                type="button"
+                Log in
+              </a>
+              <a
+                href="/auth/login?screen_hint=signup"
                 className={styles.headerSignUp}
                 style={{ border: "none", cursor: "pointer" }}
-                onClick={async () => {
-                  setAuthRedirecting("signup");
+                onClick={() => {
                   try {
                     if (typeof window !== "undefined") {
                       sessionStorage.setItem("is_signing_up", "true");
@@ -314,16 +307,10 @@ export function Header({ theme, onThemeChange, activeSection, onSectionChange, o
                   } catch {
                     // sessionStorage might be disabled
                   }
-                  await loginWithRedirect({
-                    authorizationParams: {
-                      screen_hint: "signup",
-                    },
-                  });
                 }}
-                disabled={authRedirecting !== null}
               >
-                {authRedirecting === "signup" ? "Redirecting..." : "Sign up"}
-              </button>
+                Sign up
+              </a>
             </div>
           )}
           <ThemeToggle theme={theme} onThemeChange={onThemeChange} />

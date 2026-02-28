@@ -7,7 +7,7 @@ Solo Studio is a Next.js application that leverages open-source AI models to pro
 ![Solo-Start](https://img.shields.io/badge/Next.js-16.0.8-black?style=flat-square&logo=next.js)
 ![React](https://img.shields.io/badge/React-19.2.1-61DAFB?style=flat-square&logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=flat-square&logo=typescript)
-![Auth0](https://img.shields.io/badge/Auth0-3.8.0-EB5424?style=flat-square&logo=auth0)
+![Auth0](https://img.shields.io/badge/Auth0-4.x-EB5424?style=flat-square&logo=auth0)
 
 ---
 
@@ -91,7 +91,7 @@ Solo Studio is a Next.js application that leverages open-source AI models to pro
   - `experimental_transcribe()` - Audio transcription
 
 ### Authentication
-- **@auth0/nextjs-auth0** (v3.8.0) - Auth0 integration for Next.js
+- **@auth0/nextjs-auth0** (v4.x) - Auth0 integration for Next.js (server-side session, middleware-mounted routes)
 - **Source**: [Auth0 Next.js SDK](https://github.com/auth0/nextjs-auth0)
 
 ### Utilities
@@ -166,7 +166,7 @@ Solo-Start/
 ├── src/
 │   ├── app/
 │   │   ├── api/
-│   │   │   ├── auth/            # Auth0 routes
+│   │   │   ├── profile/         # Profile API (uses Auth0 session)
 │   │   │   ├── chat/            # Text & vision chat endpoint
 │   │   │   ├── structured/      # Structured JSON generation
 │   │   │   ├── embed/           # Text embeddings
@@ -175,12 +175,13 @@ Solo-Start/
 │   │   ├── page.tsx             # Main application UI
 │   │   └── web-llm-worker.ts    # WebLLM Web Worker
 │   ├── components/
-│   │   ├── auth-login-trigger.tsx # Inline login trigger (opens Auth0)
+│   │   ├── auth-login-trigger.tsx # Link to /auth/login
 │   │   └── auth-status.tsx      # Auth status component
-│   └── lib/
-│       └── ai/
-│           └── models.ts        # Model configurations & presets
-├── middleware.ts                # Auth middleware
+│   ├── lib/
+│   │   ├── auth0.ts            # Auth0 client (v4)
+│   │   └── ai/
+│   │       └── models.ts       # Model configurations & presets
+│   └── middleware.ts           # Auth0 middleware (mounts /auth/login, /auth/callback, etc.)
 └── package.json
 ```
 
@@ -267,16 +268,15 @@ npm install
    
    Create a `.env.local` file in the root directory:
    ```env
-   # Auth0 Configuration
+   # Auth0 (v4) - server-side session
    AUTH0_SECRET='use [openssl rand -hex 32] to generate'
-   AUTH0_BASE_URL='http://localhost:3000'
-   AUTH0_ISSUER_BASE_URL='https://your-tenant.auth0.com'
+   APP_BASE_URL='http://localhost:3000'
+   AUTH0_DOMAIN='your-tenant.auth0.com'
    AUTH0_CLIENT_ID='your-client-id'
    AUTH0_CLIENT_SECRET='your-client-secret'
-   AUTH0_AUDIENCE='your-api-audience' # Optional
-   AUTH0_CONNECTION='Username-Password-Authentication' # Optional
+   AUTH0_AUDIENCE='your-api-audience' # Optional, for profile/finetune APIs
    
-   # Auto-Logout Configuration
+   # Auto-Logout Configuration (optional; custom timer if needed)
    NEXT_PUBLIC_AUTO_LOGOUT_TIMEOUT_MS=30000 # 30 seconds for testing (default)
    # For production: NEXT_PUBLIC_AUTO_LOGOUT_TIMEOUT_MS=43200000 # 12 hours (12 * 60 * 60 * 1000ms)
    ```
@@ -305,17 +305,16 @@ npm start
 1. **Create an Auth0 Application**
    - Go to [Auth0 Dashboard](https://manage.auth0.com/)
    - Create a new "Regular Web Application"
-   - Configure callback URLs: `http://localhost:3000/api/auth/callback`
+   - Configure callback URLs: `http://localhost:3000/auth/callback`
    - Configure logout URLs: `http://localhost:3000`
 
 2. **Configure Environment Variables**
-   - Copy your Auth0 credentials to `.env.local`
+   - Copy your Auth0 credentials to `.env.local` (use `AUTH0_DOMAIN` and `APP_BASE_URL` for v4)
    - Use `openssl rand -hex 32` to generate `AUTH0_SECRET`
 
 3. **Test Authentication**
-   - Click **Log in** or **Sign up** in the app header to open Auth0
-   - Complete the Auth0 flow
-   - You'll be redirected back to the app
+   - Click **Log in** or **Sign up** in the app header (navigates to `/auth/login`)
+   - Complete the Auth0 flow; you'll be redirected back to the app
 
 ---
 
@@ -414,7 +413,7 @@ The app can be deployed to any Node.js hosting platform:
 
 ### Auth0 Errors
 - **Problem**: Authentication fails
-- **Solution**: Verify callback URLs match exactly in Auth0 dashboard
+- **Solution**: Verify callback URLs match exactly in Auth0 dashboard (`/auth/callback`, not `/api/auth/callback`)
 
 ### Transcription Fails
 - **Problem**: Audio transcription errors

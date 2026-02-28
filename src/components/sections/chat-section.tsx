@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useProfile } from "@/hooks/useProfile";
-import { useAuth0 } from "@/lib/auth0/auth0-context";
+import { useUser } from "@auth0/nextjs-auth0/client";
 import { ChatFeed } from "../chat/chat-feed";
 import { ChatMessage } from "../chat/types";
 import { Welcome } from "../hero/welcome";
@@ -51,7 +51,8 @@ export function ChatSection({
   modelProgress,
 }: ChatSectionProps) {
   const { profile, fetchProfile } = useProfile();
-  const { user, isAuthenticated } = useAuth0();
+  const { user } = useUser();
+  const isAuthenticated = !!user;
 
   // Fetch profile when authenticated
   useEffect(() => {

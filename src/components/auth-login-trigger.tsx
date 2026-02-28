@@ -1,36 +1,28 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { useAuth0 } from '@/lib/auth0/auth0-context';
-import { removeSigningUpFlag } from '@/lib/utils/storage';
+import * as React from "react";
+import { removeSigningUpFlag } from "@/lib/utils/storage";
 
-interface AuthLoginTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+interface AuthLoginTriggerProps
+  extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   children: React.ReactNode;
   className?: string;
 }
 
-export function AuthLoginTrigger({ children, className, ...props }: AuthLoginTriggerProps) {
-  const { loginWithRedirect } = useAuth0();
-  const [loading, setLoading] = React.useState(false);
-
-  const handleClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    if (loading) return;
-    setLoading(true);
-    removeSigningUpFlag();
-    await loginWithRedirect();
-  };
-
+export function AuthLoginTrigger({
+  children,
+  className,
+  ...props
+}: AuthLoginTriggerProps) {
   return (
-    <button
-      type="button"
+    <a
+      href="/auth/login"
       className={className}
-      onClick={handleClick}
-      disabled={loading}
-      style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+      onClick={() => removeSigningUpFlag()}
+      style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}
       {...props}
     >
       {children}
-    </button>
+    </a>
   );
 }

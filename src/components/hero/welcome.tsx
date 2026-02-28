@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useProfile } from "@/hooks/useProfile";
-import { useAuth0 } from "@/lib/auth0/auth0-context";
+import { useUser } from "@auth0/nextjs-auth0/client";
 import { SectionToggle } from "../section-toggle";
 import { ModelSelector } from "../model-selector";
 import { StopIcon, LoadingIcon, SendIcon } from "../icons";
@@ -36,7 +36,8 @@ export function Welcome({
 }: WelcomeProps) {
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
   const { profile, fetchProfile } = useProfile();
-  const { user, isAuthenticated } = useAuth0();
+  const { user } = useUser();
+  const isAuthenticated = !!user;
 
   // Fetch profile when authenticated
   useEffect(() => {

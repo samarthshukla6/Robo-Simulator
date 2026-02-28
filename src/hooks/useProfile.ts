@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { useAuth0 } from "@/lib/auth0/auth0-context";
+import { useUser } from "@auth0/nextjs-auth0/client";
 import { logger } from "@/lib/utils/logger";
 
 interface ProfileData {
@@ -67,7 +67,8 @@ interface ProfileData {
 }
 
 export function useProfile() {
-  const { getAccessTokenSilently, isAuthenticated } = useAuth0();
+  const { user } = useUser();
+  const isAuthenticated = !!user;
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -82,16 +83,9 @@ export function useProfile() {
     setError(null);
 
     try {
-      // Get the token using getAccessTokenSilently
-      const accessToken = await getAccessTokenSilently();
-
-      // Send token to our API route
       const response = await fetch("/api/profile", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ token: accessToken }),
+        method: "GET",
+        credentials: "include",
       });
 
       const data = await response.json();
@@ -102,13 +96,14 @@ export function useProfile() {
 
       setProfile(data.profile);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Unknown error occurred";
+      const errorMessage =
+        err instanceof Error ? err.message : "Unknown error occurred";
       setError(errorMessage);
       logger.error("Error fetching profile:", err);
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated, getAccessTokenSilently]);
+  }, [isAuthenticated]);
 
   return {
     profile,
