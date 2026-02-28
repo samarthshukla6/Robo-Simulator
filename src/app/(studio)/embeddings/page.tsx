@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { EmbeddingsSection } from "@/app/(studio)/_components/features/embeddings/embeddings-section";
-import { ErrorBoundary } from "@/app/(studio)/_components/common/error-boundary";
+import { EmbeddingsSection } from "@/studio/_components/features/embeddings/embeddings-section";
+import { ErrorBoundary } from "@/studio/_components/common/error-boundary";
 import { useEmbeddingsSection } from "@/hooks/useEmbeddingsSection";
 import { getPageTitle } from "@/lib/page-titles";
 

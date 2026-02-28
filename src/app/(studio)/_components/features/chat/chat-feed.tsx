@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
-import { MarkdownRenderer } from "@/app/(studio)/_components/common/markdown-renderer";
+import { MarkdownRenderer } from "@/studio/_components/common/markdown-renderer";
 import { ChatMessage } from "./types";
-import { Loader3D } from "@/app/(studio)/_components/common/loader-3d";
+import { Loader3D } from "@/studio/_components/common/loader-3d";
 import styles from "@/app/page.module.css";
 
 interface ChatFeedProps {

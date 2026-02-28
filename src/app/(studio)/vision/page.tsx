@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { VisionSection } from "@/app/(studio)/_components/features/vision/vision-section";
-import { ErrorBoundary } from "@/app/(studio)/_components/common/error-boundary";
+import { VisionSection } from "@/studio/_components/features/vision/vision-section";
+import { ErrorBoundary } from "@/studio/_components/common/error-boundary";
 import { useChatSection } from "@/hooks/useChatSection";
 import { getPageTitle } from "@/lib/page-titles";
 

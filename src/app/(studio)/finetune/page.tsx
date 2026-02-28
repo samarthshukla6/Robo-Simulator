@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { FinetuneSection } from "@/app/(studio)/_components/features/finetune/finetune-section";
-import { ErrorBoundary } from "@/app/(studio)/_components/common/error-boundary";
+import { FinetuneSection } from "@/studio/_components/features/finetune/finetune-section";
+import { ErrorBoundary } from "@/studio/_components/common/error-boundary";
 import { useFinetuneSection } from "@/hooks/useFinetuneSection";
 import { getPageTitle } from "@/lib/page-titles";
 

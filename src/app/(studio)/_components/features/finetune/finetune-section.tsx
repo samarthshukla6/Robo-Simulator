@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState, useCallback, ReactNode, useRef } from "react";
-import { Loader3D } from "@/app/(studio)/_components/common/loader-3d";
-import { LoadingIcon, SendIcon } from "@/app/(studio)/_components/common/icons";
-import { AuthLoginTrigger } from "@/app/(studio)/_components/auth/auth-login-trigger";
+import { Loader3D } from "@/studio/_components/common/loader-3d";
+import { LoadingIcon, SendIcon } from "@/studio/_components/common/icons";
+import { AuthLoginTrigger } from "@/studio/_components/auth/auth-login-trigger";
 import styles from "@/app/page.module.css";
 import type { FinetuneFormData, EvaluateResponse, PlanLimits } from "@/hooks/useFinetune";
 

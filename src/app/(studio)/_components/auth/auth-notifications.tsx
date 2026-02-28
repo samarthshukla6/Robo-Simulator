@@ -1,8 +1,8 @@
 "use client";
 
 import { useAuth } from "@/hooks/useAuth";
-import { Notification } from "@/app/(studio)/_components/common/notification";
-import { AuthLoginTrigger } from "@/app/(studio)/_components/auth/auth-login-trigger";
+import { Notification } from "@/studio/_components/common/notification";
+import { AuthLoginTrigger } from "@/studio/_components/auth/auth-login-trigger";
 
 export function AuthNotifications() {
   const auth = useAuth();

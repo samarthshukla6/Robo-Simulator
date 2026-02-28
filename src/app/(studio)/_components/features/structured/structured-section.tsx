@@ -1,7 +1,7 @@
 "use client";
-import { SectionToggle } from "@/app/(studio)/_components/common/section-toggle";
-import { Loader3D } from "@/app/(studio)/_components/common/loader-3d";
-import { LoadingIcon, SendIcon } from "@/app/(studio)/_components/common/icons";
+import { SectionToggle } from "@/studio/_components/common/section-toggle";
+import { Loader3D } from "@/studio/_components/common/loader-3d";
+import { LoadingIcon, SendIcon } from "@/studio/_components/common/icons";
 import styles from "@/app/page.module.css";
 
 interface StructuredSectionProps {

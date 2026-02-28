@@ -4,9 +4,9 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useProfile } from "@/hooks/useProfile";
 import { useUser } from "@auth0/nextjs-auth0/client";
-import { SectionToggle } from "@/app/(studio)/_components/common/section-toggle";
-import { ModelSelector } from "@/app/(studio)/_components/common/model-selector";
-import { StopIcon, LoadingIcon, SendIcon } from "@/app/(studio)/_components/common/icons";
+import { SectionToggle } from "@/studio/_components/common/section-toggle";
+import { ModelSelector } from "@/studio/_components/common/model-selector";
+import { StopIcon, LoadingIcon, SendIcon } from "@/studio/_components/common/icons";
 import styles from "@/app/page.module.css";
 
 interface WelcomeProps {

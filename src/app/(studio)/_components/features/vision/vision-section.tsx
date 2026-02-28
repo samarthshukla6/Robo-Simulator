@@ -3,9 +3,9 @@
 import { useRef } from "react";
 import { ChatFeed } from "../chat/chat-feed";
 import { ChatMessage } from "../chat/types";
-import { SectionToggle } from "@/app/(studio)/_components/common/section-toggle";
-import { ModelSelector } from "@/app/(studio)/_components/common/model-selector";
-import { PlusIcon, StopIcon, LoadingIcon, SendIcon, CloseIcon } from "@/app/(studio)/_components/common/icons";
+import { SectionToggle } from "@/studio/_components/common/section-toggle";
+import { ModelSelector } from "@/studio/_components/common/model-selector";
+import { PlusIcon, StopIcon, LoadingIcon, SendIcon, CloseIcon } from "@/studio/_components/common/icons";
 import styles from "@/app/page.module.css";
 
 interface VisionSectionProps {

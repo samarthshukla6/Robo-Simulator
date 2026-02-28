@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { StructuredSection } from "@/app/(studio)/_components/features/structured/structured-section";
-import { ErrorBoundary } from "@/app/(studio)/_components/common/error-boundary";
+import { StructuredSection } from "@/studio/_components/features/structured/structured-section";
+import { ErrorBoundary } from "@/studio/_components/common/error-boundary";
 import { useStructuredSection } from "@/hooks/useStructuredSection";
 import { getPageTitle } from "@/lib/page-titles";
 

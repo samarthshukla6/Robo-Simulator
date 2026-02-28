@@ -3,11 +3,12 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
 import { useUser } from "@auth0/nextjs-auth0/client";
 import { useProfile } from "@/hooks/useProfile";
 import { removeSigningUpFlag } from "@/lib/utils/storage";
-import { ThemeToggle } from "@/app/(studio)/_components/common/theme-toggle";
-import { ProfileModal } from "@/app/(studio)/_components/profile/profile-modal";
+import { ThemeToggle } from "@/studio/_components/common/theme-toggle";
+import { ProfileModal } from "@/studio/_components/profile/profile-modal";
 import styles from "@/app/page.module.css";
 
 const navSections = [
@@ -20,9 +21,6 @@ const navSections = [
 interface HeaderProps {
   theme: "light" | "dark";
   onThemeChange: (theme: "light" | "dark") => void;
-  activeSection: string;
-  onSectionChange: (section: string) => void;
-  onLogoClick: () => void;
 }
 
 function getInitials(name: string | undefined | null): string {
@@ -34,7 +32,15 @@ function getInitials(name: string | undefined | null): string {
   return name.substring(0, 2).toUpperCase();
 }
 
-export function Header({ theme, onThemeChange, activeSection, onSectionChange, onLogoClick }: HeaderProps) {
+export function Header({ theme, onThemeChange }: HeaderProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const activeSection = pathname === "/" ? "home" : pathname.slice(1) || "home";
+  const onSectionChange = (section: string) => {
+    router.push(section === "home" ? "/" : `/${section}`);
+  };
+  const onLogoClick = () => router.push("/");
+
   const { user, isLoading } = useUser();
   const isAuthenticated = !!user;
   const { profile, fetchProfile } = useProfile();

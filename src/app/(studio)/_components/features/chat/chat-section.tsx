@@ -6,9 +6,9 @@ import { useUser } from "@auth0/nextjs-auth0/client";
 import { ChatFeed } from "./chat-feed";
 import { ChatMessage } from "./types";
 import { Welcome } from "../home/welcome";
-import { SectionToggle } from "@/app/(studio)/_components/common/section-toggle";
-import { ModelSelector } from "@/app/(studio)/_components/common/model-selector";
-import { PlusIcon, StopIcon, LoadingIcon, SendIcon } from "@/app/(studio)/_components/common/icons";
+import { SectionToggle } from "@/studio/_components/common/section-toggle";
+import { ModelSelector } from "@/studio/_components/common/model-selector";
+import { PlusIcon, StopIcon, LoadingIcon, SendIcon } from "@/studio/_components/common/icons";
 import styles from "@/app/page.module.css";
 
 interface ChatSectionProps {
