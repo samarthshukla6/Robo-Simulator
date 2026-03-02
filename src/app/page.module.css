@@ -1,21 +1,19 @@
 .page {
-  --bg: #05080f;
-  --panel: rgba(16, 24, 40, 0.75);
-  --panel-strong: rgba(255, 255, 255, 0.04);
-  --border: rgba(255, 255, 255, 0.08);
-  --text-primary: #e5e8ff;
-  --text-secondary: #a1accf;
-  --muted: #7182a6;
-  --accent: #7c3aed;
-  --accent-2: #22d3ee;
-  --progress-circle-bg: #0f172a;
+  --bg: var(--solo-bg-primary);
+  --panel: var(--card);
+  --panel-strong: rgba(18, 14, 35, 0.92);
+  --border: var(--solo-border-primary);
+  --text-primary: var(--solo-text-primary);
+  --text-secondary: var(--solo-text-secondary);
+  --muted: var(--muted-foreground);
+  --accent: var(--primary);
+  --accent-2: var(--solo-secondary-blue);
+  --progress-circle-bg: var(--solo-bg-tertiary);
   --shadow: 0 18px 80px rgba(0, 0, 0, 0.35);
   --blur: blur(16px);
 
   min-height: 100vh;
-  background: radial-gradient(circle at 10% 20%, rgba(124, 58, 237, 0.2), transparent 30%),
-    radial-gradient(circle at 80% 0%, rgba(34, 211, 238, 0.18), transparent 32%),
-    linear-gradient(145deg, #05080f 0%, #0a1223 40%, #05080f 100%);
+  background: linear-gradient(180deg, #020817 0%, #08051a 40%, #050618 100%);
   color: var(--text-primary);
   transition: background 0.3s ease, color 0.3s ease;
   padding: 0;
@@ -23,20 +21,20 @@
 }
 
 .light {
-  --bg: #f6f8ff;
-  --panel: rgba(255, 255, 255, 0.75);
-  --panel-strong: rgba(15, 23, 42, 0.06);
-  --border: rgba(15, 23, 42, 0.08);
-  --text-primary: #0f172a;
+  --bg: #f8f9fc;
+  --panel: rgba(255, 255, 255, 0.9);
+  --panel-strong: rgba(28, 31, 51, 0.06);
+  --border: #1C1F3326;
+  --text-primary: #020817;
   --text-secondary: #42536b;
-  --muted: #5c6f86;
-  --accent: #6b21a8;
-  --accent-2: #0891b2;
-  --progress-circle-bg: #f1f5f9;
-  --shadow: 0 18px 70px rgba(15, 23, 42, 0.16);
-  background: radial-gradient(circle at 10% 20%, rgba(124, 58, 237, 0.12), transparent 30%),
-    radial-gradient(circle at 80% 0%, rgba(34, 211, 238, 0.12), transparent 32%),
-    linear-gradient(145deg, #f6f8ff 0%, #e9edff 40%, #f6f8ff 100%);
+  --muted: #9b9da8;
+  --accent: #836ae4;
+  --accent-2: #3D9CC4;
+  --progress-circle-bg: #e8eaef;
+  --shadow: 0 18px 70px rgba(2, 8, 23, 0.12);
+  background: radial-gradient(circle at 10% 20%, rgba(131, 106, 228, 0.08), transparent 35%),
+    radial-gradient(circle at 85% 5%, rgba(61, 156, 196, 0.06), transparent 30%),
+    linear-gradient(160deg, #f8f9fc 0%, #eef1f8 50%, #f8f9fc 100%);
 }
 
 .dark {
@@ -57,7 +55,7 @@
   gap: 6px;
   padding: 8px 12px;
   border-radius: 999px;
-  background: linear-gradient(120deg, rgba(124, 58, 237, 0.18), rgba(34, 211, 238, 0.14));
+  background: linear-gradient(120deg, rgba(131, 106, 228, 0.18), rgba(61, 156, 196, 0.14));
   border: 1px solid var(--border);
   color: var(--text-primary);
   font-size: 12px;
@@ -141,8 +139,8 @@
 }
 
 .messageRowUser .messageIcon {
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(34, 211, 238, 0.25));
-  border-color: rgba(124, 58, 237, 0.45);
+  background: linear-gradient(135deg, rgba(131, 106, 228, 0.35), rgba(61, 156, 196, 0.25));
+  border-color: rgba(131, 106, 228, 0.45);
   color: var(--text-primary);
 }
 
@@ -198,9 +196,9 @@
   max-width: 100%;
   padding: 14px 16px;
   border-radius: 16px;
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(34, 211, 238, 0.15));
-  border: 1px solid rgba(124, 58, 237, 0.35);
-  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.1);
+  background: linear-gradient(135deg, rgba(131, 106, 228, 0.2), rgba(61, 156, 196, 0.15));
+  border: 1px solid rgba(131, 106, 228, 0.35);
+  box-shadow: 0 2px 8px rgba(131, 106, 228, 0.1);
 }
 
 .messageTextAssistant {
@@ -384,44 +382,44 @@
 /* Improved color scheme - more elegant gradients */
 .loader3DFace:nth-child(1) {
   transform: rotateY(0deg) translateZ(14px);
-  border-color: rgba(168, 85, 247, 0.5);
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(147, 51, 234, 0.2));
-  box-shadow: 0 0 8px rgba(168, 85, 247, 0.3);
+  border-color: rgba(131, 106, 228, 0.5);
+  background: linear-gradient(135deg, rgba(131, 106, 228, 0.3), rgba(173, 148, 249, 0.2));
+  box-shadow: 0 0 8px rgba(131, 106, 228, 0.3);
 }
 
 .loader3DFace:nth-child(2) {
   transform: rotateY(90deg) translateZ(14px);
-  border-color: rgba(56, 189, 248, 0.5);
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.3), rgba(14, 165, 233, 0.2));
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.3);
+  border-color: rgba(61, 156, 196, 0.5);
+  background: linear-gradient(135deg, rgba(61, 156, 196, 0.3), rgba(61, 156, 196, 0.2));
+  box-shadow: 0 0 8px rgba(61, 156, 196, 0.3);
 }
 
 .loader3DFace:nth-child(3) {
   transform: rotateY(180deg) translateZ(14px);
-  border-color: rgba(168, 85, 247, 0.5);
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(147, 51, 234, 0.2));
-  box-shadow: 0 0 8px rgba(168, 85, 247, 0.3);
+  border-color: rgba(131, 106, 228, 0.5);
+  background: linear-gradient(135deg, rgba(131, 106, 228, 0.3), rgba(173, 148, 249, 0.2));
+  box-shadow: 0 0 8px rgba(131, 106, 228, 0.3);
 }
 
 .loader3DFace:nth-child(4) {
   transform: rotateY(-90deg) translateZ(14px);
-  border-color: rgba(56, 189, 248, 0.5);
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.3), rgba(14, 165, 233, 0.2));
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.3);
+  border-color: rgba(61, 156, 196, 0.5);
+  background: linear-gradient(135deg, rgba(61, 156, 196, 0.3), rgba(61, 156, 196, 0.2));
+  box-shadow: 0 0 8px rgba(61, 156, 196, 0.3);
 }
 
 .loader3DFace:nth-child(5) {
   transform: rotateX(90deg) translateZ(14px);
   border-color: rgba(192, 132, 252, 0.5);
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(56, 189, 248, 0.25));
+  background: linear-gradient(135deg, rgba(131, 106, 228, 0.25), rgba(61, 156, 196, 0.25));
   box-shadow: 0 0 8px rgba(192, 132, 252, 0.3);
 }
 
 .loader3DFace:nth-child(6) {
   transform: rotateX(-90deg) translateZ(14px);
-  border-color: rgba(125, 211, 252, 0.5);
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(168, 85, 247, 0.25));
-  box-shadow: 0 0 8px rgba(125, 211, 252, 0.3);
+  border-color: rgba(61, 156, 196, 0.5);
+  background: linear-gradient(135deg, rgba(61, 156, 196, 0.25), rgba(131, 106, 228, 0.25));
+  box-shadow: 0 0 8px rgba(61, 156, 196, 0.3);
 }
 
 @keyframes loader3DRotate {
@@ -471,10 +469,10 @@
 
 .modelProgressFill {
   height: 100%;
-  background: linear-gradient(90deg, rgba(168, 85, 247, 0.8), rgba(56, 189, 248, 0.8));
+  background: linear-gradient(90deg, rgba(131, 106, 228, 0.8), rgba(61, 156, 196, 0.8));
   border-radius: 2px;
   transition: width 0.3s ease;
-  box-shadow: 0 0 8px rgba(168, 85, 247, 0.4);
+  box-shadow: 0 0 8px rgba(131, 106, 228, 0.4);
 }
 
 .modelProgressText {
@@ -497,7 +495,7 @@
 .badge {
   padding: 8px 12px;
   border-radius: 999px;
-  background: rgba(34, 211, 238, 0.15);
+  background: rgba(61, 156, 196, 0.15);
   border: 1px solid var(--border);
   color: var(--text-primary);
   font-size: 12px;
@@ -512,8 +510,8 @@
   gap: 6px;
   padding: 8px 16px;
   border-radius: 999px;
-  background: radial-gradient(circle at 0% 0%, rgba(124, 58, 237, 0.22), transparent 55%),
-              radial-gradient(circle at 100% 100%, rgba(56, 189, 248, 0.2), transparent 55%),
+  background: radial-gradient(circle at 0% 0%, rgba(131, 106, 228, 0.22), transparent 55%),
+              radial-gradient(circle at 100% 100%, rgba(61, 156, 196, 0.2), transparent 55%),
               var(--panel-strong);
   border: 1px solid rgba(148, 163, 184, 0.55);
   color: var(--text-secondary);
@@ -582,23 +580,23 @@
   height: 8px;
   border-radius: 999px;
   background: radial-gradient(circle at 30% 30%, #f9fafb, rgba(248, 250, 252, 0.2)),
-              radial-gradient(circle at 70% 70%, #22d3ee, rgba(56, 189, 248, 0.2));
-  box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.65);
+              radial-gradient(circle at 70% 70%, #3D9CC4, rgba(61, 156, 196, 0.2));
+  box-shadow: 0 0 0 0 rgba(61, 156, 196, 0.65);
   animation: finetuneModeDotPulse 1.8s ease-out infinite;
 }
 
 @keyframes finetuneModeDotPulse {
   0% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.65);
+    box-shadow: 0 0 0 0 rgba(61, 156, 196, 0.65);
   }
   70% {
     transform: scale(1.4);
-    box-shadow: 0 0 0 10px rgba(34, 211, 238, 0);
+    box-shadow: 0 0 0 10px rgba(61, 156, 196, 0);
   }
   100% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(34, 211, 238, 0);
+    box-shadow: 0 0 0 0 rgba(61, 156, 196, 0);
   }
 }
 
@@ -741,7 +739,7 @@
   border-radius: 18px;
   border: 1px solid var(--border);
   padding: 24px;
-  background: var(--panel-strong);
+  background: var(--panel);
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   overflow: hidden;
@@ -757,7 +755,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: var(--feature-gradient, linear-gradient(135deg, rgba(124, 58, 237, 0.1), transparent));
+  background: var(--feature-gradient, linear-gradient(135deg, rgba(131, 106, 228, 0.1), transparent));
   opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
@@ -767,14 +765,14 @@
 .featureCardHovered {
   transform: translateY(-4px);
   border-color: var(--feature-color, var(--accent));
-  box-shadow: 0 12px 40px rgba(124, 58, 237, 0.25);
-  background: linear-gradient(135deg, var(--panel-strong), var(--panel));
+  box-shadow: 0 12px 40px rgba(131, 106, 228, 0.2);
+  background: var(--panel);
 }
 
 .featureCard[data-feature-color*="accent-2"]:hover,
 .featureCard[data-feature-color*="accent-2"].featureCardHovered {
   border-color: var(--accent-2);
-  box-shadow: 0 12px 40px rgba(34, 211, 238, 0.25);
+  box-shadow: 0 12px 40px rgba(61, 156, 196, 0.25);
 }
 
 .featureCard[data-feature-color="#f59e0b"]:hover,
@@ -783,16 +781,18 @@
   box-shadow: 0 12px 40px rgba(245, 158, 11, 0.25);
 }
 
-.featureCard[data-feature-color="#10b981"]:hover,
-.featureCard[data-feature-color="#10b981"].featureCardHovered {
-  border-color: #10b981;
-  box-shadow: 0 12px 40px rgba(16, 185, 129, 0.25);
+.featureCard[data-feature-color="var(--success)"]:hover,
+.featureCard[data-feature-color="var(--success)"].featureCardHovered,
+.featureCard[data-feature-color="#67CD80"]:hover,
+.featureCard[data-feature-color="#67CD80"].featureCardHovered {
+  border-color: var(--success);
+  box-shadow: 0 12px 40px rgba(103, 205, 128, 0.2);
 }
 
-.featureCard[data-feature-color="#ef4444"]:hover,
-.featureCard[data-feature-color="#ef4444"].featureCardHovered {
-  border-color: #ef4444;
-  box-shadow: 0 12px 40px rgba(239, 68, 68, 0.25);
+.featureCard[data-feature-color="var(--error)"]:hover,
+.featureCard[data-feature-color="var(--error)"].featureCardHovered {
+  border-color: var(--error);
+  box-shadow: 0 12px 40px rgba(255, 90, 95, 0.2);
 }
 
 .featureCard:hover::before,
@@ -881,12 +881,13 @@
   border-color: #f59e0b;
 }
 
-.featureCard[data-feature-color="#10b981"]:hover .featureBadge {
-  border-color: #10b981;
+.featureCard[data-feature-color="var(--success)"]:hover .featureBadge,
+.featureCard[data-feature-color="#67CD80"]:hover .featureBadge {
+  border-color: var(--success);
 }
 
-.featureCard[data-feature-color="#ef4444"]:hover .featureBadge {
-  border-color: #ef4444;
+.featureCard[data-feature-color="var(--error)"]:hover .featureBadge {
+  border-color: var(--error);
 }
 
 .featureArrow {
@@ -914,12 +915,13 @@
   color: #f59e0b;
 }
 
-.featureCard[data-feature-color="#10b981"]:hover .featureArrow {
-  color: #10b981;
+.featureCard[data-feature-color="var(--success)"]:hover .featureArrow,
+.featureCard[data-feature-color="#67CD80"]:hover .featureArrow {
+  color: var(--success);
 }
 
-.featureCard[data-feature-color="#ef4444"]:hover .featureArrow {
-  color: #ef4444;
+.featureCard[data-feature-color="var(--error)"]:hover .featureArrow {
+  color: var(--error);
 }
 
 .quickStartSection {
@@ -962,7 +964,7 @@
   justify-content: center;
   font-weight: 700;
   font-size: 16px;
-  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+  box-shadow: 0 4px 12px rgba(131, 106, 228, 0.4);
 }
 
 .stepContent {
@@ -1476,7 +1478,7 @@
   background: var(--panel);
   border-color: var(--accent);
   color: var(--accent);
-  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.15);
+  box-shadow: 0 2px 8px rgba(131, 106, 228, 0.15);
 }
 
 .headerNavButton:active {
@@ -1484,14 +1486,14 @@
 }
 
 .headerNavButtonOpen {
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(34, 211, 238, 0.08));
+  background: linear-gradient(135deg, rgba(131, 106, 228, 0.12), rgba(61, 156, 196, 0.08));
   border-color: var(--accent);
   color: var(--accent);
-  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.2);
+  box-shadow: 0 2px 8px rgba(131, 106, 228, 0.2);
 }
 
 .headerNavButtonOpen:hover {
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.18), rgba(34, 211, 238, 0.12));
+  background: linear-gradient(135deg, rgba(131, 106, 228, 0.18), rgba(61, 156, 196, 0.12));
 }
 
 .light .headerNavButton {
@@ -1507,7 +1509,7 @@
 }
 
 .light .headerNavButtonOpen {
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(34, 211, 238, 0.06));
+  background: linear-gradient(135deg, rgba(131, 106, 228, 0.1), rgba(61, 156, 196, 0.06));
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -1556,8 +1558,8 @@
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
   overflow: hidden;
   z-index: 10000;
-  /* Make dropdown more opaque to prevent content showing through - dark theme default */
-  background: rgba(16, 24, 40, 0.95);
+  /* Match elevated panel - modal dark purple tint */
+  background: rgba(18, 14, 35, 0.98);
 }
 
 /* Override for light theme */
@@ -1586,7 +1588,7 @@
 }
 
 .headerSectionsDropdownOptionActive {
-  background: linear-gradient(120deg, rgba(124, 58, 237, 0.15), rgba(34, 211, 238, 0.1));
+  background: linear-gradient(120deg, rgba(131, 106, 228, 0.15), rgba(61, 156, 196, 0.1));
   color: var(--accent);
   font-weight: 500;
 }
@@ -1645,7 +1647,7 @@
 .headerAvatar:hover {
   border-color: var(--accent);
   transform: scale(1.05);
-  box-shadow: 0 0 8px rgba(124, 58, 237, 0.3);
+  box-shadow: 0 0 8px rgba(131, 106, 228, 0.3);
 }
 
 .headerAvatar:active {
@@ -1702,7 +1704,7 @@
   padding: 8px 16px;
   border-radius: 8px;
   background: var(--accent);
-  color: var(--bg);
+  color: #ffffff;
   font-size: 14px;
   font-weight: 500;
   transition: all 0.2s ease;
@@ -1739,7 +1741,7 @@
   background: var(--panel);
   border-color: var(--accent);
   color: var(--accent);
-  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.15);
+  box-shadow: 0 2px 8px rgba(131, 106, 228, 0.15);
 }
 
 .headerFinetuneButton:active {
@@ -1747,14 +1749,17 @@
 }
 
 .headerFinetuneButtonActive {
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(34, 211, 238, 0.08));
+  background: var(--accent);
   border-color: var(--accent);
-  color: var(--accent);
-  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.2);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(131, 106, 228, 0.3);
 }
 
 .headerFinetuneButtonActive:hover {
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.18), rgba(34, 211, 238, 0.12));
+  background: #9b82e8;
+  border-color: #9b82e8;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(131, 106, 228, 0.35);
 }
 
 .light .headerFinetuneButton {
@@ -1770,9 +1775,9 @@
 }
 
 .light .headerFinetuneButtonActive {
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(34, 211, 238, 0.06));
+  background: var(--accent);
   border-color: var(--accent);
-  color: var(--accent);
+  color: #ffffff;
 }
 
 .headerFinetuneIcon {
@@ -1924,7 +1929,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: var(--feature-gradient, linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(34, 211, 238, 0.08)));
+  background: var(--feature-gradient, linear-gradient(135deg, rgba(131, 106, 228, 0.12), rgba(61, 156, 196, 0.08)));
   opacity: 0;
   transition: opacity 0.4s ease;
   pointer-events: none;
@@ -1950,14 +1955,14 @@
 .heroFeatureCardHovered {
   transform: translateY(-6px) scale(1.02);
   border-color: var(--feature-color, var(--accent));
-  box-shadow: 0 16px 40px rgba(124, 58, 237, 0.25), 0 0 0 1px rgba(124, 58, 237, 0.1);
+  box-shadow: 0 16px 40px rgba(131, 106, 228, 0.25), 0 0 0 1px rgba(131, 106, 228, 0.1);
   background: linear-gradient(135deg, var(--panel-strong), var(--panel));
 }
 
 .heroFeatureCard[data-feature-color*="accent-2"]:hover,
 .heroFeatureCard[data-feature-color*="accent-2"].heroFeatureCardHovered {
   border-color: var(--accent-2);
-  box-shadow: 0 16px 40px rgba(34, 211, 238, 0.25), 0 0 0 1px rgba(34, 211, 238, 0.1);
+  box-shadow: 0 16px 40px rgba(61, 156, 196, 0.25), 0 0 0 1px rgba(61, 156, 196, 0.1);
 }
 
 .heroFeatureCard[data-feature-color="#f59e0b"]:hover,
@@ -1966,10 +1971,12 @@
   box-shadow: 0 16px 40px rgba(245, 158, 11, 0.25), 0 0 0 1px rgba(245, 158, 11, 0.1);
 }
 
-.heroFeatureCard[data-feature-color="#10b981"]:hover,
-.heroFeatureCard[data-feature-color="#10b981"].heroFeatureCardHovered {
-  border-color: #10b981;
-  box-shadow: 0 16px 40px rgba(16, 185, 129, 0.25), 0 0 0 1px rgba(16, 185, 129, 0.1);
+.heroFeatureCard[data-feature-color="var(--success)"]:hover,
+.heroFeatureCard[data-feature-color="var(--success)"].heroFeatureCardHovered,
+.heroFeatureCard[data-feature-color="#67CD80"]:hover,
+.heroFeatureCard[data-feature-color="#67CD80"].heroFeatureCardHovered {
+  border-color: var(--success);
+  box-shadow: 0 16px 40px rgba(103, 205, 128, 0.2), 0 0 0 1px rgba(103, 205, 128, 0.1);
 }
 
 .heroFeatureCard:hover::before,
@@ -2095,7 +2102,7 @@
   font-size: 11px;
   font-weight: 600;
   background: var(--panel-strong);
-  border: 0.5px solid rgba(124, 58, 237, 0.3);
+  border: 0.5px solid rgba(131, 106, 228, 0.3);
   color: var(--text-secondary);
   transition: all 0.3s ease;
   letter-spacing: 0.2px;
@@ -2127,22 +2134,24 @@
   border-color: #f59e0b;
 }
 
-.heroFeatureCard[data-feature-color="#10b981"]:hover .heroFeatureBadge {
-  border-color: #10b981;
+.heroFeatureCard[data-feature-color="var(--success)"]:hover .heroFeatureBadge,
+.heroFeatureCard[data-feature-color="#67CD80"]:hover .heroFeatureBadge {
+  border-color: var(--success);
 }
 
 
 /* Feature-specific badge border colors */
 .heroFeatureCard[data-feature-color*="accent-2"] .heroFeatureBadge {
-  border-color: rgba(34, 211, 238, 0.4);
+  border-color: rgba(61, 156, 196, 0.4);
 }
 
 .heroFeatureCard[data-feature-color="#f59e0b"] .heroFeatureBadge {
   border-color: rgba(245, 158, 11, 0.4);
 }
 
-.heroFeatureCard[data-feature-color="#10b981"] .heroFeatureBadge {
-  border-color: rgba(16, 185, 129, 0.4);
+.heroFeatureCard[data-feature-color="var(--success)"] .heroFeatureBadge,
+.heroFeatureCard[data-feature-color="#67CD80"] .heroFeatureBadge {
+  border-color: rgba(103, 205, 128, 0.4);
 }
 
 .light .heroFeatureCard[data-feature-color*="accent-2"] .heroFeatureBadge {
@@ -2153,8 +2162,9 @@
   border-color: rgba(217, 119, 6, 0.25);
 }
 
-.light .heroFeatureCard[data-feature-color="#10b981"] .heroFeatureBadge {
-  border-color: rgba(5, 150, 105, 0.25);
+.light .heroFeatureCard[data-feature-color="var(--success)"] .heroFeatureBadge,
+.light .heroFeatureCard[data-feature-color="#67CD80"] .heroFeatureBadge {
+  border-color: rgba(103, 205, 128, 0.25);
 }
 
 /* Hero Chat Input */
@@ -2370,7 +2380,7 @@
 }
 
 .modelSelectorButton:hover:not(:disabled) {
-  border-color: rgba(124, 58, 237, 0.4);
+  border-color: rgba(131, 106, 228, 0.4);
   background: rgba(16, 24, 40, 0.98);
 }
 
@@ -2381,7 +2391,7 @@
 .modelSelectorButtonOpen {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+  box-shadow: 0 0 0 3px rgba(131, 106, 228, 0.1);
 }
 
 .light .modelSelectorButtonOpen {
@@ -2480,7 +2490,7 @@
 }
 
 .modelSelectorOptionActive {
-  background: linear-gradient(120deg, rgba(124, 58, 237, 0.12), rgba(34, 211, 238, 0.08));
+  background: linear-gradient(120deg, rgba(131, 106, 228, 0.12), rgba(61, 156, 196, 0.08));
   color: var(--accent);
   font-weight: 600;
 }
@@ -2663,7 +2673,7 @@
 }
 
 .sectionToggleOptionActive {
-  background: linear-gradient(120deg, rgba(124, 58, 237, 0.15), rgba(34, 211, 238, 0.1));
+  background: linear-gradient(120deg, rgba(131, 106, 228, 0.15), rgba(61, 156, 196, 0.1));
   color: var(--accent);
   font-weight: 600;
   opacity: 1;
@@ -2786,7 +2796,7 @@
   margin: 0;
   padding: 12px 20px;
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(34, 211, 238, 0.08));
+  background: linear-gradient(135deg, rgba(131, 106, 228, 0.12), rgba(61, 156, 196, 0.08));
   border: 1px solid var(--border);
   letter-spacing: 0.2px;
   display: inline-flex;
@@ -2811,6 +2821,11 @@
   margin: 0 auto;
   width: 100%;
   padding: 24px;
+}
+
+/* Fine-tune: neutral elevated background (no purple tint) for cards and subforms */
+.finetuneSection {
+  --panel-strong: rgba(13, 20, 37, 0.92);
 }
 
 .sectionHeader {
@@ -2883,7 +2898,7 @@
 .structuredTextarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+  box-shadow: 0 0 0 3px rgba(131, 106, 228, 0.1);
 }
 
 /* Fine-tune Section Styles */
@@ -3097,7 +3112,7 @@
 .helpIcon:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2);
+  box-shadow: 0 0 0 2px rgba(131, 106, 228, 0.2);
 }
 
 .helpIcon svg {
@@ -3290,8 +3305,8 @@
 .finetuneFormSelect:focus,
 .finetuneFormInput:focus {
   outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+  border-color: var(--text-secondary);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.06);
 }
 
 .finetuneFormSelect:disabled,
@@ -3477,8 +3492,8 @@
 .finetuneUpgradeBanner {
   padding: 12px 20px;
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(34, 211, 238, 0.08));
-  border: 1px solid rgba(124, 58, 237, 0.35);
+  background: linear-gradient(135deg, rgba(131, 106, 228, 0.12), rgba(61, 156, 196, 0.08));
+  border: 1px solid rgba(131, 106, 228, 0.35);
   text-align: center;
   color: var(--text-primary);
   max-width: 500px;
@@ -3519,7 +3534,7 @@
 .finetuneResults {
   padding: 24px;
   border-radius: 16px;
-  background: linear-gradient(135deg, var(--panel-strong) 0%, rgba(124, 58, 237, 0.05) 100%);
+  background: linear-gradient(135deg, var(--panel-strong) 0%, rgba(131, 106, 228, 0.05) 100%);
   border: 1px solid var(--border);
   margin-bottom: 16px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
@@ -3629,8 +3644,8 @@
   padding: 20px;
   margin-top: 24px;
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(34, 211, 238, 0.08));
-  border: 1px solid rgba(124, 58, 237, 0.2);
+  background: linear-gradient(135deg, rgba(131, 106, 228, 0.1), rgba(61, 156, 196, 0.08));
+  border: 1px solid rgba(131, 106, 228, 0.2);
   align-items: flex-start;
   min-width: 0;
   overflow-wrap: break-word;
@@ -3644,8 +3659,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(34, 211, 238, 0.15));
-  border: 1px solid rgba(124, 58, 237, 0.3);
+  background: linear-gradient(135deg, rgba(131, 106, 228, 0.2), rgba(61, 156, 196, 0.15));
+  border: 1px solid rgba(131, 106, 228, 0.3);
   color: var(--accent);
 }
 
@@ -3707,12 +3722,12 @@
   cursor: pointer;
   transition: all 0.2s ease;
   font-family: "Aspekta", sans-serif;
-  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+  box-shadow: 0 4px 12px rgba(131, 106, 228, 0.3);
 }
 
 .finetuneStartNewButton:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.4);
+  box-shadow: 0 6px 16px rgba(131, 106, 228, 0.4);
 }
 
 .finetuneStartNewButton:active:not(:disabled) {
@@ -3727,7 +3742,7 @@
 
 /* Progress Checkpoint Component */
 .progressCheckpoint {
-  background: linear-gradient(135deg, var(--panel-strong) 0%, rgba(124, 58, 237, 0.05) 100%);
+  background: var(--panel-strong);
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 24px;
@@ -3748,20 +3763,16 @@
   color: var(--text-primary);
   text-transform: uppercase;
   letter-spacing: 1px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
 }
 
 .progressCount {
   font-size: 13px;
-  color: var(--text-primary);
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(34, 211, 238, 0.15));
+  color: var(--text-secondary);
+  background: var(--muted);
   padding: 6px 14px;
   border-radius: 20px;
   font-weight: 700;
-  border: 1px solid rgba(124, 58, 237, 0.3);
+  border: 1px solid var(--border);
 }
 
 .progressSteps {
@@ -3817,8 +3828,8 @@
 }
 
 .progressConnectorComplete {
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
-  box-shadow: 0 0 8px rgba(124, 58, 237, 0.4);
+  background: var(--border);
+  opacity: 0.9;
 }
 
 .progressCircle {
@@ -3844,16 +3855,16 @@
 }
 
 .progressComplete {
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  border-color: var(--accent);
-  color: white;
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1), 0 2px 8px rgba(124, 58, 237, 0.2);
+  background: rgba(103, 205, 128, 0.2);
+  border-color: var(--success);
+  color: var(--text-primary);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 }
 
 .progressCheckmarkIcon {
   width: 16px;
   height: 16px;
-  stroke: white;
+  stroke: var(--success);
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -3930,7 +3941,7 @@
   transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 2;
   pointer-events: none;
-  color: var(--accent);
+  color: var(--text-secondary);
 }
 
 .progressRobotIcon {

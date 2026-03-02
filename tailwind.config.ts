@@ -19,6 +19,10 @@ const config: Config = {
         muted: "var(--muted)",
         accent: "var(--accent)",
         "accent-2": "var(--accent-2)",
+        tertiary: "var(--tertiary)",
+        "accent-light": "var(--accent-light)",
+        success: "var(--success)",
+        error: "var(--error)",
       },
       boxShadow: {
         custom: "var(--shadow)",

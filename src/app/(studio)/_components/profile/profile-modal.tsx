@@ -95,10 +95,10 @@ export function ProfileModal({ isOpen, onClose, theme = "dark" }: ProfileModalPr
     switch (status) {
       case "ACTIVE":
         return {
-          bg: "rgba(34, 197, 94, 0.15)",
-          text: "#4ade80",
-          border: "rgba(34, 197, 94, 0.3)",
-          glow: "rgba(34, 197, 94, 0.2)",
+          bg: "rgba(103, 205, 128, 0.15)",
+          text: "var(--success)",
+          border: "rgba(103, 205, 128, 0.3)",
+          glow: "rgba(103, 205, 128, 0.2)",
         };
       case "PENDING_ACTIVATION":
         return {
@@ -201,9 +201,9 @@ export function ProfileModal({ isOpen, onClose, theme = "dark" }: ProfileModalPr
                           borderRadius: "9999px",
                           fontSize: "0.875rem",
                           fontWeight: 600,
-                          border: "1px solid rgba(56, 189, 248, 0.3)",
-                          background: "rgba(56, 189, 248, 0.15)",
-                          color: "#38bdf8",
+                          border: "1px solid rgba(61, 156, 196, 0.3)",
+                          background: "rgba(61, 156, 196, 0.15)",
+                          color: "var(--accent-2)",
                           backdropFilter: "blur(4px)",
                         }}
                       >
@@ -238,7 +238,7 @@ export function ProfileModal({ isOpen, onClose, theme = "dark" }: ProfileModalPr
           {error && (
                 <div className={styles.errorContainer}>
                   <div className={styles.errorIcon}>
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f87171" strokeWidth="2">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--error)" strokeWidth="2">
                       <circle cx="12" cy="12" r="10" />
                       <line x1="12" y1="8" x2="12" y2="12" />
                       <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -270,7 +270,7 @@ export function ProfileModal({ isOpen, onClose, theme = "dark" }: ProfileModalPr
                     </div>
 
                     <div className={`${styles.statCard} ${styles.statCard}:nth-child(2)`}>
-                      <div className={styles.statValue} style={{ color: profile.isOnboarded ? "#4ade80" : "var(--text-secondary)" }}>
+                      <div className={styles.statValue} style={{ color: profile.isOnboarded ? "var(--success)" : "var(--text-secondary)" }}>
                         {profile.isOnboarded ? "✓" : "—"}
                       </div>
                       <div className={styles.statLabel}>
@@ -279,7 +279,7 @@ export function ProfileModal({ isOpen, onClose, theme = "dark" }: ProfileModalPr
                     </div>
 
                     <div className={`${styles.statCard} ${styles.statCard}:nth-child(3)`}>
-                      <div className={styles.statValue} style={{ color: profile.emailVerified ? "#38bdf8" : "var(--text-secondary)" }}>
+                      <div className={styles.statValue} style={{ color: profile.emailVerified ? "var(--accent-2)" : "var(--text-secondary)" }}>
                         {profile.emailVerified ? "✓" : "—"}
                       </div>
                       <div className={styles.statLabel}>
@@ -413,12 +413,12 @@ export function ProfileModal({ isOpen, onClose, theme = "dark" }: ProfileModalPr
                                   membership.organization.kind === "PERSONAL"
                                     ? {
                                             background: "rgba(139, 92, 246, 0.15)",
-                                            color: "#a78bfa",
+                                            color: "var(--accent-light)",
                                             borderColor: "rgba(139, 92, 246, 0.3)",
                                           }
                                         : {
                                             background: "rgba(34, 211, 238, 0.15)",
-                                            color: "#22d3ee",
+                                            color: "var(--accent-2)",
                                             borderColor: "rgba(34, 211, 238, 0.3)",
                                       }
                                 }
@@ -480,9 +480,9 @@ export function ProfileModal({ isOpen, onClose, theme = "dark" }: ProfileModalPr
                                       style={
                                         membership.organization.orgSubscription.status === "ACTIVE"
                                           ? {
-                                                    background: "rgba(34, 197, 94, 0.15)",
-                                                    color: "#4ade80",
-                                                    borderColor: "rgba(34, 197, 94, 0.3)",
+                                                    background: "rgba(103, 205, 128, 0.15)",
+                                                    color: "var(--success)",
+                                                    borderColor: "rgba(103, 205, 128, 0.3)",
                                                   }
                                                 : {
                                                     background: "rgba(251, 191, 36, 0.15)",

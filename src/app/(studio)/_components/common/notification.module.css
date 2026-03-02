@@ -15,19 +15,24 @@
   to { transform: translateX(0); opacity: 1; }
 }
 .notification.info {
-  background: rgba(59, 130, 246, 0.95);
+  background: rgba(61, 156, 196, 0.95);
   color: white;
-  border: 1px solid rgba(96, 165, 250, 0.3);
+  border: 1px solid rgba(61, 156, 196, 0.5);
 }
 .notification.warning {
   background: rgba(245, 158, 11, 0.95);
   color: white;
   border: 1px solid rgba(251, 191, 36, 0.3);
 }
-.notification.error {
-  background: rgba(239, 68, 68, 0.95);
+.notification.success {
+  background: rgba(103, 205, 128, 0.95);
   color: white;
-  border: 1px solid rgba(248, 113, 113, 0.3);
+  border: 1px solid rgba(103, 205, 128, 0.5);
+}
+.notification.error {
+  background: rgba(255, 90, 95, 0.95);
+  color: white;
+  border: 1px solid rgba(255, 90, 95, 0.5);
 }
 .content {
   display: flex;

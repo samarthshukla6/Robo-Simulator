@@ -61,16 +61,16 @@
 
 /* Dark Mode Container */
 .dark .modalContainer {
-  background: rgba(16, 24, 40, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  background: rgba(18, 14, 35, 0.97);
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
 /* Light Mode Container */
 .light .modalContainer {
   background: #ffffff;
   border: 1px solid rgba(15, 23, 42, 0.2);
-  box-shadow: 0 25px 80px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(15, 23, 42, 0.15), 0 0 40px rgba(124, 58, 237, 0.1);
+  box-shadow: 0 25px 80px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(15, 23, 42, 0.15), 0 0 40px rgba(131, 106, 228, 0.12);
 }
 
 /* Close Button */
@@ -94,12 +94,12 @@
 
 .dark .closeButton {
   background: rgba(255, 255, 255, 0.05);
-  color: rgba(229, 232, 255, 0.6);
+  color: var(--text-secondary);
 }
 
 .dark .closeButton:hover {
-  background: rgba(239, 68, 68, 0.15);
-  color: #f87171;
+  background: rgba(255, 90, 95, 0.2);
+  color: var(--error);
 }
 
 .light .closeButton {
@@ -108,8 +108,8 @@
 }
 
 .light .closeButton:hover {
-  background: rgba(239, 68, 68, 0.2);
-  color: #dc2626;
+  background: rgba(255, 90, 95, 0.2);
+  color: var(--error);
   transform: rotate(90deg);
 }
 
@@ -122,12 +122,12 @@
 }
 
 .dark .heroSection {
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(34, 211, 238, 0.05) 100%);
-  border-color: rgba(255, 255, 255, 0.08);
+  background: linear-gradient(135deg, rgba(131, 106, 228, 0.08) 0%, rgba(61, 156, 196, 0.05) 100%);
+  border-color: #1C1F33;
 }
 
 .light .heroSection {
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.12) 0%, rgba(34, 211, 238, 0.1) 100%);
+  background: linear-gradient(135deg, rgba(131, 106, 228, 0.1) 0%, rgba(61, 156, 196, 0.08) 100%);
   border-color: rgba(15, 23, 42, 0.15);
 }
 
@@ -318,13 +318,13 @@
 }
 
 .dark .errorContainer {
-  background: rgba(239, 68, 68, 0.08);
-  border-color: rgba(239, 68, 68, 0.2);
+  background: rgba(255, 90, 95, 0.08);
+  border-color: rgba(255, 90, 95, 0.2);
 }
 
 .light .errorContainer {
-  background: rgba(239, 68, 68, 0.06);
-  border-color: rgba(239, 68, 68, 0.2);
+  background: rgba(255, 90, 95, 0.06);
+  border-color: rgba(255, 90, 95, 0.2);
 }
 
 .errorIcon {
@@ -338,18 +338,18 @@
 }
 
 .dark .errorIcon {
-  background: rgba(239, 68, 68, 0.15);
+  background: rgba(255, 90, 95, 0.15);
 }
 
 .light .errorIcon {
-  background: rgba(239, 68, 68, 0.1);
+  background: rgba(255, 90, 95, 0.1);
 }
 
 .errorMessage {
   margin-bottom: 1.25rem;
   font-size: 0.9375rem;
   font-weight: 500;
-  color: #f87171;
+  color: var(--error);
 }
 
 .retryButton {
@@ -366,7 +366,7 @@
 
 .retryButton:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+  box-shadow: 0 4px 12px rgba(131, 106, 228, 0.3);
 }
 
 /* Stats Grid */
@@ -408,10 +408,10 @@
 }
 
 .light .statCard:hover {
-  background: rgba(124, 58, 237, 0.08);
-  border-color: rgba(124, 58, 237, 0.3);
+  background: rgba(131, 106, 228, 0.08);
+  border-color: rgba(131, 106, 228, 0.3);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.15);
+  box-shadow: 0 4px 12px rgba(131, 106, 228, 0.15);
 }
 
 .statValue {
@@ -481,11 +481,11 @@
 }
 
 .dark .lastLoginIcon {
-  background: rgba(124, 58, 237, 0.1);
+  background: rgba(131, 106, 228, 0.1);
 }
 
 .light .lastLoginIcon {
-  background: rgba(124, 58, 237, 0.08);
+  background: rgba(131, 106, 228, 0.08);
 }
 
 .lastLoginLabel {
@@ -530,8 +530,8 @@
 }
 
 .light .ctaSection {
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.06) 0%, rgba(34, 211, 238, 0.05) 100%);
-  border-color: rgba(124, 58, 237, 0.2);
+  background: linear-gradient(135deg, rgba(131, 106, 228, 0.06) 0%, rgba(61, 156, 196, 0.05) 100%);
+  border-color: rgba(131, 106, 228, 0.2);
 }
 
 .ctaContent {
@@ -587,7 +587,7 @@
 
 .ctaButton:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
+  box-shadow: 0 8px 20px rgba(131, 106, 228, 0.3);
 }
 
 /* Organizations */
@@ -625,12 +625,12 @@
 }
 
 .dark .orgCount {
-  background: rgba(124, 58, 237, 0.15);
+  background: rgba(131, 106, 228, 0.15);
   color: var(--accent);
 }
 
 .light .orgCount {
-  background: rgba(124, 58, 237, 0.15);
+  background: rgba(131, 106, 228, 0.15);
   color: #7c3aed;
   font-weight: 700;
 }
@@ -655,7 +655,7 @@
 
 .dark .orgCard:hover {
   background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(124, 58, 237, 0.3);
+  border-color: rgba(131, 106, 228, 0.3);
   transform: translateY(-2px);
 }
 
@@ -665,10 +665,10 @@
 }
 
 .light .orgCard:hover {
-  background: rgba(124, 58, 237, 0.08);
-  border-color: rgba(124, 58, 237, 0.35);
+  background: rgba(131, 106, 228, 0.08);
+  border-color: rgba(131, 106, 228, 0.35);
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(124, 58, 237, 0.15);
+  box-shadow: 0 8px 20px rgba(131, 106, 228, 0.15);
 }
 
 .orgAccentLine {
@@ -824,11 +824,11 @@
 }
 
 .dark .orgDetailIcon {
-  background: rgba(124, 58, 237, 0.1);
+  background: rgba(131, 106, 228, 0.1);
 }
 
 .light .orgDetailIcon {
-  background: rgba(124, 58, 237, 0.08);
+  background: rgba(131, 106, 228, 0.08);
 }
 
 .orgDetailLabel {
@@ -905,11 +905,11 @@
 }
 
 .dark .subscriptionIcon {
-  background: rgba(124, 58, 237, 0.1);
+  background: rgba(131, 106, 228, 0.1);
 }
 
 .light .subscriptionIcon {
-  background: rgba(124, 58, 237, 0.08);
+  background: rgba(131, 106, 228, 0.08);
 }
 
 .subscriptionTitle {
@@ -1015,11 +1015,11 @@
 }
 
 .dark .emptyStateIcon {
-  background: rgba(124, 58, 237, 0.1);
+  background: rgba(131, 106, 228, 0.1);
 }
 
 .light .emptyStateIcon {
-  background: rgba(124, 58, 237, 0.08);
+  background: rgba(131, 106, 228, 0.08);
 }
 
 .emptyStateTitle {

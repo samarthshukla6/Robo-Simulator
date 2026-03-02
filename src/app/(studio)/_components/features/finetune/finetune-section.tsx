@@ -121,19 +121,19 @@ export function FinetuneSection({
         id: 'basic', 
         label: 'Type & Library', 
         required: basicRequired,
-        color: '#7c3aed'
+        color: '#836ae4'
       },
       { 
         id: 'model', 
         label: 'Model Selection', 
         required: modelRequiredFields,
-        color: '#3b82f6'
+        color: '#3D9CC4'
       },
       { 
         id: 'training', 
         label: 'Training Parameters', 
         required: trainingRequired,
-        color: '#10b981'
+        color: '#67CD80'
       },
       { 
         id: 'dataset', 
@@ -150,14 +150,14 @@ export function FinetuneSection({
         label: 'HuggingFace Hub', 
         required: [], 
         optional: true,
-        color: '#ec4899'
+        color: '#AD94F9'
       },
       { 
         id: 'wandb', 
         label: 'Weights & Biases', 
         required: [], 
         optional: true,
-        color: '#06b6d4'
+        color: '#3D9CC4'
       }
     );
 
@@ -1442,7 +1442,7 @@ export function FinetuneSection({
                           </div>
                         </div>
                       </>,
-                      "#7c3aed"
+                      "#836ae4"
                     )}
                     <div className={`${styles.wizardNavigation} ${styles.wizardNavigationExpress}`}>
                       <div className={styles.wizardNavLeft}>

@@ -1,24 +1,69 @@
+/* Solo Hub / modal palette – default dark theme (matches inspected modal) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  /* Auth0 and component variables */
-  --bg: #05080f;
-  --panel: rgba(16, 24, 40, 0.75);
-  --panel-strong: rgba(255, 255, 255, 0.04);
-  --border: rgba(255, 255, 255, 0.08);
-  --text-primary: #e5e8ff;
-  --text-secondary: #a1accf;
-  --muted: #7182a6;
-  --accent: #7c3aed;
-  --accent-2: #22d3ee;
+  --background: #020817;
+  --foreground: #fff;
+  --card: #0d14258b;
+  --card-foreground: #fff;
+  --popover: #0d14258b;
+  --popover-foreground: #fff;
+  --primary: #836ae4;
+  --primary-foreground: #020817;
+  --secondary: #0d14258b;
+  --secondary-foreground: #fff;
+  --muted: #1c1f33;
+  --muted-foreground: #9b9da8;
+  --accent: #836ae4;
+  --accent-foreground: #fff;
+  --destructive: #ff5a5f;
+  --destructive-foreground: #fff;
+  --border: #1c1f33;
+  --input: #1c1f33;
+  --ring: #836ae4;
+  --chart-1: #836ae4;
+  --chart-2: #3d9cc4;
+  --chart-3: #fbbf24;
+  --chart-4: #67cd80;
+  --chart-5: #ff5a5f;
+  --sidebar: linear-gradient(to left, var(--background), var(--solo-bg-secondary));
+  --sidebar-foreground: #fff;
+  --sidebar-primary: #836ae4;
+  --sidebar-primary-foreground: #020817;
+  --sidebar-accent: #0d14258b;
+  --sidebar-accent-foreground: #fff;
+  --sidebar-border: #1c1f33;
+  --sidebar-ring: #836ae4;
+  --solo-primary-blue: #836ae4;
+  --solo-secondary-blue: #3d9cc4;
+  --solo-light-purple: #ad94f9;
+  --solo-success: #67cd80;
+  --solo-error: #ff5a5f;
+  --solo-bg-primary: #020817;
+  --solo-bg-secondary: #0d14258b;
+  --solo-bg-tertiary: #1c1f33;
+  --solo-text-primary: #fff;
+  --solo-text-secondary: #d6d8e7;
+  --solo-text-muted: #9b9da8;
+  --solo-border-primary: #1c1f33;
+  /* App aliases (map to modal vars; --muted kept as caption text for existing CSS) */
+  --bg: var(--solo-bg-primary);
+  --panel: var(--card);
+  --panel-strong: rgba(18, 14, 35, 0.92);
+  --text-primary: var(--solo-text-primary);
+  --text-secondary: var(--solo-text-secondary);
+  --muted: var(--muted-foreground);
+  --tertiary: var(--solo-bg-tertiary);
+  --accent-2: var(--solo-secondary-blue);
+  --accent-light: var(--solo-light-purple);
+  --success: var(--solo-success);
+  --error: var(--destructive);
   --shadow: 0 18px 80px rgba(0, 0, 0, 0.35);
   --blur: blur(16px);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #020817;
+    --foreground: #ffffff;
   }
 }
 

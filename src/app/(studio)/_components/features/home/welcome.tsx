@@ -80,7 +80,7 @@ export function Welcome({
       description: "Natural AI conversations with real-time streaming responses.",
       highlights: ["Quick prompts", "Real-time"],
       color: "var(--accent)",
-      gradient: "linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(34, 211, 238, 0.15))",
+      gradient: "linear-gradient(135deg, rgba(131, 106, 228, 0.2), rgba(61, 156, 196, 0.15))",
     },
     {
       id: "vision",
@@ -90,7 +90,7 @@ export function Welcome({
       description: "Upload images and ask questions. AI analyzes visual content.",
       highlights: ["Image upload", "Visual analysis"],
       color: "var(--accent-2)",
-      gradient: "linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(124, 58, 237, 0.15))",
+      gradient: "linear-gradient(135deg, rgba(61, 156, 196, 0.2), rgba(131, 106, 228, 0.15))",
     },
     {
       id: "structured",
@@ -100,7 +100,7 @@ export function Welcome({
       description: "Turn prompts into structured JSON objects for plans and specs.",
       highlights: ["Type-safe", "Schema"],
       color: "#f59e0b",
-      gradient: "linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(124, 58, 237, 0.15))",
+      gradient: "linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(131, 106, 228, 0.15))",
     },
     {
       id: "embeddings",
@@ -109,8 +109,8 @@ export function Welcome({
       subtitle: "Semantic search & vectors",
       description: "Convert text to vectors for semantic search and visualization.",
       highlights: ["Semantic search", "Vectors"],
-      color: "#10b981",
-      gradient: "linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(34, 211, 238, 0.15))",
+      color: "var(--success)",
+      gradient: "linear-gradient(135deg, rgba(103, 205, 128, 0.2), rgba(61, 156, 196, 0.15))",
     },
   ];
 
