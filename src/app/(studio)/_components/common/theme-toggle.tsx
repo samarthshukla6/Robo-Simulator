@@ -1,17 +1,16 @@
 "use client";
 
-import styles from "@/app/page.module.css";
-
 interface ThemeToggleProps {
   theme: "light" | "dark";
   onThemeChange: (theme: "light" | "dark") => void;
+  className?: string;
 }
 
-export function ThemeToggle({ theme, onThemeChange }: ThemeToggleProps) {
+export function ThemeToggle({ theme, onThemeChange, className = "" }: ThemeToggleProps) {
   return (
     <button
       type="button"
-      className={styles.themeToggle}
+      className={`w-10 h-10 rounded-full border border-gray-200/50 dark:border-gray-700/50 bg-white/20 dark:bg-black/20 flex items-center justify-center text-gray-700 dark:text-gray-300 hover:bg-white/30 dark:hover:bg-black/30 hover:border-violet-400/50 dark:hover:border-violet-500/50 transition-all duration-200 ${className}`}
       onClick={() => onThemeChange(theme === "dark" ? "light" : "dark")}
       title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       aria-label="Toggle theme"
