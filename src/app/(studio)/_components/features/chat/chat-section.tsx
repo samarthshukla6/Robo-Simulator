@@ -6,7 +6,6 @@ import { useUser } from "@auth0/nextjs-auth0/client";
 import { ChatFeed } from "./chat-feed";
 import { ChatMessage } from "./types";
 import { Welcome } from "../home/welcome";
-import { SectionToggle } from "@/studio/_components/common/section-toggle";
 import { ModelSelector } from "@/studio/_components/common/model-selector";
 import { PlusIcon, StopIcon, LoadingIcon, SendIcon } from "@/studio/_components/common/icons";
 import styles from "@/app/page.module.css";
@@ -112,38 +111,41 @@ export function ChatSection({
         modelProgress={modelProgress}
       />
 
-      <div className={`${styles.chatInputContainer} ${messages.length === 0 && !pending ? styles.centered : ""}`}>
-        <div className={styles.chatInputWrapper}>
-          <div className={styles.chatInputInner}>
+      <div className="sticky bottom-0 left-0 right-0 py-2 pb-3 flex-shrink-0 z-10">
+        <div className="max-w-[1200px] mx-auto w-full">
+          <div className="relative rounded-2xl border border-gray-200/80 dark:border-gray-600/60 overflow-hidden transition-all focus-within:border-violet-500 dark:focus-within:border-violet-400 focus-within:shadow-lg focus-within:shadow-violet-500/10 dark:focus-within:shadow-violet-400/10 bg-gradient-to-br from-slate-50 via-white to-slate-50/80 dark:from-gray-800 dark:via-gray-800/95 dark:to-gray-900 shadow-lg shadow-gray-300/40 dark:shadow-black/40 backdrop-blur-sm">
             {!isFeatureDisabled && firstName && !input && (
-              <label className={styles.chatInputGreeting}>
-                <span className={styles.chatInputGreetingHighlight}>Hello {firstName}</span>, How can I help you today?
+              <label className="absolute top-[18px] left-6 pointer-events-none text-[15px] text-gray-500 dark:text-gray-400 z-[1] font-[family-name:var(--font-aspekta)]">
+                <span className="bg-gradient-to-r from-violet-500 to-cyan-400 bg-clip-text text-transparent">
+                  Hello {firstName}
+                </span>
+                , How can I help you today?
               </label>
             )}
             <textarea
-              className={styles.chatInput}
+              className="w-full min-h-[60px] max-h-[300px] py-[18px] px-6 pt-5 border-none bg-transparent text-gray-900 dark:text-gray-100 text-[15px] resize-none relative z-[2] overflow-y-auto focus:outline-none font-[family-name:var(--font-aspekta)]"
               value={input}
               onChange={(e) => onInputChange(e.target.value)}
               placeholder={isFeatureDisabled ? "Please login to continue..." : (!firstName ? "How can I help you today?" : "")}
               disabled={pending || isFeatureDisabled}
               onKeyDown={handleEnterSend}
               rows={1}
+              autoFocus
             />
-            <div className={styles.chatInputBottomBar}>
-              <div className={styles.chatInputLeftActions}>
-                <SectionToggle activeSection={activeSection} onSectionChange={onSectionChange} />
-              </div>
-              <div className={styles.chatInputRightActions}>
+            <div className="flex items-center justify-between py-2 px-3">
+              <div className="flex items-center gap-1.5">
                 <ModelSelector
                   modelId={modelId}
                   onModelChange={onModelChange}
                   activeSection={activeSection}
                   disabled={pending || isFeatureDisabled}
                 />
+              </div>
+              <div className="flex items-center gap-1.5">
                 {pending && (
                   <button
                     type="button"
-                    className={styles.chatStopButton}
+                    className="w-8 h-8 rounded-lg border border-gray-200 dark:border-gray-600 bg-transparent text-gray-500 dark:text-gray-400 flex items-center justify-center flex-shrink-0 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                     onClick={onStop}
                     title="Stop generation"
                   >
@@ -152,7 +154,7 @@ export function ChatSection({
                 )}
                 <button
                   type="button"
-                  className={styles.chatSendButton}
+                  className="w-8 h-8 rounded-lg border-none bg-violet-600 text-white flex items-center justify-center flex-shrink-0 hover:bg-cyan-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   onClick={onSend}
                   disabled={pending || !input.trim() || isFeatureDisabled}
                   title="Send message"

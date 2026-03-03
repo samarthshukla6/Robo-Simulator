@@ -29,6 +29,7 @@ const EXPLORE_LINKS = [
 interface SidebarProps {
   theme: "light" | "dark";
   onThemeChange: (theme: "light" | "dark") => void;
+  expanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
 }
 
@@ -44,10 +45,10 @@ function getPlanLabel(profile: { memberships?: Array<{ organization?: { orgSubsc
 
 const btn = "w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-white/15 dark:hover:bg-black/15 transition-colors";
 
-export function Sidebar({ theme, onThemeChange, onExpandedChange }: SidebarProps) {
+export function Sidebar({ theme, onThemeChange, expanded: controlledExpanded, onExpandedChange }: SidebarProps) {
   const pathname = usePathname();
   const activeSection = pathname === "/" ? "home" : pathname.slice(1).split("/")[0] || "home";
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [internalExpanded, setInternalExpanded] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [imageError, setImageError] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
@@ -56,14 +57,22 @@ export function Sidebar({ theme, onThemeChange, onExpandedChange }: SidebarProps
   const isAuth = !!user;
   const { profile, fetchProfile } = useProfile();
 
-  const setExpanded = useCallback((v: boolean) => { setIsExpanded(v); onExpandedChange?.(v); }, [onExpandedChange]);
+  const isControlled = controlledExpanded !== undefined;
+  const expanded = isControlled ? controlledExpanded : internalExpanded;
+  const setExpanded = useCallback(
+    (v: boolean) => {
+      if (!isControlled) setInternalExpanded(v);
+      onExpandedChange?.(v);
+    },
+    [onExpandedChange, isControlled]
+  );
+
   const closeMobile = useCallback(() => setMobileOpen(false), []);
 
   useEffect(() => { if (isAuth && !profile) fetchProfile(); }, [isAuth, profile, fetchProfile]);
   useEffect(() => { setImageError(false); }, [user?.picture]);
 
   const activeIndex = APP_SECTIONS.findIndex((s) => s.id === activeSection);
-  const expanded = isExpanded;
 
   const headerMobile = (
     <div className="flex items-center justify-end flex-shrink-0 mb-3 min-h-9 px-2 md:hidden">

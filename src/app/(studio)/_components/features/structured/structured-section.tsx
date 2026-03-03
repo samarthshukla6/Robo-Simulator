@@ -1,5 +1,5 @@
 "use client";
-import { SectionToggle } from "@/studio/_components/common/section-toggle";
+
 import { Loader3D } from "@/studio/_components/common/loader-3d";
 import { LoadingIcon, SendIcon } from "@/studio/_components/common/icons";
 import styles from "@/app/page.module.css";
@@ -52,27 +52,26 @@ export function StructuredSection({
         using your current system prompt. Press Ctrl+Enter to generate.
       </p>
       
-      <div className={styles.chatInputContainer}>
-        <div className={styles.chatInputWrapper}>
-          <div className={styles.chatInputInner}>
+      <div className="sticky bottom-0 left-0 right-0 py-2 pb-3 flex-shrink-0 z-10">
+        <div className="max-w-[1200px] mx-auto w-full">
+          <div className="relative rounded-2xl border border-gray-200/80 dark:border-gray-600/60 overflow-hidden transition-all focus-within:border-violet-500 dark:focus-within:border-violet-400 focus-within:shadow-lg focus-within:shadow-violet-500/10 dark:focus-within:shadow-violet-400/10 bg-gradient-to-br from-slate-50 via-white to-slate-50/80 dark:from-gray-800 dark:via-gray-800/95 dark:to-gray-900 shadow-lg shadow-gray-300/40 dark:shadow-black/40 backdrop-blur-sm">
             <textarea
-              className={styles.chatInput}
+              className="w-full min-h-[60px] max-h-[300px] py-[18px] px-6 pt-5 border-none bg-transparent text-gray-900 dark:text-gray-100 text-[15px] resize-none relative z-[2] overflow-y-auto focus:outline-none font-[family-name:var(--font-aspekta)]"
               value={structuredPrompt}
               onChange={(e) => onStructuredPromptChange(e.target.value)}
               disabled={isFeatureDisabled || structuredLoading}
               placeholder={isFeatureDisabled ? "Please login to continue..." : "Describe the JSON structure you want (e.g., 'Create a project plan with title, summary, and steps')..."}
               onKeyDown={handleEnterSend}
               rows={3}
+              autoFocus
             />
-            <div className={styles.chatInputBottomBar}>
-              <div className={styles.chatInputLeftActions}>
-                <SectionToggle activeSection={activeSection} onSectionChange={onSectionChange} />
-              </div>
-              <div className={styles.chatInputRightActions}>
-                <button 
-                  type="button" 
-                  className={styles.chatSendButton} 
-                  onClick={onRunStructured} 
+            <div className="flex items-center justify-between py-2 px-3">
+              <div className="flex items-center gap-1.5" />
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  className="w-8 h-8 rounded-lg border-none bg-violet-600 text-white flex items-center justify-center flex-shrink-0 hover:bg-cyan-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  onClick={onRunStructured}
                   disabled={isFeatureDisabled || structuredLoading || isProcessing}
                   title="Generate JSON (Ctrl+Enter)"
                 >
