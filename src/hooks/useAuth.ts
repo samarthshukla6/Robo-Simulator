@@ -3,14 +3,14 @@
  */
 
 import { useEffect, useState } from "react";
-import { useAuth0 } from "@/lib/auth0/auth0-context";
+import { useUser } from "@auth0/nextjs-auth0/client";
 import { getGuestQueryCount, setGuestQueryCount, removeGuestQueryCount, getSigningUpFlag, removeSigningUpFlag, setHasSeenOnboarding } from "@/lib/utils/storage";
 import { logger } from "@/lib/utils/logger";
 
 const QUERY_LIMIT = 10;
 
 export function useAuth() {
-  const { user, isLoading: authLoading } = useAuth0();
+  const { user, isLoading: authLoading } = useUser();
   const [queryCount, setQueryCount] = useState(0);
   const [showOnboardingNotification, setShowOnboardingNotification] = useState(false);
   const [showQueryLimitNotification, setShowQueryLimitNotification] = useState(false);

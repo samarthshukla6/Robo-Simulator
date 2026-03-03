@@ -4,7 +4,7 @@
 
 import { useState, useCallback, useMemo, useEffect } from "react";
 import { useProfile } from "./useProfile";
-import { useAuth0 } from "@/lib/auth0/auth0-context";
+import { useUser } from "@auth0/nextjs-auth0/client";
 import { logger } from "@/lib/utils/logger";
 
 type PlanType = "Plus" | "Pro" | null;
@@ -62,7 +62,8 @@ interface UseFinetuneProps {
 
 export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
   const { profile, loading: profileLoading, fetchProfile } = useProfile();
-  const { getAccessTokenSilently, isAuthenticated } = useAuth0();
+  const { user } = useUser();
+  const isAuthenticated = !!user;
   
   const [formData, setFormData] = useState<Partial<FinetuneFormData>>({
     action: "finetune",
@@ -412,8 +413,6 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     setError(null);
 
     try {
-      const accessToken = await getAccessTokenSilently();
-
       // Determine effective type (Plus plan is always LLM fine-tune)
       const effectiveType: "finetune" | "vla" = selectedOrgPlan === "Plus" ? "finetune" : (formData.type || "finetune");
 
@@ -471,7 +470,8 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ token: accessToken, ...requestBody }),
+        credentials: "include",
+        body: JSON.stringify(requestBody),
       });
 
       // Safely parse JSON response
@@ -506,7 +506,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     } finally {
       setLoading(false);
     }
-  }, [formData, isFeatureDisabled, isAuthenticated, getAccessTokenSilently, validateForm, selectedOrgPlan, formatApiError]);
+  }, [formData, isFeatureDisabled, isAuthenticated, validateForm, selectedOrgPlan, formatApiError]);
 
   // Reset form (default type: Pro -> VLA, otherwise LLM)
   const defaultType = selectedOrgPlan === "Pro" ? "vla" : "finetune";

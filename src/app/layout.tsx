@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Auth0Provider } from "@/components/auth0-provider";
+import { Auth0Provider } from "@auth0/nextjs-auth0/client";
+import { ThemeProvider } from "@/contexts/ThemeContext";
+import { auth0 } from "@/lib/auth0";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,16 +20,21 @@ export const metadata: Metadata = {
   description: "Solo Studio : your sleek local-first AI copilot for chat, planning, and media.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const session = await auth0.getSession();
+  const user = session?.user ?? undefined;
+
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        <Auth0Provider>
-          {children}
+        <Auth0Provider user={user}>
+          <ThemeProvider>
+            {children}
+          </ThemeProvider>
         </Auth0Provider>
       </body>
     </html>
