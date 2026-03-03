@@ -7,9 +7,6 @@ import { AuthNotifications } from "@/studio/_components/auth/auth-notifications"
 import { useTheme } from "@/contexts/ThemeContext";
 import styles from "../page.module.css";
 
-const SIDEBAR_COLLAPSED_WIDTH = 88;
-const SIDEBAR_EXPANDED_WIDTH = 288;
-
 export default function StudioLayout({
   children,
 }: {
@@ -17,7 +14,6 @@ export default function StudioLayout({
 }) {
   const { theme, setTheme } = useTheme();
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
-  const mainMargin = sidebarExpanded ? SIDEBAR_EXPANDED_WIDTH : SIDEBAR_COLLAPSED_WIDTH;
 
   return (
     <div className={`${styles.page} ${styles[theme]}`}>
@@ -29,8 +25,7 @@ export default function StudioLayout({
         onExpandedChange={setSidebarExpanded}
       />
       <div
-        className={styles.mainContainer}
-        style={{ marginLeft: `${mainMargin}px` }}
+        className={`${styles.mainContainer} ml-0 ${sidebarExpanded ? "md:ml-[288px]" : "md:ml-[88px]"}`}
       >
         <main className={styles.content}>{children}</main>
       </div>
