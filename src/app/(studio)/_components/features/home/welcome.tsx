@@ -120,15 +120,28 @@ export function Welcome({
     }
   };
 
+  const scrollToInput = () => document.querySelector(`.${styles.heroChatInputContainer}`)?.scrollIntoView({ behavior: "smooth" });
+
   return (
     <div className={styles.welcome}>
       <div className={styles.welcomeContent}>
-        <h1 className={styles.welcomeTitle}>Solo Studio</h1>
+        <h1 className={styles.welcomeTitle}>
+          <span className={styles.welcomeTitleMain}>Solo</span>{" "}
+          <span className={styles.welcomeTitleHighlight}>Studio</span>
+        </h1>
         <p className={styles.welcomeSubtitle}>
-        YOUR PHYSICAL AI PLAYGROUND AND TUNING PLATFORM
+          Your physical AI playground and tuning platform
         </p>
+        <div className={styles.heroCtaRow}>
+          <button type="button" className={styles.heroCtaPrimary} onClick={() => onNavigateToSection?.("finetune")}>
+            Start Training
+          </button>
+          <button type="button" className={styles.heroCtaSecondary} onClick={scrollToInput}>
+            Explore Playground
+          </button>
+        </div>
       </div>
-      
+
       <div className={styles.heroFeaturesGrid}>
         {features.map((feature) => (
           <div

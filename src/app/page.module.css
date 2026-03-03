@@ -1841,30 +1841,123 @@
   margin: 0 auto 64px;
 }
 
+/* Two-line hero animation: heading then subheading */
+@keyframes welcomeLineIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes welcomeSubtitleIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .welcomeTitle {
   font-family: "Aspekta", sans-serif;
   font-size: 56px;
   font-weight: 700;
   letter-spacing: -2px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
+  line-height: 1.1;
+  opacity: 0;
+  animation: welcomeLineIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.welcomeTitleMain {
+  color: var(--text-primary);
+}
+
+.welcomeTitleHighlight {
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  line-height: 1.1;
 }
 
 .welcomeSubtitle {
   font-size: 18px;
   font-weight: 500;
-  letter-spacing: 0.12em;
-  line-height: 1.7;
-  max-width: 640px;
-  margin: 0 auto;
-  background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 45%, var(--accent-2) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+  max-width: 560px;
+  margin: 0 auto 32px;
+  color: var(--text-secondary);
+  opacity: 0;
+  animation: welcomeSubtitleIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+}
+
+/* Hero CTA buttons */
+@keyframes welcomeCtaIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.heroCtaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  opacity: 0;
+  animation: welcomeCtaIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
+}
+
+.heroCtaPrimary {
+  font-family: "Aspekta", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 12px 24px;
+  border-radius: 10px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px rgba(131, 106, 228, 0.35);
+}
+
+.heroCtaPrimary:hover {
+  background: #9b82e8;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(131, 106, 228, 0.4);
+}
+
+.heroCtaSecondary {
+  font-family: "Aspekta", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 12px 24px;
+  border-radius: 10px;
+  border: 1px solid rgba(131, 106, 228, 0.5);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 0 0 rgba(131, 106, 228, 0);
+}
+
+.heroCtaSecondary:hover {
+  border-color: var(--accent);
+  background: rgba(131, 106, 228, 0.08);
+  box-shadow: 0 0 20px rgba(131, 106, 228, 0.15);
 }
 
 /* Hero Features Grid */
@@ -2823,9 +2916,57 @@
   padding: 24px;
 }
 
-/* Fine-tune: neutral elevated background (no purple tint) for cards and subforms */
-.finetuneSection {
-  --panel-strong: rgba(13, 20, 37, 0.92);
+/* Fine-tune section (dark only): original accents, neutral blue-slate cards */
+.page.dark .finetuneSection {
+  --accent: #7c3aed;
+  --accent-2: #22d3ee;
+  --panel: rgba(15, 22, 38, 0.88);
+  --panel-strong: rgba(15, 22, 38, 0.92);
+  --border: rgba(30, 38, 58, 0.85);
+  --text-primary: #e5e8ff;
+  --text-secondary: #a1accf;
+  --muted: #7182a6;
+  --progress-circle-bg: #0f172a;
+}
+
+.page.dark .finetuneSection .progressCheckpoint {
+  background: linear-gradient(135deg, var(--panel-strong) 0%, rgba(15, 22, 38, 0.98) 100%);
+}
+
+.page.dark .finetuneSection .progressCount {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(34, 211, 238, 0.15));
+  border: 1px solid rgba(124, 58, 237, 0.3);
+}
+
+.page.dark .finetuneSection .progressConnectorComplete {
+  box-shadow: 0 0 8px rgba(124, 58, 237, 0.4);
+}
+
+.page.dark .finetuneSection .progressComplete {
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1), 0 2px 8px rgba(124, 58, 237, 0.2);
+}
+
+.page.dark .finetuneSection .finetuneFormSelect:focus,
+.page.dark .finetuneSection .finetuneFormInput:focus {
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+}
+
+.page.dark .finetuneSection .finetuneHubMessage {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(34, 211, 238, 0.08));
+  border: 1px solid rgba(124, 58, 237, 0.2);
+}
+
+.page.dark .finetuneSection .finetuneHubIcon {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(34, 211, 238, 0.15));
+  border: 1px solid rgba(124, 58, 237, 0.3);
+}
+
+.page.dark .finetuneSection .finetuneStartNewButton {
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+}
+
+.page.dark .finetuneSection .finetuneStartNewButton:hover:not(:disabled) {
+  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.4);
 }
 
 .sectionHeader {
@@ -3305,8 +3446,8 @@
 .finetuneFormSelect:focus,
 .finetuneFormInput:focus {
   outline: none;
-  border-color: var(--text-secondary);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.06);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(131, 106, 228, 0.1);
 }
 
 .finetuneFormSelect:disabled,
@@ -3742,7 +3883,7 @@
 
 /* Progress Checkpoint Component */
 .progressCheckpoint {
-  background: var(--panel-strong);
+  background: linear-gradient(135deg, var(--panel-strong) 0%, rgba(131, 106, 228, 0.05) 100%);
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 24px;
@@ -3763,16 +3904,20 @@
   color: var(--text-primary);
   text-transform: uppercase;
   letter-spacing: 1px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .progressCount {
   font-size: 13px;
-  color: var(--text-secondary);
-  background: var(--muted);
+  color: var(--text-primary);
+  background: linear-gradient(135deg, rgba(131, 106, 228, 0.2), rgba(61, 156, 196, 0.15));
   padding: 6px 14px;
   border-radius: 20px;
   font-weight: 700;
-  border: 1px solid var(--border);
+  border: 1px solid rgba(131, 106, 228, 0.3);
 }
 
 .progressSteps {
@@ -3828,8 +3973,8 @@
 }
 
 .progressConnectorComplete {
-  background: var(--border);
-  opacity: 0.9;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 8px rgba(131, 106, 228, 0.4);
 }
 
 .progressCircle {
@@ -3855,16 +4000,16 @@
 }
 
 .progressComplete {
-  background: rgba(103, 205, 128, 0.2);
-  border-color: var(--success);
-  color: var(--text-primary);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-color: var(--accent);
+  color: white;
+  box-shadow: 0 0 0 3px rgba(131, 106, 228, 0.1), 0 2px 8px rgba(131, 106, 228, 0.2);
 }
 
 .progressCheckmarkIcon {
   width: 16px;
   height: 16px;
-  stroke: var(--success);
+  stroke: white;
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -3941,7 +4086,7 @@
   transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 2;
   pointer-events: none;
-  color: var(--text-secondary);
+  color: var(--accent);
 }
 
 .progressRobotIcon {
@@ -4444,6 +4589,17 @@
     font-size: 16px;
     line-height: 1.5;
     padding: 0 8px;
+    margin-bottom: 24px;
+  }
+
+  .heroCtaRow {
+    gap: 10px;
+  }
+
+  .heroCtaPrimary,
+  .heroCtaSecondary {
+    font-size: 14px;
+    padding: 10px 18px;
   }
 
   .heroFeaturesGrid {
@@ -4605,5 +4761,12 @@
 
   .welcomeSubtitle {
     font-size: 14px;
+    margin-bottom: 20px;
+  }
+
+  .heroCtaPrimary,
+  .heroCtaSecondary {
+    font-size: 13px;
+    padding: 9px 16px;
   }
 }
