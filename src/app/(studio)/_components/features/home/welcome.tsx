@@ -12,11 +12,11 @@ import { TextRotate } from "@/studio/_components/common/text-rotate";
 import Floating, { FloatingElement } from "@/studio/_components/common/parallax-floating";
 
 const HERO_CARDS = [
-  { url: "https://images.unsplash.com/photo-1727341554370-80e0fe9ad082?q=80&w=600&auto=format&fit=crop", title: "Creative", depth: 0.5, pos: "top-[15%] left-[2%] md:top-[25%] md:left-[5%]", imgClass: "w-16 h-12 sm:w-24 sm:h-16 md:w-28 md:h-20 lg:w-32 lg:h-24 -rotate-[3deg]", delay: 0.5 },
-  { url: "https://images.unsplash.com/photo-1640680608781-2e4199dd1579?q=80&w=600&auto=format&fit=crop", title: "Neon", depth: 1, pos: "top-[0%] left-[8%] md:top-[6%] md:left-[11%]", imgClass: "w-40 h-28 sm:w-48 sm:h-36 md:w-56 md:h-44 lg:w-60 lg:h-48 -rotate-12", delay: 0.7 },
-  { url: "https://images.unsplash.com/photo-1726083085160-feeb4e1e5b00?q=80&w=600&auto=format&fit=crop", title: "Crowd", depth: 4, pos: "top-[90%] left-[6%] md:top-[80%] md:left-[8%]", imgClass: "w-40 h-40 sm:w-48 sm:h-48 md:w-60 md:h-60 lg:w-64 lg:h-64 -rotate-[4deg]", delay: 0.9 },
-  { url: "https://images.unsplash.com/photo-1562016600-ece13e8ba570?q=80&w=600&auto=format&fit=crop", title: "Water", depth: 2, pos: "top-[0%] left-[87%] md:top-[2%] md:left-[83%]", imgClass: "w-40 h-36 sm:w-48 sm:h-44 md:w-60 md:h-52 lg:w-64 lg:h-56 rotate-[6deg]", delay: 1.1 },
-  { url: "https://images.unsplash.com/photo-1624344965199-ed40391d20f2?q=80&w=600&auto=format&fit=crop", title: "Sky", depth: 1, pos: "top-[78%] left-[83%] md:top-[68%] md:left-[83%]", imgClass: "w-44 h-44 sm:w-64 sm:h-64 md:w-72 md:h-72 lg:w-80 lg:h-80 rotate-[19deg]", delay: 1.3 },
+  { url: "https://images.unsplash.com/photo-1734597949889-f8e2ec87c8ea?q=80&w=3432&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", title: "Creative", depth: 0.5, pos: "top-[15%] left-[2%] md:top-[25%] md:left-[5%]", imgClass: "w-16 h-12 sm:w-24 sm:h-16 md:w-28 md:h-20 lg:w-32 lg:h-24 -rotate-[3deg]", delay: 0.5 },
+  { url: "https://plus.unsplash.com/premium_photo-1682824037662-441941b8e4e1?q=80&w=3687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", title: "Neon", depth: 1, pos: "top-[0%] left-[8%] md:top-[6%] md:left-[11%]", imgClass: "w-40 h-28 sm:w-48 sm:h-36 md:w-56 md:h-44 lg:w-60 lg:h-48 -rotate-12", delay: 0.7 },
+  { url: "https://images.unsplash.com/photo-1639046380152-8603868f2e6a?q=80&w=3540&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", title: "Crowd", depth: 4, pos: "top-[90%] left-[6%] md:top-[80%] md:left-[8%]", imgClass: "w-40 h-40 sm:w-48 sm:h-48 md:w-60 md:h-60 lg:w-64 lg:h-64 -rotate-[4deg]", delay: 0.9 },
+  { url: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?q=80&w=3540&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", title: "Water", depth: 2, pos: "top-[0%] left-[87%] md:top-[2%] md:left-[83%]", imgClass: "w-40 h-36 sm:w-48 sm:h-44 md:w-60 md:h-52 lg:w-64 lg:h-56 rotate-[6deg]", delay: 1.1 },
+  { url: "https://plus.unsplash.com/premium_photo-1682124651258-410b25fa9dc0?q=80&w=3421&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", title: "Sky", depth: 1, pos: "top-[78%] left-[83%] md:top-[68%] md:left-[83%]", imgClass: "w-44 h-44 sm:w-64 sm:h-64 md:w-72 md:h-72 lg:w-80 lg:h-80 rotate-[19deg]", delay: 1.3 },
 ];
 
 const GRADIENT_STYLE = (varName: string) => ({
@@ -109,26 +109,28 @@ export function Welcome({
           <span className="text-xs font-medium tracking-wide text-white">Introducing Solo Studio</span>
         </div>
         <motion.h1
-          className="font-[family-name:var(--font-aspekta)] text-3xl sm:text-4xl md:text-[56px] font-bold tracking-[-2px] mb-4 leading-[1.2] flex flex-nowrap justify-center items-baseline gap-x-2 gap-y-1 py-4 px-3 overflow-visible"
+          className="font-[family-name:var(--font-aspekta)] w-full text-center font-bold tracking-[-2px] mb-4 leading-[1.2] flex flex-nowrap justify-center items-baseline py-4 overflow-visible px-2 sm:px-4 md:px-6 text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-[56px]"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...FADE_IN.transition, delay: 0.3 }}
         >
-          <span className="inline-flex items-baseline flex-nowrap justify-center gap-x-2 min-w-0 w-full max-w-[800px] py-1 px-1">
-            <span style={GRADIENT_STYLE("--welcome-title-gradient")} className="py-1.5 px-1 overflow-visible flex-shrink-0 whitespace-nowrap">Solo Studio</span>
-            <span className="text-gray-600 dark:text-gray-400 font-normal text-2xl sm:text-3xl md:text-5xl flex-shrink-0 py-1 px-0.5 whitespace-nowrap">– make AI </span>
-            <LayoutGroup>
-              <span className="inline-flex overflow-hidden justify-start text-left flex-shrink-0 min-w-[9ch] py-1.5 px-1 whitespace-nowrap">
-                <TextRotate
-                  texts={["physical", "trainable", "fast", "yours", "powerful", "tuned", "real"]}
-                  mainClassName="overflow-hidden text-violet-500 dark:text-violet-400 py-1 pb-1.5 md:pb-2 rounded-xl px-0.5"
-                  staggerDuration={0.03}
-                  staggerFrom="last"
-                  rotationInterval={2800}
-                  transition={{ type: "spring", damping: 30, stiffness: 400 }}
-                />
-              </span>
-            </LayoutGroup>
+          <span className="inline-flex items-baseline flex-nowrap justify-center gap-x-2 w-full max-w-[90vw] sm:max-w-[85vw] md:max-w-[800px] py-1 px-0 ml-8 sm:ml-10 md:ml-14 lg:ml-18 xl:ml-20">
+            <span style={GRADIENT_STYLE("--welcome-title-gradient")} className="py-1.5 px-0.5 sm:px-1 overflow-visible flex-shrink-0 whitespace-nowrap">Solo Studio</span>
+            <span className="inline-flex items-baseline flex-nowrap gap-x-0 flex-shrink-0">
+              <span className="text-gray-600 dark:text-gray-400 font-normal py-1 px-0 whitespace-nowrap text-[0.9em] sm:text-[0.95em]">– make AI </span>
+              <LayoutGroup>
+                <span className="inline-flex overflow-hidden justify-start text-left flex-shrink-0 min-w-[7ch] sm:min-w-[8ch] md:min-w-[9ch] py-1.5 pl-1.5 pr-0.5 sm:pr-1 whitespace-nowrap">
+                  <TextRotate
+                    texts={["physical", "trainable", "personal", "scalable", "powerful", "flexible"]}
+                    mainClassName="overflow-hidden text-violet-500 dark:text-violet-400 py-1 pb-1.5 md:pb-2 rounded-xl pl-1 pr-0.5"
+                    staggerDuration={0.03}
+                    staggerFrom="last"
+                    rotationInterval={2800}
+                    transition={{ type: "spring", damping: 30, stiffness: 400 }}
+                  />
+                </span>
+              </LayoutGroup>
+            </span>
           </span>
         </motion.h1>
         <motion.p
