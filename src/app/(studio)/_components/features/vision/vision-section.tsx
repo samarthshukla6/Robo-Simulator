@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { ChatFeed } from "../chat/chat-feed";
 import { ChatMessage } from "../chat/types";
+import { useFocusWhen } from "@/hooks/use-focus-when";
 import { ModelSelector } from "@/studio/_components/common/model-selector";
 import { PlusIcon, StopIcon, LoadingIcon, SendIcon, CloseIcon } from "@/studio/_components/common/icons";
 import styles from "@/app/page.module.css";
@@ -51,6 +52,7 @@ export function VisionSection({
   modelProgress,
 }: VisionSectionProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useFocusWhen(!pending);
 
   const handleEnterSend = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -135,8 +137,9 @@ export function VisionSection({
 
       <div className="sticky bottom-0 left-0 right-0 py-2 pb-3 flex-shrink-0 z-10">
         <div className="max-w-[1200px] mx-auto w-full">
-          <div className="relative rounded-2xl border border-gray-200/80 dark:border-gray-600/60 overflow-hidden transition-all focus-within:border-violet-500 dark:focus-within:border-violet-400 focus-within:shadow-lg focus-within:shadow-violet-500/10 dark:focus-within:shadow-violet-400/10 bg-gradient-to-br from-slate-50 via-white to-slate-50/80 dark:from-gray-800 dark:via-gray-800/95 dark:to-gray-900 shadow-lg shadow-gray-300/40 dark:shadow-black/40 backdrop-blur-sm">
+          <div className="relative rounded-2xl border border-gray-200/80 dark:border-gray-600/60 overflow-hidden transition-all bg-gradient-to-br from-slate-50 via-white to-slate-50/80 dark:from-gray-800 dark:via-gray-800/95 dark:to-gray-900 shadow-lg shadow-gray-300/40 dark:shadow-black/40 backdrop-blur-sm">
             <textarea
+              ref={inputRef}
               className="w-full min-h-[60px] max-h-[300px] py-[18px] px-6 pt-5 border-none bg-transparent text-gray-900 dark:text-gray-100 text-[15px] resize-none relative z-[2] overflow-y-auto focus:outline-none font-[family-name:var(--font-aspekta)]"
               value={input}
               onChange={(e) => onInputChange(e.target.value)}
