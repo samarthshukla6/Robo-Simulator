@@ -4,7 +4,6 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { MODEL_PRESETS } from "@/lib/ai/models";
 import type { ModelPreset } from "@/lib/ai/models";
-import styles from "@/app/page.module.css";
 
 interface ModelSelectorProps {
   modelId: string;
@@ -49,7 +48,6 @@ export function ModelSelector({ modelId, onModelChange, activeSection, disabled 
 
   const currentPreset = availablePresets.find((p) => p.id === modelId) || availablePresets[0];
 
-  // Update position on scroll and resize when dropdown is open
   useEffect(() => {
     if (isOpen && buttonRef.current && dropdownPosition) {
       const updatePosition = () => {
@@ -62,11 +60,8 @@ export function ModelSelector({ modelId, onModelChange, activeSection, disabled 
           });
         }
       };
-
-      // Update on scroll and resize
       window.addEventListener("scroll", updatePosition, true);
       window.addEventListener("resize", updatePosition);
-
       return () => {
         window.removeEventListener("scroll", updatePosition, true);
         window.removeEventListener("resize", updatePosition);
@@ -86,49 +81,43 @@ export function ModelSelector({ modelId, onModelChange, activeSection, disabled 
         setIsOpen(false);
       }
     }
-
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
+    if (isOpen) document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen]);
 
   const dropdownContent = isOpen && dropdownPosition ? (
     <div
       ref={dropdownRef}
-      className={styles.modelSelectorDropdown}
+      className="fixed left-auto bottom-auto z-[10000] min-w-[260px] max-w-[320px] max-h-[320px] overflow-y-auto rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 shadow-xl shadow-gray-300/50 dark:shadow-black/50 font-[family-name:var(--font-aspekta)]"
       style={{
-        position: "fixed",
         top: `${dropdownPosition.top}px`,
         right: `${dropdownPosition.right}px`,
-        bottom: "auto",
-        left: "auto",
         width: `${Math.max(dropdownPosition.width, 260)}px`,
-        maxWidth: "320px",
         transform: "translateY(calc(-100% - 8px))",
         marginBottom: "8px",
       }}
     >
       {groupedPresets.map(({ label: groupLabel, models }) => (
-        <div key={groupLabel} className={styles.modelSelectorGroup}>
-          <div className={styles.modelSelectorGroupLabel}>{groupLabel}</div>
+        <div key={groupLabel} className="py-1.5 first:pt-2">
+          <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+            {groupLabel}
+          </div>
           {models.map((preset) => (
             <button
               key={preset.id}
               type="button"
-              className={`${styles.modelSelectorOption} ${
-                modelId === preset.id ? styles.modelSelectorOptionActive : ""
+              className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm font-medium transition-colors ${
+                modelId === preset.id
+                  ? "bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400 font-semibold"
+                  : "text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800"
               }`}
               onClick={() => {
                 onModelChange(preset.id);
                 setIsOpen(false);
               }}
             >
-              <span className={styles.modelSelectorOptionLabel}>{preset.label}</span>
-              {preset.id.includes("general") && <span className={styles.modelSelectorStar}>⭐</span>}
+              <span className="min-w-0 flex-1 truncate">{preset.label}</span>
+              {preset.id.includes("general") && <span className="ml-2 text-xs">⭐</span>}
             </button>
           ))}
         </div>
@@ -140,7 +129,6 @@ export function ModelSelector({ modelId, onModelChange, activeSection, disabled 
     if (!disabled) {
       const newIsOpen = !isOpen;
       if (newIsOpen && buttonRef.current) {
-        // Calculate position immediately when opening
         const rect = buttonRef.current.getBoundingClientRect();
         setDropdownPosition({
           top: rect.top,
@@ -155,24 +143,30 @@ export function ModelSelector({ modelId, onModelChange, activeSection, disabled 
   };
 
   return (
-    <div className={styles.modelSelector}>
+    <div className="relative inline-flex max-w-full">
       <button
         ref={buttonRef}
         type="button"
-        className={`${styles.modelSelectorButton} ${isOpen ? styles.modelSelectorButtonOpen : ""}`}
+        className={`inline-flex h-6 max-w-full items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+          disabled
+            ? "cursor-not-allowed opacity-50"
+            : "cursor-pointer border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800/80 text-gray-700 dark:text-gray-200 hover:border-violet-400 dark:hover:border-violet-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+        } ${isOpen ? "border-violet-500 dark:border-violet-400 bg-violet-50/80 dark:bg-violet-900/20" : ""}`}
         onClick={handleToggle}
         disabled={disabled}
         title="Select model"
       >
-        <span className={styles.modelSelectorLabel}>{currentPreset?.label || "Select model"}</span>
+        <span className="min-w-0 max-w-[140px] truncate">
+          {currentPreset?.label || "Select model"}
+        </span>
         <svg
-          width="12"
-          height="12"
+          width="8"
+          height="8"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
-          className={`${styles.modelSelectorArrow} ${isOpen ? styles.modelSelectorArrowOpen : ""}`}
+          className={`flex-shrink-0 opacity-60 transition-transform ${isOpen ? "rotate-180" : ""}`}
         >
           <polyline points="6 9 12 15 18 9" />
         </svg>
@@ -181,4 +175,3 @@ export function ModelSelector({ modelId, onModelChange, activeSection, disabled 
     </div>
   );
 }
-

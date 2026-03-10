@@ -1,6 +1,6 @@
 "use client";
 
-import { SectionToggle } from "@/studio/_components/common/section-toggle";
+import { useFocusWhen } from "@/hooks/use-focus-when";
 import { Loader3D } from "@/studio/_components/common/loader-3d";
 import { SendIcon, LoadingIcon, CloseIcon } from "@/studio/_components/common/icons";
 import styles from "@/app/page.module.css";
@@ -50,6 +50,10 @@ export function EmbeddingsSection({
   activeSection,
   onSectionChange,
 }: EmbeddingsSectionProps) {
+  const compareInputRef = useFocusWhen(embedMode === "compare" && !embedLoading);
+  const searchInputRef = useFocusWhen(embedMode === "search" && !embedLoading);
+  const visualizeInputRef = useFocusWhen(embedMode === "visualize" && !embedLoading);
+
   return (
     <div className={styles.embeddingsSection}>
       <div className={styles.sectionHeader}>
@@ -87,15 +91,16 @@ export function EmbeddingsSection({
             Enter multiple texts (one per line) to generate embeddings and compare their similarity. 
             Similarity scores range from -1 (opposite) to 1 (identical).
           </p>
-          <div className={styles.chatInputContainer}>
-            <div className={styles.chatInputWrapper}>
-              <div className={styles.chatInputInner}>
+          <div className="py-5">
+            <div className="max-w-[1200px] mx-auto w-full">
+              <div className="relative rounded-2xl border border-gray-200/80 dark:border-gray-600/60 overflow-hidden transition-all bg-gradient-to-br from-slate-50 via-white to-slate-50/80 dark:from-gray-800 dark:via-gray-800/95 dark:to-gray-900 shadow-lg shadow-gray-300/40 dark:shadow-black/40 backdrop-blur-sm">
                 <textarea
-                  className={styles.chatInput}
+                  ref={compareInputRef}
+                  className="w-full min-h-[60px] max-h-[300px] py-[18px] px-6 pt-5 border-none bg-transparent text-gray-900 dark:text-gray-100 text-[15px] resize-none relative z-[2] overflow-y-auto focus:outline-none font-[family-name:var(--font-aspekta)]"
                   value={embedText}
                   onChange={(e) => onEmbedTextChange(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey && !isFeatureDisabled && !embedLoading) {
+                    if (e.key === "Enter" && !e.shiftKey && !isFeatureDisabled && !embedLoading) {
                       e.preventDefault();
                       onRunEmbeddings();
                     }
@@ -103,16 +108,15 @@ export function EmbeddingsSection({
                   disabled={isFeatureDisabled}
                   placeholder={isFeatureDisabled ? "Please login to continue..." : "Enter multiple texts (one per line) or press Enter to execute"}
                   rows={5}
+                  autoFocus
                 />
-                <div className={styles.chatInputBottomBar}>
-                  <div className={styles.chatInputLeftActions}>
-                    <SectionToggle activeSection={activeSection} onSectionChange={onSectionChange} />
-                  </div>
-                  <div className={styles.chatInputRightActions}>
-                    <button 
-                      type="button" 
-                      className={styles.chatSendButton} 
-                      onClick={onRunEmbeddings} 
+                <div className="flex items-center justify-between py-2 px-3">
+                  <div className="flex items-center gap-1.5" />
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      className="w-8 h-8 rounded-lg border-none bg-violet-600 text-white flex items-center justify-center flex-shrink-0 hover:bg-cyan-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      onClick={onRunEmbeddings}
                       disabled={isFeatureDisabled || embedLoading}
                       title="Compare embeddings"
                     >
@@ -204,26 +208,25 @@ export function EmbeddingsSection({
             <p className={styles.panelHelper}>
               Add texts to your searchable library. Each line will be stored with its embedding.
             </p>
-            <div className={styles.chatInputContainer}>
-              <div className={styles.chatInputWrapper}>
-                <div className={styles.chatInputInner}>
+            <div className="py-5">
+              <div className="max-w-[1200px] mx-auto w-full">
+                <div className="relative rounded-2xl border border-gray-200/80 dark:border-gray-600/60 overflow-hidden transition-all bg-gradient-to-br from-slate-50 via-white to-slate-50/80 dark:from-gray-800 dark:via-gray-800/95 dark:to-gray-900 shadow-lg shadow-gray-300/40 dark:shadow-black/40 backdrop-blur-sm">
                   <textarea
-                    className={styles.chatInput}
+                    className="w-full min-h-[60px] max-h-[300px] py-[18px] px-6 pt-5 border-none bg-transparent text-gray-900 dark:text-gray-100 text-[15px] resize-none relative z-[2] overflow-y-auto focus:outline-none font-[family-name:var(--font-aspekta)]"
                     value={embedText}
                     onChange={(e) => onEmbedTextChange(e.target.value)}
                     disabled={isFeatureDisabled}
                     placeholder="Python tutorial\nJavaScript guide\nReact documentation"
                     rows={3}
                   />
-                  <div className={styles.chatInputBottomBar}>
-                    <div className={styles.chatInputLeftActions}>
-                    </div>
-                    <div className={styles.chatInputRightActions}>
+                  <div className="flex items-center justify-between py-2 px-3">
+                    <div className="flex items-center gap-1.5" />
+                    <div className="flex items-center gap-1.5">
                       <span className={styles.badge} style={{ fontSize: '11px', padding: '4px 8px' }}>{storedTexts.length} items</span>
-                      <button 
-                        type="button" 
-                        className={styles.chatSendButton} 
-                        onClick={onAddToLibrary} 
+                      <button
+                        type="button"
+                        className="w-8 h-8 rounded-lg border-none bg-violet-600 text-white flex items-center justify-center flex-shrink-0 hover:bg-cyan-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        onClick={onAddToLibrary}
                         disabled={isFeatureDisabled || embedLoading}
                         title="Add to Library"
                       >
@@ -251,26 +254,27 @@ export function EmbeddingsSection({
             <p className={styles.panelHelper}>
               Enter a query to find the most similar texts in your library.
             </p>
-            <div className={styles.chatInputContainer}>
-              <div className={styles.chatInputWrapper}>
-                <div className={styles.chatInputInner}>
+            <div className="py-5">
+              <div className="max-w-[1200px] mx-auto w-full">
+                <div className="relative rounded-2xl border border-gray-200/80 dark:border-gray-600/60 overflow-hidden transition-all bg-gradient-to-br from-slate-50 via-white to-slate-50/80 dark:from-gray-800 dark:via-gray-800/95 dark:to-gray-900 shadow-lg shadow-gray-300/40 dark:shadow-black/40 backdrop-blur-sm">
                   <textarea
-                    className={styles.chatInput}
+                    ref={searchInputRef}
+                    className="w-full min-h-[60px] max-h-[300px] py-[18px] px-6 pt-5 border-none bg-transparent text-gray-900 dark:text-gray-100 text-[15px] resize-none relative z-[2] overflow-y-auto focus:outline-none font-[family-name:var(--font-aspekta)]"
                     value={searchQuery}
                     onChange={(e) => onSearchQueryChange(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && onRunSearch()}
+                    onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && onRunSearch()}
                     disabled={isFeatureDisabled || storedTexts.length === 0}
                     placeholder={storedTexts.length === 0 ? "Add texts to library first..." : "learn programming"}
                     rows={1}
+                    autoFocus
                   />
-                  <div className={styles.chatInputBottomBar}>
-                    <div className={styles.chatInputLeftActions}>
-                    </div>
-                    <div className={styles.chatInputRightActions}>
-                      <button 
-                        type="button" 
-                        className={styles.chatSendButton} 
-                        onClick={onRunSearch} 
+                  <div className="flex items-center justify-between py-2 px-3">
+                    <div className="flex items-center gap-1.5" />
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        className="w-8 h-8 rounded-lg border-none bg-violet-600 text-white flex items-center justify-center flex-shrink-0 hover:bg-cyan-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        onClick={onRunSearch}
                         disabled={isFeatureDisabled || storedTexts.length === 0 || embedLoading}
                         title="Search"
                       >
@@ -345,25 +349,26 @@ export function EmbeddingsSection({
           <p className={styles.panelHelper}>
             Enter multiple texts to visualize their embeddings and similarity relationships.
           </p>
-          <div className={styles.chatInputContainer}>
-            <div className={styles.chatInputWrapper}>
-              <div className={styles.chatInputInner}>
+          <div className="py-5">
+            <div className="max-w-[1200px] mx-auto w-full">
+              <div className="relative rounded-2xl border border-gray-200/80 dark:border-gray-600/60 overflow-hidden transition-all bg-gradient-to-br from-slate-50 via-white to-slate-50/80 dark:from-gray-800 dark:via-gray-800/95 dark:to-gray-900 shadow-lg shadow-gray-300/40 dark:shadow-black/40 backdrop-blur-sm">
                 <textarea
-                  className={styles.chatInput}
+                  ref={visualizeInputRef}
+                  className="w-full min-h-[60px] max-h-[300px] py-[18px] px-6 pt-5 border-none bg-transparent text-gray-900 dark:text-gray-100 text-[15px] resize-none relative z-[2] overflow-y-auto focus:outline-none font-[family-name:var(--font-aspekta)]"
                   value={embedText}
                   onChange={(e) => onEmbedTextChange(e.target.value)}
                   disabled={isFeatureDisabled}
                   placeholder="Machine learning\nArtificial intelligence\nDeep learning\nNeural networks"
                   rows={4}
+                  autoFocus
                 />
-                <div className={styles.chatInputBottomBar}>
-                  <div className={styles.chatInputLeftActions}>
-                  </div>
-                  <div className={styles.chatInputRightActions}>
+                <div className="flex items-center justify-between py-2 px-3">
+                  <div className="flex items-center gap-1.5" />
+                  <div className="flex items-center gap-1.5">
                     {allEmbeddings.length > 0 && (
-                      <button 
-                        type="button" 
-                        className={styles.chatStopButton} 
+                      <button
+                        type="button"
+                        className="w-8 h-8 rounded-lg border border-gray-200 dark:border-gray-600 bg-transparent text-gray-500 dark:text-gray-400 flex items-center justify-center flex-shrink-0 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                         onClick={onExportEmbeddings}
                         title="Export JSON"
                       >
@@ -374,10 +379,10 @@ export function EmbeddingsSection({
                         </svg>
                       </button>
                     )}
-                    <button 
-                      type="button" 
-                      className={styles.chatSendButton} 
-                      onClick={onRunEmbeddings} 
+                    <button
+                      type="button"
+                      className="w-8 h-8 rounded-lg border-none bg-violet-600 text-white flex items-center justify-center flex-shrink-0 hover:bg-cyan-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      onClick={onRunEmbeddings}
                       disabled={isFeatureDisabled || embedLoading}
                       title="Visualize"
                     >

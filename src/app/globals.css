@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -51,4 +55,20 @@ a {
   html {
     color-scheme: dark;
   }
+}
+
+/* Welcome hero gradients – driven by data-theme so they stay in sync on theme toggle */
+:root {
+  --welcome-title-gradient: linear-gradient(135deg, rgb(107, 33, 168), rgb(8, 145, 178));
+  --welcome-subtitle-gradient: linear-gradient(135deg, rgb(15, 23, 42) 0px, rgb(66, 83, 107) 45%, rgb(8, 145, 178) 100%);
+}
+
+[data-theme="light"] {
+  --welcome-title-gradient: linear-gradient(135deg, rgb(107, 33, 168), rgb(8, 145, 178));
+  --welcome-subtitle-gradient: linear-gradient(135deg, rgb(15, 23, 42) 0px, rgb(66, 83, 107) 45%, rgb(8, 145, 178) 100%);
+}
+
+[data-theme="dark"] {
+  --welcome-title-gradient: linear-gradient(135deg, rgb(124, 58, 237), rgb(34, 211, 238));
+  --welcome-subtitle-gradient: linear-gradient(135deg, rgb(229, 232, 255) 0px, rgb(161, 172, 207) 45%, rgb(34, 211, 238) 100%);
 }

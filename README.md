@@ -464,4 +464,4 @@ For issues, questions, or contributions, please open an issue on the repository.
 
 ---
 
-**Built with ❤️ for the local-first AI community..**
+**Built with ❤️ for the local-first AI community...**
