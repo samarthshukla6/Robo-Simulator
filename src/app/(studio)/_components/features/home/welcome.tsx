@@ -1,7 +1,6 @@
 "use client";
 
 import { memo, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { LayoutGroup, motion } from "motion/react";
 import { useProfile } from "@/hooks/useProfile";
 import { useFocusWhen } from "@/hooks/use-focus-when";
@@ -75,7 +74,6 @@ export function Welcome({
   activeSection,
   onStop,
 }: WelcomeProps) {
-  const router = useRouter();
   const sidebar = useSidebar();
   const { profile, fetchProfile } = useProfile();
   const { user } = useUser();
@@ -150,15 +148,16 @@ export function Welcome({
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...FADE_IN.transition, delay: 0.6 }}
         >
-          <motion.button
-            type="button"
-            onClick={() => router.push("/finetune")}
-            className="rounded-xl bg-gradient-to-r from-violet-600 to-violet-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 hover:from-violet-500 hover:to-violet-400 dark:from-violet-600 dark:to-violet-500 dark:hover:from-violet-500 dark:hover:to-violet-400 transition-all duration-200"
+          <motion.a
+            href="https://hub.getsolo.tech/finetune"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-xl bg-gradient-to-r from-violet-600 to-violet-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 hover:from-violet-500 hover:to-violet-400 dark:from-violet-600 dark:to-violet-500 dark:hover:from-violet-500 dark:hover:to-violet-400 transition-all duration-200 inline-block"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.98 }}
           >
             Start Training
-          </motion.button>
+          </motion.a>
           <motion.button
             type="button"
             onClick={() => sidebar?.expandSidebar()}

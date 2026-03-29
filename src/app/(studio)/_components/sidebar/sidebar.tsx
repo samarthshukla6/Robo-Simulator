@@ -9,14 +9,15 @@ import { useProfile } from "@/hooks/useProfile";
 import { removeSigningUpFlag } from "@/lib/utils/storage";
 import { ThemeToggle } from "@/studio/_components/common/theme-toggle";
 import { ProfileModal } from "@/studio/_components/profile/profile-modal";
-import { ChatIcon, VisionIcon, StructuredIcon, EmbeddingsIcon, FinetuneIcon } from "@/studio/_components/common/icons";
+import { ChatIcon, VisionIcon, StructuredIcon, EmbeddingsIcon } from "@/studio/_components/common/icons";
 
 const APP_SECTIONS = [
   { id: "home", label: "Chat (text)", path: "/", Icon: ChatIcon },
   { id: "vision", label: "Vision", path: "/vision", Icon: VisionIcon },
   { id: "structured", label: "Structured JSON", path: "/structured", Icon: StructuredIcon },
   { id: "embeddings", label: "Embeddings", path: "/embeddings", Icon: EmbeddingsIcon },
-  { id: "finetune", label: "Fine-tune", path: "/finetune", Icon: FinetuneIcon },
+  // Fine-tune: not shown in nav; use Solo Hub (see home "Start Training"). In-app /finetune page retained in codebase.
+  // { id: "finetune", label: "Fine-tune", path: "/finetune", Icon: FinetuneIcon },
 ] as const;
 
 const EXPLORE_LINKS = [
@@ -99,7 +100,9 @@ export function Sidebar({ theme, onThemeChange, expanded: controlledExpanded, on
 
   const nav = (
     <nav className="flex flex-col gap-0.5 flex-1 min-h-0 relative">
-      <div className="absolute left-1 right-1 h-12 rounded-xl bg-gradient-to-b from-violet-400 to-purple-500 dark:from-violet-500 dark:to-purple-600 opacity-25 blur-xl pointer-events-none -z-10 transition-[top] duration-200" style={{ top: `${activeIndex * 48}px` }} />
+      {activeIndex >= 0 ? (
+        <div className="absolute left-1 right-1 h-12 rounded-xl bg-gradient-to-b from-violet-400 to-purple-500 dark:from-violet-500 dark:to-purple-600 opacity-25 blur-xl pointer-events-none -z-10 transition-[top] duration-200" style={{ top: `${activeIndex * 48}px` }} />
+      ) : null}
       {APP_SECTIONS.map(({ id, label, path, Icon }) => {
         const isActive = activeSection === id;
         return (
