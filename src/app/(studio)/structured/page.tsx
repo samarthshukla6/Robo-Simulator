@@ -6,6 +6,7 @@ import { StructuredSection } from "@/studio/_components/features/structured/stru
 import { ErrorBoundary } from "@/studio/_components/common/error-boundary";
 import { useStructuredSection } from "@/hooks/useStructuredSection";
 import { getPageTitle } from "@/lib/page-titles";
+import { pushStudioSection } from "@/lib/studio-nav";
 
 export default function StructuredPage() {
   const pathname = usePathname();
@@ -17,7 +18,7 @@ export default function StructuredPage() {
   }, [pathname]);
 
   const onSectionChange = (section: string) => {
-    router.push(section === "home" ? "/" : `/${section}`);
+    pushStudioSection(router, section);
   };
 
   return (

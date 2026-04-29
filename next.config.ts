@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  transpilePackages: ["three", "@react-three/fiber", "@react-three/drei"],
+  experimental: {
+    optimizePackageImports: ["three", "lucide-react"],
+  },
   images: {
     remotePatterns: [
       {
@@ -76,9 +80,17 @@ const nextConfig: NextConfig = {
   
   // Security headers
   async headers() {
+    const coopCoep = [
+      { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+      { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
+    ] as const;
     return [
       {
-        source: '/:path*',
+        source: "/",
+        headers: [...coopCoep],
+      },
+      {
+        source: "/:path*",
         headers: [
           {
             key: 'X-DNS-Prefetch-Control',

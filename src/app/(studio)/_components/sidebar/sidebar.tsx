@@ -9,10 +9,11 @@ import { useProfile } from "@/hooks/useProfile";
 import { removeSigningUpFlag } from "@/lib/utils/storage";
 import { ThemeToggle } from "@/studio/_components/common/theme-toggle";
 import { ProfileModal } from "@/studio/_components/profile/profile-modal";
-import { ChatIcon, VisionIcon, StructuredIcon, EmbeddingsIcon } from "@/studio/_components/common/icons";
+import { SoloSimIcon, ChatIcon, VisionIcon, StructuredIcon, EmbeddingsIcon } from "@/studio/_components/common/icons";
 
 const APP_SECTIONS = [
-  { id: "home", label: "Chat (text)", path: "/", Icon: ChatIcon },
+  { id: "sim", label: "Solo Sim", path: "/", Icon: SoloSimIcon },
+  { id: "chat", label: "Chat (text)", path: "/chat", Icon: ChatIcon },
   { id: "vision", label: "Vision", path: "/vision", Icon: VisionIcon },
   { id: "structured", label: "Structured JSON", path: "/structured", Icon: StructuredIcon },
   { id: "embeddings", label: "Embeddings", path: "/embeddings", Icon: EmbeddingsIcon },
@@ -48,7 +49,8 @@ const btn = "w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 d
 
 export function Sidebar({ theme, onThemeChange, expanded: controlledExpanded, onExpandedChange }: SidebarProps) {
   const pathname = usePathname();
-  const activeSection = pathname === "/" ? "home" : pathname.slice(1).split("/")[0] || "home";
+  const activeSection =
+    pathname === "/" ? "sim" : pathname === "/chat" ? "chat" : pathname.slice(1).split("/")[0] || "sim";
   const [internalExpanded, setInternalExpanded] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -87,8 +89,8 @@ export function Sidebar({ theme, onThemeChange, expanded: controlledExpanded, on
     <div className="hidden md:flex items-center justify-center flex-shrink-0 mb-3 min-h-9">
       {expanded ? (
         <>
-          <Link href="/" className="flex-1 flex justify-center min-w-0" onClick={() => setExpanded(false)}>
-            <Image src={theme === "light" ? "/header_logo_light.png" : "/header_logo.png"} alt="Solo Studio" width={120} height={28} className="h-7 w-auto object-contain" />
+          <Link href="/" prefetch={true} className="flex-1 flex justify-center min-w-0" onClick={() => setExpanded(false)}>
+            <Image src={theme === "light" ? "/header_logo_light.png" : "/header_logo.png"} alt="Solo App" width={120} height={28} className="h-7 w-auto object-contain" />
           </Link>
           <button type="button" onClick={() => setExpanded(false)} className={`flex-shrink-0 ${btn}`} aria-label="Collapse">&lt;&lt;</button>
         </>
@@ -107,7 +109,7 @@ export function Sidebar({ theme, onThemeChange, expanded: controlledExpanded, on
         const isActive = activeSection === id;
         return (
           <div key={id} className="relative group/item isolate">
-            <Link href={path} onClick={closeMobile} className={`flex items-center gap-3 w-full h-12 py-0 px-2 rounded-xl transition-colors ${isActive ? "text-violet-600 dark:text-violet-400 bg-white/25 dark:bg-black/25" : "text-gray-600 dark:text-gray-300 hover:bg-white/15 dark:hover:bg-black/15"}`}>
+            <Link href={path} prefetch={true} onClick={closeMobile} className={`flex items-center gap-3 w-full h-12 py-0 px-2 rounded-xl transition-colors ${isActive ? "text-violet-600 dark:text-violet-400 bg-white/25 dark:bg-black/25" : "text-gray-600 dark:text-gray-300 hover:bg-white/15 dark:hover:bg-black/15"}`}>
               <span className={`flex items-center justify-center flex-shrink-0 w-12 h-12 overflow-hidden ${isActive ? "scale-110" : "transition-transform duration-200 group-hover/item:scale-125"}`}>
                 <Icon size={24} className={isActive ? "text-violet-600 dark:text-violet-400" : "text-gray-600 dark:text-gray-300 group-hover/item:text-violet-500 dark:group-hover/item:text-violet-400"} />
               </span>

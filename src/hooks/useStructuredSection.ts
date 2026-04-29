@@ -13,7 +13,7 @@ export function useStructuredSection() {
   const model = useModel("structured");
   const defaultSystemPrompt =
     model.systemPrompt ??
-    "You are Solo Studio, a concise local-first copilot. Be clear, structured, and brief.";
+    "You are Solo App, a concise local-first copilot. Be clear, structured, and brief.";
   const effectiveSystemPrompt = defaultSystemPrompt;
 
   const chat = useChat({

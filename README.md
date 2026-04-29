@@ -2,7 +2,7 @@
 
 **A local-first AI copilot workspace for chat, vision, embeddings, transcription, and structured output—all running on your server with zero cloud API keys.**
 
-Solo Studio is a Next.js application that leverages open-source AI models to provide a comprehensive AI workspace. It runs models entirely on your server using Transformers.js and WebLLM, eliminating the need for external API keys while maintaining powerful AI capabilities.
+Solo App is a Next.js application that leverages open-source AI models to provide a comprehensive AI workspace. It runs models entirely on your server using Transformers.js and WebLLM, eliminating the need for external API keys while maintaining powerful AI capabilities.
 
 ![Solo-Start](https://img.shields.io/badge/Next.js-16.0.8-black?style=flat-square&logo=next.js)
 ![React](https://img.shields.io/badge/React-19.2.1-61DAFB?style=flat-square&logo=react)

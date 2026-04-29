@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { Sidebar } from "@/studio/_components/sidebar/sidebar";
+import { StudioMainArea } from "@/studio/_components/studio-main-area";
 import { InactivityLogout } from "@/studio/_components/common/inactivity-logout";
 import { AuthNotifications } from "@/studio/_components/auth/auth-notifications";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -28,11 +29,7 @@ export default function StudioLayout({
           expanded={sidebarExpanded}
           onExpandedChange={setSidebarExpanded}
         />
-        <div
-          className={`${styles.mainContainer} ml-0 ${sidebarExpanded ? "md:ml-[288px]" : "md:ml-[88px]"}`}
-        >
-          <main className={styles.content}>{children}</main>
-        </div>
+        <StudioMainArea sidebarExpanded={sidebarExpanded}>{children}</StudioMainArea>
       </div>
     </SidebarProvider>
   );

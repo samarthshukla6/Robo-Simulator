@@ -6,6 +6,7 @@ import { VisionSection } from "@/studio/_components/features/vision/vision-secti
 import { ErrorBoundary } from "@/studio/_components/common/error-boundary";
 import { useChatSection } from "@/hooks/useChatSection";
 import { getPageTitle } from "@/lib/page-titles";
+import { pushStudioSection } from "@/lib/studio-nav";
 
 export default function VisionPage() {
   const pathname = usePathname();
@@ -17,7 +18,7 @@ export default function VisionPage() {
   }, [pathname]);
 
   const onSectionChange = (section: string) => {
-    router.push(section === "home" ? "/" : `/${section}`);
+    pushStudioSection(router, section);
   };
 
   const handleResetChat = () => {

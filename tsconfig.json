@@ -28,6 +28,9 @@
       ],
       "@/studio/*": [
         "./src/app/(studio)/*"
+      ],
+      "@so101/*": [
+        "./src/so101-sim/*"
       ]
     }
   },

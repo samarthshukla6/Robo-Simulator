@@ -6,6 +6,7 @@ import { EmbeddingsSection } from "@/studio/_components/features/embeddings/embe
 import { ErrorBoundary } from "@/studio/_components/common/error-boundary";
 import { useEmbeddingsSection } from "@/hooks/useEmbeddingsSection";
 import { getPageTitle } from "@/lib/page-titles";
+import { pushStudioSection } from "@/lib/studio-nav";
 
 export default function EmbeddingsPage() {
   const pathname = usePathname();
@@ -17,7 +18,7 @@ export default function EmbeddingsPage() {
   }, [pathname]);
 
   const onSectionChange = (section: string) => {
-    router.push(section === "home" ? "/" : `/${section}`);
+    pushStudioSection(router, section);
   };
 
   return (
