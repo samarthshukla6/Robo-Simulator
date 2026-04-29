@@ -120,13 +120,13 @@ export function Welcome({
           >
             Solo App
           </span>
-          <span className="flex flex-row flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-center text-lg sm:text-xl md:text-2xl lg:text-3xl font-normal">
+          <span className="flex flex-row flex-wrap items-baseline justify-center gap-x-1 gap-y-1 text-center text-xl sm:text-2xl md:text-3xl lg:text-4xl font-normal">
             <span className="text-gray-600 dark:text-gray-400">make AI</span>
             <LayoutGroup>
-              <span className="inline-flex min-h-[1.2em] min-w-[7ch] sm:min-w-[8ch] md:min-w-[9ch] items-baseline justify-center overflow-hidden py-0.5">
+              <span className="inline-flex min-h-[1.2em] min-w-[9ch] max-w-[11ch] items-baseline justify-start overflow-hidden py-0.5">
                 <TextRotate
                   texts={["physical", "trainable", "personal", "scalable", "powerful", "flexible"]}
-                  mainClassName="overflow-hidden text-violet-500 dark:text-violet-400 py-1 pb-1.5 md:pb-2 rounded-xl"
+                  mainClassName="overflow-hidden text-violet-500 dark:text-violet-400 py-0.5"
                   staggerDuration={0.03}
                   staggerFrom="last"
                   rotationInterval={2800}

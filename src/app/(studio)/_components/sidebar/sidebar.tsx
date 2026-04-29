@@ -33,6 +33,8 @@ interface SidebarProps {
   onThemeChange: (theme: "light" | "dark") => void;
   expanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
+  mobileOpen: boolean;
+  onMobileOpenChange: (open: boolean) => void;
 }
 
 function getInitials(name: string | undefined | null): string {
@@ -47,12 +49,11 @@ function getPlanLabel(profile: { memberships?: Array<{ organization?: { orgSubsc
 
 const btn = "w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-white/15 dark:hover:bg-black/15 transition-colors";
 
-export function Sidebar({ theme, onThemeChange, expanded: controlledExpanded, onExpandedChange }: SidebarProps) {
+export function Sidebar({ theme, onThemeChange, expanded: controlledExpanded, onExpandedChange, mobileOpen, onMobileOpenChange }: SidebarProps) {
   const pathname = usePathname();
   const activeSection =
     pathname === "/" ? "sim" : pathname === "/chat" ? "chat" : pathname.slice(1).split("/")[0] || "sim";
   const [internalExpanded, setInternalExpanded] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [imageError, setImageError] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
 
@@ -70,7 +71,7 @@ export function Sidebar({ theme, onThemeChange, expanded: controlledExpanded, on
     [onExpandedChange, isControlled]
   );
 
-  const closeMobile = useCallback(() => setMobileOpen(false), []);
+  const closeMobile = useCallback(() => onMobileOpenChange(false), [onMobileOpenChange]);
 
   useEffect(() => { if (isAuth && !profile) fetchProfile(); }, [isAuth, profile, fetchProfile]);
   useEffect(() => { setImageError(false); }, [user?.picture]);
@@ -174,7 +175,7 @@ export function Sidebar({ theme, onThemeChange, expanded: controlledExpanded, on
     <>
       <ProfileModal isOpen={profileModalOpen} onClose={() => setProfileModalOpen(false)} theme={theme} />
 
-      <button type="button" onClick={() => setMobileOpen(true)} className="fixed left-4 top-4 z-40 w-10 h-10 rounded-xl flex items-center justify-center bg-white/20 dark:bg-black/20 backdrop-blur-2xl border border-gray-200/50 dark:border-gray-700/50 text-gray-600 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-400 shadow-lg md:hidden" aria-label="Open menu">
+      <button type="button" onClick={() => onMobileOpenChange(true)} className="fixed left-4 top-4 z-40 w-10 h-10 rounded-xl flex items-center justify-center bg-white/20 dark:bg-black/20 backdrop-blur-2xl border border-gray-200/50 dark:border-gray-700/50 text-gray-600 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-400 shadow-lg md:hidden" aria-label="Open menu">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
       </button>
 

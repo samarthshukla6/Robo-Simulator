@@ -16,10 +16,12 @@ export default function StudioLayout({
 }) {
   const { theme, setTheme } = useTheme();
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const expandSidebar = useCallback(() => setSidebarExpanded(true), []);
+  const isLhsNavOpen = sidebarExpanded || mobileSidebarOpen;
 
   return (
-    <SidebarProvider expandSidebar={expandSidebar}>
+    <SidebarProvider expandSidebar={expandSidebar} isLhsNavOpen={isLhsNavOpen}>
       <div className={`${styles.page} ${styles[theme]}`}>
         <InactivityLogout />
         <AuthNotifications />
@@ -28,6 +30,8 @@ export default function StudioLayout({
           onThemeChange={setTheme}
           expanded={sidebarExpanded}
           onExpandedChange={setSidebarExpanded}
+          mobileOpen={mobileSidebarOpen}
+          onMobileOpenChange={setMobileSidebarOpen}
         />
         <StudioMainArea sidebarExpanded={sidebarExpanded}>{children}</StudioMainArea>
       </div>

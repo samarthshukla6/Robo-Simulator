@@ -49,7 +49,7 @@ function SimHud() {
         : "text-amber-400";
 
   return (
-    <div className="pointer-events-none absolute bottom-40 left-4 z-10 space-y-0.5 font-mono text-[10px] text-slate-500">
+    <div className="pointer-events-none absolute left-4 top-36 z-10 max-w-[min(100%-2rem,20rem)] space-y-0.5 font-mono text-[11px] leading-snug text-slate-500 md:top-28">
       <p>
         status: <span className={statusColor}>{status}</span>
       </p>
