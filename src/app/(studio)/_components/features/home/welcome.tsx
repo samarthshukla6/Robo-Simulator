@@ -106,31 +106,34 @@ export function Welcome({
           <svg className="h-3.5 w-3.5 text-amber-200 dark:text-violet-200 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
           </svg>
-          <span className="text-xs font-medium tracking-wide text-white">Introducing Solo Studio</span>
+          <span className="text-xs font-medium tracking-wide text-white">Introducing Solo App</span>
         </div>
         <motion.h1
-          className="font-[family-name:var(--font-aspekta)] w-full text-center font-bold tracking-[-2px] mb-4 leading-[1.2] flex flex-nowrap justify-center items-baseline py-4 overflow-visible px-2 sm:px-4 md:px-6 text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-[56px]"
+          className="font-[family-name:var(--font-aspekta)] w-full text-center font-bold tracking-[-2px] mb-4 leading-[1.2] flex flex-col items-center justify-center gap-3 py-4 px-2 sm:px-4 md:px-6"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...FADE_IN.transition, delay: 0.3 }}
         >
-          <span className="inline-flex items-baseline flex-nowrap justify-center gap-x-2 w-full max-w-[90vw] sm:max-w-[85vw] md:max-w-[800px] py-1 px-0 ml-8 sm:ml-10 md:ml-14 lg:ml-18 xl:ml-20">
-            <span style={GRADIENT_STYLE("--welcome-title-gradient")} className="py-1.5 px-0.5 sm:px-1 overflow-visible flex-shrink-0 whitespace-nowrap">Solo Studio</span>
-            <span className="inline-flex items-baseline flex-nowrap gap-x-0 flex-shrink-0">
-              <span className="text-gray-600 dark:text-gray-400 font-normal py-1 px-0 whitespace-nowrap text-[0.9em] sm:text-[0.95em]">– make AI </span>
-              <LayoutGroup>
-                <span className="inline-flex overflow-hidden justify-start text-left flex-shrink-0 min-w-[7ch] sm:min-w-[8ch] md:min-w-[9ch] py-1.5 pl-1.5 pr-0.5 sm:pr-1 whitespace-nowrap">
-                  <TextRotate
-                    texts={["physical", "trainable", "personal", "scalable", "powerful", "flexible"]}
-                    mainClassName="overflow-hidden text-violet-500 dark:text-violet-400 py-1 pb-1.5 md:pb-2 rounded-xl pl-1 pr-0.5"
-                    staggerDuration={0.03}
-                    staggerFrom="last"
-                    rotationInterval={2800}
-                    transition={{ type: "spring", damping: 30, stiffness: 400 }}
-                  />
-                </span>
-              </LayoutGroup>
-            </span>
+          <span
+            style={GRADIENT_STYLE("--welcome-title-gradient")}
+            className="block font-bold text-3xl sm:text-4xl md:text-5xl lg:text-[52px] xl:text-[56px] whitespace-nowrap"
+          >
+            Solo App
+          </span>
+          <span className="flex flex-row flex-wrap items-baseline justify-center gap-x-1 gap-y-1 text-center text-xl sm:text-2xl md:text-3xl lg:text-4xl font-normal">
+            <span className="text-gray-600 dark:text-gray-400">make AI</span>
+            <LayoutGroup>
+              <span className="inline-flex min-h-[1.2em] min-w-[9ch] max-w-[11ch] items-baseline justify-start overflow-hidden py-0.5">
+                <TextRotate
+                  texts={["physical", "trainable", "personal", "scalable", "powerful", "flexible"]}
+                  mainClassName="overflow-hidden text-violet-500 dark:text-violet-400 py-0.5"
+                  staggerDuration={0.03}
+                  staggerFrom="last"
+                  rotationInterval={2800}
+                  transition={{ type: "spring", damping: 30, stiffness: 400 }}
+                />
+              </span>
+            </LayoutGroup>
           </span>
         </motion.h1>
         <motion.p

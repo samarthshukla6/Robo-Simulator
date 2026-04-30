@@ -2,10 +2,12 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { Welcome } from "@/studio/_components/features/home/welcome";
 import { ChatSection } from "@/studio/_components/features/chat/chat-section";
 import { ErrorBoundary } from "@/studio/_components/common/error-boundary";
 import { useChatSection } from "@/hooks/useChatSection";
 import { getPageTitle } from "@/lib/page-titles";
+import { pushStudioSection } from "@/lib/studio-nav";
 
 export default function ChatPage() {
   const pathname = usePathname();
@@ -16,9 +18,14 @@ export default function ChatPage() {
     document.title = getPageTitle(pathname ?? "/chat");
   }, [pathname]);
 
-  const onSectionChange = (section: string) => {
-    router.push(section === "home" ? "/" : `/${section}`);
-  };
+  useEffect(() => {
+    if (chat.messages.length === 0) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [chat.messages.length]);
+
+  const showHero = chat.messages.length === 0 && !chat.pending;
+  const showChat = chat.messages.length > 0;
 
   const handleResetChat = () => {
     chat.resetChat();
@@ -26,26 +33,44 @@ export default function ChatPage() {
   };
 
   return (
-    <ErrorBoundary>
-      <ChatSection
-        messages={chat.messages}
-        input={chat.input}
-        onInputChange={chat.setInput}
-        onSend={() => chat.sendChat()}
-        pending={chat.pending}
-        isProcessing={chat.isProcessing}
-        processingText={chat.processingText}
-        onReset={handleResetChat}
-        onStop={chat.stop}
-        chatFeedRef={chat.chatFeedRef}
-        isFeatureDisabled={auth.isFeatureDisabled}
-        modelId={model.modelId}
-        onModelChange={model.setModelId}
-        activeSection="chat"
-        onSectionChange={onSectionChange}
-        modelLoading={model.modelLoading}
-        modelProgress={model.modelProgress}
-      />
-    </ErrorBoundary>
+    <>
+      {showHero && (
+        <Welcome
+          onNavigateToSection={(section) => pushStudioSection(router, section)}
+          input={chat.input}
+          onInputChange={chat.setInput}
+          onSend={() => chat.sendChat()}
+          pending={chat.pending}
+          isFeatureDisabled={auth.isFeatureDisabled}
+          modelId={model.modelId}
+          onModelChange={model.setModelId}
+          activeSection="chat"
+          onStop={chat.stop}
+        />
+      )}
+      {showChat && (
+        <ErrorBoundary>
+          <ChatSection
+            messages={chat.messages}
+            input={chat.input}
+            onInputChange={chat.setInput}
+            onSend={() => chat.sendChat()}
+            pending={chat.pending}
+            isProcessing={chat.isProcessing}
+            processingText={chat.processingText}
+            onReset={handleResetChat}
+            onStop={chat.stop}
+            chatFeedRef={chat.chatFeedRef}
+            isFeatureDisabled={auth.isFeatureDisabled}
+            modelId={model.modelId}
+            onModelChange={model.setModelId}
+            activeSection="chat"
+            onSectionChange={(section) => pushStudioSection(router, section)}
+            modelLoading={model.modelLoading}
+            modelProgress={model.modelProgress}
+          />
+        </ErrorBoundary>
+      )}
+    </>
   );
 }

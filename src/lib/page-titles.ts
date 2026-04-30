@@ -3,15 +3,15 @@
  * Used for document.title in studio pages and for any metadata that needs the section title.
  */
 export const SECTION_TITLES: Record<string, string> = {
-  "/": "Solo Studio - Physical AI Playground",
-  "/chat": "Chat | Solo Studio",
-  "/vision": "Vision | Solo Studio",
-  "/structured": "Structured JSON | Solo Studio",
-  "/embeddings": "Embeddings | Solo Studio",
-  "/finetune": "Fine Tune | Solo Studio",
+  "/": "Solo Sim | Solo App",
+  "/chat": "Chat | Solo App",
+  "/vision": "Vision | Solo App",
+  "/structured": "Structured JSON | Solo App",
+  "/embeddings": "Embeddings | Solo App",
+  "/finetune": "Fine Tune | Solo App",
 } as const;
 
 export function getPageTitle(pathname: string): string {
   const normalized = pathname === "" ? "/" : pathname.startsWith("/") ? pathname : `/${pathname}`;
-  return SECTION_TITLES[normalized] ?? "Solo Studio - Physical AI Playground";
+  return SECTION_TITLES[normalized] ?? "Solo App";
 }

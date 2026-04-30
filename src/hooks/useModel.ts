@@ -34,21 +34,23 @@ export function useModel(activeSection: string) {
 
   // Auto-switch model when section changes
   useEffect(() => {
-    const targetKind = activeSection === "vision" ? "vision" : "webllm";
+    const sectionKey = activeSection === "home" ? "chat" : activeSection;
+    const targetKind = sectionKey === "vision" ? "vision" : "webllm";
     const currentPreset = MODEL_PRESETS.find((p) => p.id === modelId);
     const isValidForSection = currentPreset?.kind === targetKind;
-    
+
     if (!isValidForSection) {
-      const lastModelForSection = lastModelBySectionRef.current[activeSection];
-      const modelToUse = lastModelForSection || 
+      const lastModelForSection = lastModelBySectionRef.current[sectionKey];
+      const modelToUse =
+        lastModelForSection ||
         MODEL_PRESETS.find((p) => p.kind === targetKind)?.id ||
         MODEL_PRESETS[0].id;
       setModelId(modelToUse);
-      lastModelBySectionRef.current[activeSection] = modelToUse;
+      lastModelBySectionRef.current[sectionKey] = modelToUse;
     } else {
-      lastModelBySectionRef.current[activeSection] = modelId;
+      lastModelBySectionRef.current[sectionKey] = modelId;
     }
-    
+
     previousSectionRef.current = activeSection;
   }, [activeSection, modelId]);
 
