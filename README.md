@@ -1,6 +1,6 @@
 <div align="center">
 
-# Robo Simulator
+# Robo Physics Simulator
 
 **Browser-based MuJoCo physics simulator for the SO-101 open-source robot arm**
 
@@ -31,7 +31,7 @@
 
 ## What is this?
 
-**Robo Simulator** is a standalone web app that simulates the [**SO-101**](https://huggingface.co/docs/lerobot/so101) (Standard Open Arm 101) — an open-source 6-DOF teleoperation robot arm built by [The Robot Studio](https://www.therobotstudio.com) in collaboration with [Hugging Face LeRobot](https://huggingface.co/lerobot).
+**Robo Physics Simulator** is a standalone web app that simulates the [**SO-101**](https://huggingface.co/docs/lerobot/so101) (Standard Open Arm 101) — an open-source 6-DOF teleoperation robot arm built by [The Robot Studio](https://www.therobotstudio.com) in collaboration with [Hugging Face LeRobot](https://huggingface.co/lerobot).
 
 The simulator loads the official **MJCF model** (MuJoCo XML + STL meshes) derived from the CAD assembly, runs **MuJoCo WASM** physics in the browser, and renders the scene with **Three.js** — giving you joint control, motion replay, dynamic scene objects, and contact-based grasping without any server-side compute.
 
@@ -224,8 +224,8 @@ sim-studio/
 ### Install & run locally
 
 ```bash
-git clone https://github.com/samarthshukla6/Robo-Simulator.git
-cd Robo-Simulator
+git clone https://github.com/samarthshukla6/Robo-Physics-Simulator.git
+cd Robo-Physics-Simulator
 npm install
 npm run dev
 ```
@@ -281,6 +281,6 @@ The live demo is hosted on [Vercel](https://vercel.com/). Connect this repo and 
 
 **Built for the open robotics community**
 
-[Live Demo](https://robo-simulator-peach.vercel.app/) · [Report an Issue](https://github.com/samarthshukla6/Robo-Simulator/issues) · [WebGPU Studio](https://github.com/samarthshukla6/WebGPU-Studio)
+[Live Demo](https://robo-simulator-peach.vercel.app/) · [Report an Issue](https://github.com/samarthshukla6/Robo-Physics-Simulator/issues) · [WebGPU Studio](https://github.com/samarthshukla6/WebGPU-Studio)
 
 </div>
