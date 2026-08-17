@@ -4,10 +4,7 @@ import { NextResponse } from "next/server";
 import { getSessionAndToken } from "@/lib/auth0-api";
 import { logger } from "@/lib/utils/logger";
 
-const FINETUNE_API_BASE_URL =
-  process.env.NEXT_PUBLIC_FINETUNE_API_BASE_URL ||
-  "https://devhub.getsolo.tech";
-const FINETUNE_API_URL = `${FINETUNE_API_BASE_URL}/api/v1/internal/evaluate`;
+const FINETUNE_API_BASE_URL = process.env.NEXT_PUBLIC_FINETUNE_API_BASE_URL;
 const AUTH0_AUDIENCE = process.env.AUTH0_AUDIENCE;
 
 interface ErrorDataShape {
@@ -21,6 +18,19 @@ async function evaluateHandler(
   _ctx: { params: Promise<Record<string, string | string[]>> }
 ) {
   try {
+    if (!FINETUNE_API_BASE_URL) {
+      logger.error("NEXT_PUBLIC_FINETUNE_API_BASE_URL is not configured");
+      return new Response(
+        JSON.stringify({
+          error: "Fine-tune API is not configured",
+          message: "Set NEXT_PUBLIC_FINETUNE_API_BASE_URL to enable fine-tuning",
+          status: 503,
+        }),
+        { status: 503, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    const FINETUNE_API_URL = `${FINETUNE_API_BASE_URL}/api/v1/internal/evaluate`;
+
     const tokenRes = new NextResponse();
     const result = await getSessionAndToken(req, tokenRes, AUTH0_AUDIENCE ?? undefined);
     if (!result) {

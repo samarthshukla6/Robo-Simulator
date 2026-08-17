@@ -7,7 +7,7 @@ import { Sidebar as SimToolsSidebar } from "@so101/components/layout/Sidebar";
 import { getPageTitle } from "@/lib/page-titles";
 import "../../../so101-sim-theme.css";
 
-function SoloSimViewInner() {
+function SimViewInner() {
   const pathname = usePathname();
 
   useEffect(() => {
@@ -25,4 +25,4 @@ function SoloSimViewInner() {
   );
 }
 
-export const SoloSimView = memo(SoloSimViewInner);
+export const SimView = memo(SimViewInner);

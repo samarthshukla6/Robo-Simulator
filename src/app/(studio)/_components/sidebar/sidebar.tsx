@@ -9,24 +9,17 @@ import { useProfile } from "@/hooks/useProfile";
 import { removeSigningUpFlag } from "@/lib/utils/storage";
 import { ThemeToggle } from "@/studio/_components/common/theme-toggle";
 import { ProfileModal } from "@/studio/_components/profile/profile-modal";
-import { SoloSimIcon, ChatIcon, VisionIcon, StructuredIcon, EmbeddingsIcon } from "@/studio/_components/common/icons";
+import { SimIcon, ChatIcon, VisionIcon, StructuredIcon, EmbeddingsIcon } from "@/studio/_components/common/icons";
 
 const APP_SECTIONS = [
-  { id: "sim", label: "Solo Sim", path: "/", Icon: SoloSimIcon },
+  { id: "sim", label: "Sim", path: "/", Icon: SimIcon },
   { id: "chat", label: "Chat (text)", path: "/chat", Icon: ChatIcon },
   { id: "vision", label: "Vision", path: "/vision", Icon: VisionIcon },
   { id: "structured", label: "Structured JSON", path: "/structured", Icon: StructuredIcon },
   { id: "embeddings", label: "Embeddings", path: "/embeddings", Icon: EmbeddingsIcon },
-  // Fine-tune: not shown in nav; use Solo Hub (see home "Start Training"). In-app /finetune page retained in codebase.
+  // Fine-tune: not shown in nav. In-app /finetune page retained in codebase.
   // { id: "finetune", label: "Fine-tune", path: "/finetune", Icon: FinetuneIcon },
 ] as const;
-
-const EXPLORE_LINKS = [
-  { label: "Solo Hub", href: "https://hub.getsolo.tech/" },
-  { label: "Solo Gym", href: "https://gym.getsolo.tech/" },
-  { label: "Pricing", href: "https://hub.getsolo.tech/pricing" },
-  { label: "Code", href: "https://github.com/GetSoloTech" },
-];
 
 interface SidebarProps {
   theme: "light" | "dark";
@@ -91,7 +84,7 @@ export function Sidebar({ theme, onThemeChange, expanded: controlledExpanded, on
       {expanded ? (
         <>
           <Link href="/" prefetch={true} className="flex-1 flex justify-center min-w-0" onClick={() => setExpanded(false)}>
-            <Image src={theme === "light" ? "/header_logo_light.png" : "/header_logo.png"} alt="Solo App" width={120} height={28} className="h-7 w-auto object-contain" />
+            <Image src={theme === "light" ? "/header_logo_light.png" : "/header_logo.png"} alt="Sim Studio" width={120} height={28} className="h-7 w-auto object-contain" />
           </Link>
           <button type="button" onClick={() => setExpanded(false)} className={`flex-shrink-0 ${btn}`} aria-label="Collapse">&lt;&lt;</button>
         </>
@@ -121,15 +114,6 @@ export function Sidebar({ theme, onThemeChange, expanded: controlledExpanded, on
         );
       })}
     </nav>
-  );
-
-  const exploreBlock = (
-    <div className="hidden md:group-data-[expanded=true]:block border-t border-gray-200/50 dark:border-gray-700/50 pt-3 mt-2 flex-shrink-0">
-      <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider px-2 mb-2">Explore Solo</p>
-      {EXPLORE_LINKS.map(({ label, href }) => (
-        <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 py-2 px-2 rounded-lg text-sm text-gray-600 dark:text-gray-400 hover:bg-white/15 dark:hover:bg-black/15 hover:text-gray-900 dark:hover:text-gray-100 transition-colors">{label}</a>
-      ))}
-    </div>
   );
 
   const themeBlock = (
@@ -192,7 +176,6 @@ export function Sidebar({ theme, onThemeChange, expanded: controlledExpanded, on
         {headerMobile}
         {headerDesktop}
         {nav}
-        {exploreBlock}
         {themeBlock}
         {profileBlock}
       </aside>

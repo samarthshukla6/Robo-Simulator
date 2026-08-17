@@ -1,10 +1,10 @@
-# Solo-Start
+# Sim Studio
 
 **A local-first AI copilot workspace for chat, vision, embeddings, transcription, and structured output—all running on your server with zero cloud API keys.**
 
-Solo App is a Next.js application that leverages open-source AI models to provide a comprehensive AI workspace. It runs models entirely on your server using Transformers.js and WebLLM, eliminating the need for external API keys while maintaining powerful AI capabilities.
+Sim Studio is a Next.js application that leverages open-source AI models to provide a comprehensive AI workspace. It runs models entirely on your server using Transformers.js and WebLLM, eliminating the need for external API keys while maintaining powerful AI capabilities.
 
-![Solo-Start](https://img.shields.io/badge/Next.js-16.0.8-black?style=flat-square&logo=next.js)
+![Sim Studio](https://img.shields.io/badge/Next.js-16.0.8-black?style=flat-square&logo=next.js)
 ![React](https://img.shields.io/badge/React-19.2.1-61DAFB?style=flat-square&logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=flat-square&logo=typescript)
 ![Auth0](https://img.shields.io/badge/Auth0-4.x-EB5424?style=flat-square&logo=auth0)
@@ -162,7 +162,7 @@ The application includes domain-specific system prompts for specialized use case
 ### Project Structure
 
 ```
-Solo-Start/
+sim-studio/
 ├── src/
 │   ├── app/
 │   │   ├── api/
@@ -256,7 +256,7 @@ Solo-Start/
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
-   cd Solo-Start
+   cd sim-studio
    ```
 
 2. **Install dependencies**

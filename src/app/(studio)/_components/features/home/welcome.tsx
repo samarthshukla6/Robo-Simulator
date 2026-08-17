@@ -106,7 +106,7 @@ export function Welcome({
           <svg className="h-3.5 w-3.5 text-amber-200 dark:text-violet-200 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
           </svg>
-          <span className="text-xs font-medium tracking-wide text-white">Introducing Solo App</span>
+          <span className="text-xs font-medium tracking-wide text-white">Introducing Sim Studio</span>
         </div>
         <motion.h1
           className="font-[family-name:var(--font-aspekta)] w-full text-center font-bold tracking-[-2px] mb-4 leading-[1.2] flex flex-col items-center justify-center gap-3 py-4 px-2 sm:px-4 md:px-6"
@@ -118,7 +118,7 @@ export function Welcome({
             style={GRADIENT_STYLE("--welcome-title-gradient")}
             className="block font-bold text-3xl sm:text-4xl md:text-5xl lg:text-[52px] xl:text-[56px] whitespace-nowrap"
           >
-            Solo App
+            Sim Studio
           </span>
           <span className="flex flex-row flex-wrap items-baseline justify-center gap-x-1 gap-y-1 text-center text-xl sm:text-2xl md:text-3xl lg:text-4xl font-normal">
             <span className="text-gray-600 dark:text-gray-400">make AI</span>
@@ -151,16 +151,6 @@ export function Welcome({
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...FADE_IN.transition, delay: 0.6 }}
         >
-          <motion.a
-            href="https://hub.getsolo.tech/finetune"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-xl bg-gradient-to-r from-violet-600 to-violet-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 hover:from-violet-500 hover:to-violet-400 dark:from-violet-600 dark:to-violet-500 dark:hover:from-violet-500 dark:hover:to-violet-400 transition-all duration-200 inline-block"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            Start Training
-          </motion.a>
           <motion.button
             type="button"
             onClick={() => sidebar?.expandSidebar()}

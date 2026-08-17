@@ -1,10 +1,10 @@
-interface SoloSimIconProps {
+interface SimIconProps {
   className?: string;
   size?: number;
 }
 
-/** Robot arm / sim — used for Solo Sim nav entry. */
-export function SoloSimIcon({ className, size = 24 }: SoloSimIconProps) {
+/** Robot arm / sim — used for the Sim nav entry. */
+export function SimIcon({ className, size = 24 }: SimIconProps) {
   return (
     <svg
       width={size}

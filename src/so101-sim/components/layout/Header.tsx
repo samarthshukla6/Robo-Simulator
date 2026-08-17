@@ -8,7 +8,7 @@ export function Header() {
       <div className="flex items-center gap-2.5">
         <Cpu className="h-5 w-5 text-[var(--color-primary)]" />
         <span className="font-semibold tracking-tight text-[var(--color-foreground)]">
-          solo-sim
+          sim-studio
         </span>
         <span className="hidden rounded-full bg-[var(--color-surface-3)] px-2 py-0.5 text-xs text-[var(--color-muted-foreground)] sm:inline">
           MuJoCo WASM

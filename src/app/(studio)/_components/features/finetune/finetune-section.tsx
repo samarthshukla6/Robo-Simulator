@@ -1012,10 +1012,7 @@ export function FinetuneSection({
       {isLoggedIn && !profileLoading && !hasAnyOrgWithPlan && (
         <div className={styles.finetuneUpgradeBanner}>
           <p>
-            You need a Plus or Pro subscription to access fine-tuning.{" "}
-            <a href="https://hub.getsolo.tech/pricing" target="_blank" rel="noopener noreferrer" className={styles.finetuneSubscribeLink}>
-              Subscribe here
-            </a>
+            You need a Plus or Pro subscription to access fine-tuning.
           </p>
         </div>
       )}
@@ -1074,15 +1071,10 @@ export function FinetuneSection({
                 <div className={styles.finetuneHubContent}>
                   <h5 className={styles.finetuneHubTitle}>Your model is being fine-tuned!</h5>
                   <p className={styles.finetuneHubText}>
-                    Your fine-tune has begun. You can check the results under your organization at{" "}
-                    <a
-                      href={`https://hub.getsolo.tech/${encodeURIComponent(organizations.find((o) => o.id === (formData.organizationId || organizationId))?.name ?? "")}/${encodeURIComponent(formData.modelName || evaluateResponse?.modelName || "")}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.finetuneHubLink}
-                    >
-                      hub.getsolo.tech/{organizations.find((o) => o.id === (formData.organizationId || organizationId))?.name ?? ""}/{formData.modelName || evaluateResponse?.modelName || ""}
-                    </a>
+                    Your fine-tune has begun. You can check the results under your organization{" "}
+                    <span className={styles.finetuneHubLink}>
+                      {organizations.find((o) => o.id === (formData.organizationId || organizationId))?.name ?? ""}/{formData.modelName || evaluateResponse?.modelName || ""}
+                    </span>
                     .
                   </p>
                 </div>
