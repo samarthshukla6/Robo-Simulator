@@ -4,8 +4,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { streamText } from "ai";
-import { webLLM } from "@built-in-ai/web-llm";
 import { transformersJS } from "@built-in-ai/transformers-js";
+import {
+  evictWebLLMModel,
+  getWebLLMModel,
+  prepareWebLLMSession,
+} from "@/lib/ai/webllm-session";
+import { getTransformersJSWorker } from "@/lib/ai/transformers-session";
 import { ChatMessage } from "@/studio/_components/features/chat/types";
 import { ModelPreset } from "@/lib/ai/models";
 
@@ -15,7 +20,6 @@ interface UseChatProps {
   effectiveSystemPrompt: string;
   webLLMSupported: boolean | null;
   transformersJSSupported: boolean | null;
-  webLLMWorkerRef: React.MutableRefObject<Worker | null>;
   transformersJSWorkerRef: React.MutableRefObject<Worker | null>;
   visionModelRef: React.MutableRefObject<ReturnType<typeof import("@built-in-ai/transformers-js").transformersJS> | null>;
   visionImage: string | null;
@@ -34,7 +38,6 @@ export function useChat({
   effectiveSystemPrompt,
   webLLMSupported,
   transformersJSSupported,
-  webLLMWorkerRef,
   transformersJSWorkerRef,
   visionModelRef,
   visionImage,
@@ -43,7 +46,6 @@ export function useChat({
   setModelLoading,
   setModelProgress,
   setWebLLMStatus,
-  isFeatureDisabled,
   incrementQueryCount,
 }: UseChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -82,19 +84,28 @@ export function useChat({
     if (!webLLMSupported) {
       throw new Error("WebGPU/WebLLM not supported in this browser");
     }
-    setWebLLMStatus("Preparing model…");
-    const model = webLLM(selectedPreset.modelId, {
-      worker: webLLMWorkerRef.current ?? undefined,
-    });
+    const model = getWebLLMModel(selectedPreset.modelId);
 
     const availability = await model.availability();
     if (availability !== "available") {
-      await model.createSessionWithProgress?.((progress) => {
-        const pct = Math.round(progress.progress * 100);
-        setModelProgress(Math.max(1, Math.min(100, pct)));
-        setModelLoading(true);
-      });
-      setModelLoading(false);
+      // Flag the download up front: fetching the weights can take minutes on a cold
+      // cache, and without this the UI sat on a generic "processing" spinner that
+      // looked like nothing was happening.
+      setModelLoading(true);
+      setModelProgress(1);
+      setWebLLMStatus("Downloading model…");
+      try {
+        await prepareWebLLMSession(model, (progress) => {
+          const pct = Math.round(progress.progress * 100);
+          setModelProgress(Math.max(1, Math.min(100, pct)));
+          setWebLLMStatus(progress.text || "Downloading model…");
+        });
+      } catch (error) {
+        evictWebLLMModel(selectedPreset.modelId);
+        throw error;
+      } finally {
+        setModelLoading(false);
+      }
     }
 
     setWebLLMStatus("Generating…");
@@ -133,38 +144,46 @@ export function useChat({
     if (needsNewModel) {
       setModelLoading(true);
       setModelProgress(1);
+      setWebLLMStatus("Downloading vision model…");
 
       if (!navigator.gpu) {
         throw new Error("WebGPU is not available in this browser. Please use a browser that supports WebGPU (Chrome 113+, Edge 113+, or Safari 18.1+).");
       }
 
       if (!transformersJSWorkerRef.current) {
-        transformersJSWorkerRef.current = new Worker(
-          new URL("../app/transformers-js-worker.ts", import.meta.url),
-          { type: "module" }
-        );
+        transformersJSWorkerRef.current = getTransformersJSWorker();
       }
 
       model = transformersJS(selectedPreset.modelId, {
         isVisionModel: true,
         device: "webgpu",
-        worker: transformersJSWorkerRef.current,
+        worker: transformersJSWorkerRef.current ?? undefined,
       });
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (model as any).modelId = selectedPreset.modelId;
       visionModelRef.current = model;
 
-      const availability = await model.availability();
-      if (availability !== "available") {
-        await model.createSessionWithProgress?.((progress: { progress: number } | number) => {
-          const pct = typeof progress === "number" 
-            ? Math.round(progress * 100)
-            : Math.round(progress.progress * 100);
-          setModelProgress(Math.max(1, Math.min(100, pct)));
-        });
+      try {
+        const availability = await model.availability();
+        if (availability !== "available") {
+          await model.createSessionWithProgress?.((progress: { progress: number; text?: string } | number) => {
+            const pct = typeof progress === "number"
+              ? Math.round(progress * 100)
+              : Math.round(progress.progress * 100);
+            setModelProgress(Math.max(1, Math.min(100, pct)));
+            if (typeof progress !== "number" && progress.text) {
+              setWebLLMStatus(progress.text);
+            }
+          });
+        }
+      } catch (error) {
+        // A failed download must not leave a stale model cached for the next attempt.
+        visionModelRef.current = null;
+        throw error;
+      } finally {
+        setModelLoading(false);
       }
-      setModelLoading(false);
     }
 
     if (!model) {
@@ -276,14 +295,15 @@ export function useChat({
   ) {
     if (pending) return;
     
-    if (isFeatureDisabled) {
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: "You&apos;ve reached the limit of 10 queries. Please login to continue using all features." },
-      ]);
-      return;
-    }
-    
+    // AUTH DISABLED: no query cap, so the limit gate below is removed.
+    // if (isFeatureDisabled) {
+    //   setMessages((prev) => [
+    //     ...prev,
+    //     { role: "assistant", content: "You've reached the limit of 10 queries. Please login to continue using all features." },
+    //   ]);
+    //   return;
+    // }
+
     const content = promptOverride ?? input;
     const trimmed = content.trim();
     if (!trimmed) return;
@@ -334,6 +354,8 @@ export function useChat({
     } finally {
       setPending(false);
       setIsProcessing(false);
+      setModelLoading(false);
+      setWebLLMStatus("");
       setStreamController(null);
     }
   }

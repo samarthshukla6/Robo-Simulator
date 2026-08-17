@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
-import { useProfile } from "@/hooks/useProfile";
-import { useUser } from "@auth0/nextjs-auth0/client";
+// AUTH DISABLED: no session lookup, so the greeting no longer personalises by name.
+// import { useEffect } from "react";
+// import { useProfile } from "@/hooks/useProfile";
+// import { useUser } from "@auth0/nextjs-auth0/client";
 import { ChatFeed } from "./chat-feed";
 import { ChatMessage } from "./types";
 import { Welcome } from "../home/welcome";
@@ -50,27 +51,28 @@ export function ChatSection({
   modelLoading,
   modelProgress,
 }: ChatSectionProps) {
-  const { profile, fetchProfile } = useProfile();
-  const { user } = useUser();
-  const isAuthenticated = !!user;
+  // AUTH DISABLED: profile-based greeting turned off.
+  // const { profile, fetchProfile } = useProfile();
+  // const { user } = useUser();
+  // const isAuthenticated = !!user;
+  //
+  // useEffect(() => {
+  //   if (isAuthenticated && !profile) {
+  //     fetchProfile();
+  //   }
+  // }, [isAuthenticated, profile, fetchProfile]);
+  //
+  // const getFirstName = () => {
+  //   if (profile?.name) {
+  //     return profile.name.split(' ')[0];
+  //   }
+  //   if (user?.name) {
+  //     return user.name.split(' ')[0];
+  //   }
+  //   return null;
+  // };
 
-  useEffect(() => {
-    if (isAuthenticated && !profile) {
-      fetchProfile();
-    }
-  }, [isAuthenticated, profile, fetchProfile]);
-
-  const getFirstName = () => {
-    if (profile?.name) {
-      return profile.name.split(' ')[0];
-    }
-    if (user?.name) {
-      return user.name.split(' ')[0];
-    }
-    return null;
-  };
-
-  const firstName = getFirstName();
+  const firstName: string | null = null;
 
   const handleEnterSend = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -129,7 +131,7 @@ export function ChatSection({
               className="w-full min-h-[60px] max-h-[300px] py-[18px] px-6 pt-5 border-none bg-transparent text-gray-900 dark:text-gray-100 text-[15px] resize-none relative z-[2] overflow-y-auto focus:outline-none font-[family-name:var(--font-aspekta)]"
               value={input}
               onChange={(e) => onInputChange(e.target.value)}
-              placeholder={isFeatureDisabled ? "Please login to continue..." : (!firstName ? "How can I help you today?" : "")}
+              placeholder={!firstName ? "How can I help you today?" : ""}
               disabled={pending || isFeatureDisabled}
               onKeyDown={handleEnterSend}
               rows={1}

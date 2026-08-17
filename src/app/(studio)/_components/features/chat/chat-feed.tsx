@@ -89,7 +89,7 @@ export function ChatFeed({ messages, isProcessing, processingText, chatFeedRef, 
         })}
         {(isProcessing || modelLoading) && (
           <Loader3D 
-            message={modelLoading ? "loading model..." : (processingText || "response is being processed...")} 
+            message={modelLoading ? "" : (processingText || "response is being processed...")} 
             modelLoading={modelLoading}
             modelProgress={modelProgress}
           />

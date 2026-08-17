@@ -5,15 +5,20 @@
 import { useState } from "react";
 import { generateObject } from "ai";
 import { z } from "zod";
-import { webLLM } from "@built-in-ai/web-llm";
+import {
+  evictWebLLMModel,
+  getWebLLMModel,
+  prepareWebLLMSession,
+} from "@/lib/ai/webllm-session";
 import { ModelPreset, buildDomainSystemPrompt } from "@/lib/ai/models";
 import { logger } from "@/lib/utils/logger";
+
+const GENERATE_TIMEOUT_MS = 90_000;
 
 interface UseStructuredProps {
   selectedPreset: ModelPreset;
   effectiveSystemPrompt: string;
   webLLMSupported: boolean | null;
-  webLLMWorkerRef: React.MutableRefObject<Worker | null>;
   setModelLoading: (loading: boolean) => void;
   setModelProgress: (progress: number) => void;
   setIsProcessing: (processing: boolean) => void;
@@ -25,11 +30,9 @@ export function useStructured({
   selectedPreset,
   effectiveSystemPrompt,
   webLLMSupported,
-  webLLMWorkerRef,
   setModelLoading,
   setModelProgress,
   setIsProcessing,
-  isFeatureDisabled,
   incrementQueryCount,
 }: UseStructuredProps) {
   const [structuredPrompt, setStructuredPrompt] = useState(
@@ -41,10 +44,11 @@ export function useStructured({
   const [copySuccess, setCopySuccess] = useState(false);
 
   async function runStructured() {
-    if (isFeatureDisabled) {
-      setStructuredError("You&apos;ve reached the limit of 10 queries. Please login to continue using all features.");
-      return;
-    }
+    // AUTH DISABLED: no query cap, so the limit gate below is removed.
+    // if (isFeatureDisabled) {
+    //   setStructuredError("You've reached the limit of 10 queries. Please login to continue using all features.");
+    //   return;
+    // }
 
     if (!webLLMSupported) {
       setStructuredError("WebGPU/WebLLM not supported in this browser. Please use a browser that supports WebGPU.");
@@ -60,18 +64,23 @@ export function useStructured({
     setCopySuccess(false);
 
     try {
-      const model = webLLM(selectedPreset.modelId, {
-        worker: webLLMWorkerRef.current ?? undefined,
-      });
+      const model = getWebLLMModel(selectedPreset.modelId);
 
       const availability = await model.availability();
       if (availability !== "available") {
         setModelLoading(true);
-        await model.createSessionWithProgress?.((progress) => {
-          const pct = Math.round(progress.progress * 100);
-          setModelProgress(Math.max(1, Math.min(100, pct)));
-        });
-        setModelLoading(false);
+        setModelProgress(1);
+        try {
+          await prepareWebLLMSession(model, (progress) => {
+            const pct = Math.round(progress.progress * 100);
+            setModelProgress(Math.max(1, Math.min(100, pct)));
+          });
+        } catch (error) {
+          evictWebLLMModel(selectedPreset.modelId);
+          throw error;
+        } finally {
+          setModelLoading(false);
+        }
       }
 
       const baseSystemPrompt = effectiveSystemPrompt?.trim()?.length
@@ -104,12 +113,19 @@ Return ONLY valid JSON, no other text.`;
       const maxRetries = 2;
       
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        // Object generation is non-streaming, so an unbounded run leaves the UI on a
+        // spinner for as long as the model keeps emitting tokens. Cap the output and
+        // give each attempt a deadline.
+        const attemptController = new AbortController();
+        const attemptTimeout = setTimeout(() => attemptController.abort(), GENERATE_TIMEOUT_MS);
         try {
           result = await generateObject({
             model,
             system: baseSystemPrompt,
             prompt: enhancedPrompt,
             schema: structuredSchema,
+            maxOutputTokens: 700,
+            abortSignal: attemptController.signal,
           });
           break;
         } catch (error) {
@@ -119,6 +135,8 @@ Return ONLY valid JSON, no other text.`;
             continue;
           }
           throw error;
+        } finally {
+          clearTimeout(attemptTimeout);
         }
       }
       
@@ -135,7 +153,11 @@ Return ONLY valid JSON, no other text.`;
       setIsProcessing(false);
       const errorMessage = (error as Error).message || "Failed to generate JSON";
       
-      if (errorMessage.includes("did not match schema") || errorMessage.includes("No object generated")) {
+      if (errorMessage.includes("aborted") || errorMessage.includes("Abort")) {
+        setStructuredError(
+          "The model took too long to produce JSON. Try a shorter prompt or a smaller model."
+        );
+      } else if (errorMessage.includes("did not match schema") || errorMessage.includes("No object generated")) {
         setStructuredError(
           "The model's response didn't match the expected format. Please try again with a simpler or more specific prompt."
         );

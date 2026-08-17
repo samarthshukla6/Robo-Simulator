@@ -1,5 +1,17 @@
 "use client";
 
+/**
+ * AUTH DISABLED: there is no session to expire, so this component is inert.
+ * The original inactivity auto-logout logic is preserved below.
+ */
+
+export function InactivityLogout() {
+  return null;
+}
+
+/* ---------------------------------------------------------------------------
+ * ORIGINAL IMPLEMENTATION (preserved, intentionally disabled)
+ * ---------------------------------------------------------------------------
 import { useCallback, useEffect, useRef } from "react";
 import { useUser } from "@auth0/nextjs-auth0/client";
 
@@ -55,3 +67,4 @@ export function InactivityLogout() {
 
   return null;
 }
+ * ------------------------------------------------------------------------- */

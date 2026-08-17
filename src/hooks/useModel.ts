@@ -6,6 +6,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { doesBrowserSupportWebLLM } from "@built-in-ai/web-llm";
 import { doesBrowserSupportTransformersJS } from "@built-in-ai/transformers-js";
 import { MODEL_PRESETS, ModelPreset, buildDomainSystemPrompt } from "@/lib/ai/models";
+import { getWebLLMWorker } from "@/lib/ai/webllm-session";
+import { getTransformersJSWorker } from "@/lib/ai/transformers-session";
 
 export function useModel(activeSection: string) {
   const [modelId, setModelId] = useState<string>(
@@ -54,38 +56,24 @@ export function useModel(activeSection: string) {
     previousSectionRef.current = activeSection;
   }, [activeSection, modelId]);
 
-  // Initialize WebLLM support
+  // The workers are shared singletons that deliberately survive unmounts. Tearing them
+  // down here terminated the worker mid-download under Strict Mode and Fast Refresh,
+  // leaving the first model load hung with no error.
   useEffect(() => {
-    const controller = new AbortController();
     const supported = doesBrowserSupportWebLLM();
     setWebLLMSupported(supported);
-    if (supported && !webLLMWorkerRef.current) {
-      const worker = new Worker(new URL("../app/web-llm-worker.ts", import.meta.url), { type: "module" });
-      webLLMWorkerRef.current = worker;
+    if (supported) {
+      webLLMWorkerRef.current = getWebLLMWorker();
     }
-    return () => {
-      controller.abort();
-      webLLMWorkerRef.current?.terminate();
-      webLLMWorkerRef.current = null;
-    };
-  }, []);
+  }, [webLLMWorkerRef]);
 
-  // Initialize TransformersJS support
   useEffect(() => {
-    const controller = new AbortController();
     const supported = doesBrowserSupportTransformersJS();
     setTransformersJSSupported(supported);
-    if (supported && !transformersJSWorkerRef.current) {
-      const worker = new Worker(new URL("../app/transformers-js-worker.ts", import.meta.url), { type: "module" });
-      transformersJSWorkerRef.current = worker;
+    if (supported) {
+      transformersJSWorkerRef.current = getTransformersJSWorker();
     }
-    return () => {
-      controller.abort();
-      transformersJSWorkerRef.current?.terminate();
-      transformersJSWorkerRef.current = null;
-      visionModelRef.current = null;
-    };
-  }, []);
+  }, [transformersJSWorkerRef]);
 
   const selectedPreset: ModelPreset = useMemo(
     () => MODEL_PRESETS.find((p) => p.id === modelId) ?? MODEL_PRESETS[0],

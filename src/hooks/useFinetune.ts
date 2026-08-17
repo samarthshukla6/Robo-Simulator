@@ -4,8 +4,10 @@
 
 import { useState, useCallback, useMemo, useEffect } from "react";
 import { useProfile } from "./useProfile";
-import { useUser } from "@auth0/nextjs-auth0/client";
 import { logger } from "@/lib/utils/logger";
+
+// AUTH DISABLED: fine-tuning is open to everyone, so no session lookup.
+// import { useUser } from "@auth0/nextjs-auth0/client";
 
 type PlanType = "Plus" | "Pro" | null;
 
@@ -60,11 +62,16 @@ interface UseFinetuneProps {
   isFeatureDisabled: boolean;
 }
 
-export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
+export function useFinetune(props: UseFinetuneProps) {
+  // AUTH DISABLED: the isFeatureDisabled flag is ignored; fine-tuning is always open.
+  void props;
+
   const { profile, loading: profileLoading, fetchProfile } = useProfile();
-  const { user } = useUser();
-  const isAuthenticated = !!user;
-  
+
+  // AUTH DISABLED: treated as always authorised.
+  // const { user } = useUser();
+
+
   const [formData, setFormData] = useState<Partial<FinetuneFormData>>({
     action: "finetune",
     type: "finetune",
@@ -393,19 +400,15 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
 
   // Evaluate fine-tune
   const evaluateFinetune = useCallback(async () => {
-    if (isFeatureDisabled) {
-      setError("Please login to continue...");
-      return;
-    }
+    // AUTH DISABLED: no login gate and no query cap.
+    // if (isFeatureDisabled) {
+    //   setError("Please login to continue...");
+    //   return;
+    // }
 
     const validationError = validateForm();
     if (validationError) {
       setError(validationError);
-      return;
-    }
-
-    if (!isAuthenticated) {
-      setError("Authentication required");
       return;
     }
 
@@ -506,7 +509,7 @@ export function useFinetune({ isFeatureDisabled }: UseFinetuneProps) {
     } finally {
       setLoading(false);
     }
-  }, [formData, isFeatureDisabled, isAuthenticated, validateForm, selectedOrgPlan, formatApiError]);
+  }, [formData, validateForm, selectedOrgPlan, formatApiError]);
 
   // Reset form (default type: Pro -> VLA, otherwise LLM)
   const defaultType = selectedOrgPlan === "Pro" ? "vla" : "finetune";

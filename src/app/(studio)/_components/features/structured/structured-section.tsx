@@ -64,7 +64,7 @@ export function StructuredSection({
               value={structuredPrompt}
               onChange={(e) => onStructuredPromptChange(e.target.value)}
               disabled={isFeatureDisabled || structuredLoading}
-              placeholder={isFeatureDisabled ? "Please login to continue..." : "Describe the JSON structure you want (e.g., 'Create a project plan with title, summary, and steps')..."}
+              placeholder="Describe the JSON structure you want (e.g., 'Create a project plan with title, summary, and steps')..."
               onKeyDown={handleEnterSend}
               rows={3}
               autoFocus

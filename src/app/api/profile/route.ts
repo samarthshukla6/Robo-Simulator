@@ -1,6 +1,24 @@
 export const runtime = "nodejs";
 
 import { NextResponse } from "next/server";
+
+/**
+ * AUTH DISABLED: this endpoint only ever served an authenticated Auth0 session, so it
+ * now reports that it is unavailable. Importing the Auth0 helper also constructed an
+ * Auth0 client at module load, which logged missing-config warnings on every request.
+ * The original handler is preserved below.
+ */
+
+export async function GET() {
+  return NextResponse.json(
+    { error: "Profile API is disabled", status: 404 },
+    { status: 404 }
+  );
+}
+
+/* ---------------------------------------------------------------------------
+ * ORIGINAL AUTH0 IMPLEMENTATION (preserved, intentionally disabled)
+ * ---------------------------------------------------------------------------
 import { getSessionAndToken } from "@/lib/auth0-api";
 import { logger } from "@/lib/utils/logger";
 
@@ -77,3 +95,4 @@ async function profileHandler(
 }
 
 export const GET = profileHandler;
+ * ------------------------------------------------------------------------- */

@@ -23,8 +23,9 @@ const loaderBox = (
 
 export function Loader3D({ message, modelLoading = false, modelProgress = 0 }: Loader3DProps) {
   const showMessage = message != null && message !== "";
+  const showProgress = modelLoading && modelProgress > 0;
 
-  if (!showMessage) {
+  if (!showMessage && !showProgress) {
     return (
       <div
         style={{
@@ -42,7 +43,7 @@ export function Loader3D({ message, modelLoading = false, modelProgress = 0 }: L
   return (
     <div className={styles.loader3DRow}>
       <div className={styles.loader3DLeft}>
-        {modelLoading && modelProgress > 0 && (
+        {showProgress && (
           <div className={styles.modelProgressContainer}>
             <div className={styles.modelProgressBar}>
               <div
@@ -50,14 +51,18 @@ export function Loader3D({ message, modelLoading = false, modelProgress = 0 }: L
                 style={{ width: `${modelProgress}%` }}
               />
             </div>
-            <span className={styles.modelProgressText}>Loading model: {modelProgress}%</span>
+            <span className={styles.modelProgressText}>
+              Downloading model: {modelProgress}%
+            </span>
           </div>
         )}
         {loaderBox}
       </div>
-      <div className={styles.loader3DRight}>
-        <p className={styles.loader3DText}>{message}</p>
-      </div>
+      {showMessage && (
+        <div className={styles.loader3DRight}>
+          <p className={styles.loader3DText}>{message}</p>
+        </div>
+      )}
     </div>
   );
 }

@@ -338,7 +338,8 @@
 /* 3D Mini Box Loader */
 .loader3DRow {
   display: grid;
-  grid-template-columns: 90px 1fr;
+  /* Left column grows past 90px so the download percentage is never clipped. */
+  grid-template-columns: minmax(90px, max-content) 1fr;
   gap: 8px;
   align-items: start;
   padding: 8px;
@@ -457,7 +458,8 @@
   flex-direction: column;
   gap: 4px;
   width: 100%;
-  max-width: 90px;
+  min-width: max-content;
+  max-width: 150px;
 }
 
 .modelProgressBar {

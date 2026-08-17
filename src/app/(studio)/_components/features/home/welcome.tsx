@@ -1,11 +1,14 @@
 "use client";
 
-import { memo, useEffect } from "react";
+import { memo } from "react";
 import { LayoutGroup, motion } from "motion/react";
-import { useProfile } from "@/hooks/useProfile";
 import { useFocusWhen } from "@/hooks/use-focus-when";
-import { useUser } from "@auth0/nextjs-auth0/client";
 import { useSidebar } from "@/contexts/SidebarContext";
+
+// AUTH DISABLED: no session lookup, so the hero greeting is not personalised.
+// import { useEffect } from "react";
+// import { useProfile } from "@/hooks/useProfile";
+// import { useUser } from "@auth0/nextjs-auth0/client";
 import { ModelSelector } from "@/studio/_components/common/model-selector";
 import { StopIcon, LoadingIcon, SendIcon } from "@/studio/_components/common/icons";
 import { TextRotate } from "@/studio/_components/common/text-rotate";
@@ -75,14 +78,17 @@ export function Welcome({
   onStop,
 }: WelcomeProps) {
   const sidebar = useSidebar();
-  const { profile, fetchProfile } = useProfile();
-  const { user } = useUser();
-  const isAuth = !!user;
-  const firstName = profile?.name?.split(" ")[0] ?? user?.name?.split(" ")[0] ?? null;
 
-  useEffect(() => {
-    if (isAuth && !profile) fetchProfile();
-  }, [isAuth, profile, fetchProfile]);
+  // AUTH DISABLED: profile-based greeting turned off.
+  // const { profile, fetchProfile } = useProfile();
+  // const { user } = useUser();
+  // const isAuth = !!user;
+  // const firstName = profile?.name?.split(" ")[0] ?? user?.name?.split(" ")[0] ?? null;
+  //
+  // useEffect(() => {
+  //   if (isAuth && !profile) fetchProfile();
+  // }, [isAuth, profile, fetchProfile]);
+  const firstName: string | null = null;
 
   const onEnterSend = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -92,7 +98,7 @@ export function Welcome({
   };
 
   const showInput = onInputChange && onSend;
-  const placeholder = isFeatureDisabled ? "Please login to continue..." : (firstName ? "" : "How can I help you today?");
+  const placeholder = firstName ? "" : "How can I help you today?";
   const inputDisabled = pending || isFeatureDisabled;
   const sendDisabled = pending || !input.trim() || isFeatureDisabled;
   const inputRef = useFocusWhen(!!showInput && !pending);

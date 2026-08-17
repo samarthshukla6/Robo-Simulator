@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState, useCallback, ReactNode, useRef } from "react";
 import { Loader3D } from "@/studio/_components/common/loader-3d";
 import { LoadingIcon, SendIcon } from "@/studio/_components/common/icons";
-import { AuthLoginTrigger } from "@/studio/_components/auth/auth-login-trigger";
+// AUTH DISABLED: login trigger no longer rendered.
+// import { AuthLoginTrigger } from "@/studio/_components/auth/auth-login-trigger";
 import styles from "@/app/page.module.css";
 import type { FinetuneFormData, EvaluateResponse, PlanLimits } from "@/hooks/useFinetune";
 
@@ -39,7 +40,6 @@ export function FinetuneSection({
   evaluateFinetune,
   resetForm,
   selectedOrgPlan,
-  hasAnyOrgWithPlan,
   profileLoading,
   allowVLA,
   organizationId,
@@ -50,11 +50,13 @@ export function FinetuneSection({
   libraries,
   fetchProfile,
   isFeatureDisabled,
-  isLoggedIn,
 }: FinetuneSectionProps) {
   const limits = getPlanLimits();
-  const hasFinetuneAccess = !!selectedOrgPlan;
-  const isFormDisabled = isFeatureDisabled || !hasFinetuneAccess;
+
+  // AUTH DISABLED: fine-tuning is open to everyone, with no plan or login requirement.
+  // const hasFinetuneAccess = !!selectedOrgPlan;
+  // const isFormDisabled = isFeatureDisabled || !hasFinetuneAccess;
+  const isFormDisabled = false;
   const [currentStep, setCurrentStep] = useState(0);
   const [visitedSteps, setVisitedSteps] = useState<Set<number>>(new Set([0])); // Track visited steps, start with first step
   const [expressMode, setExpressMode] = useState(false);
@@ -985,7 +987,7 @@ export function FinetuneSection({
           type="button"
           className={styles.badgeMuted}
           onClick={() => setExpressMode(prev => !prev)}
-          disabled={isFeatureDisabled || (!hasAnyOrgWithPlan && !profileLoading)}
+          /* AUTH DISABLED: mode switch always available. */
           title={expressMode ? "Currently in Express mode. Click to try Advanced mode." : "Currently in Advanced mode. Click to try Express mode."}
         >
           {expressMode ? "Try Advanced mode" : "Try Express mode"}
@@ -998,6 +1000,7 @@ export function FinetuneSection({
         </div>
       )}
 
+      {/* AUTH DISABLED: login prompt and subscription upgrade banners hidden.
       {!isLoggedIn && (
         <div className={styles.finetuneDisabled}>
           <p>
@@ -1024,8 +1027,9 @@ export function FinetuneSection({
           </p>
         </div>
       )}
+      */}
 
-      {((!isFeatureDisabled && isLoggedIn && (profileLoading || organizations.length > 0)) || !isLoggedIn) && (
+      {(
         <div className={styles.finetuneContainer}>
           {/* Results Display - Show only when response exists and not loading */}
           {evaluateResponse && !loading ? (

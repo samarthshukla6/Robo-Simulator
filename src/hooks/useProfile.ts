@@ -1,6 +1,11 @@
+/**
+ * AUTH DISABLED: the profile API requires an Auth0 session, so this hook is a
+ * no-op stub. The original implementation is preserved at the bottom of the file.
+ */
+
 import { useState, useCallback } from "react";
-import { useUser } from "@auth0/nextjs-auth0/client";
-import { logger } from "@/lib/utils/logger";
+// import { useUser } from "@auth0/nextjs-auth0/client";
+// import { logger } from "@/lib/utils/logger";
 
 interface ProfileData {
   id: string;
@@ -67,6 +72,22 @@ interface ProfileData {
 }
 
 export function useProfile() {
+  const [profile] = useState<ProfileData | null>(null);
+  const fetchProfile = useCallback(async () => {}, []);
+
+  return {
+    profile,
+    loading: false,
+    error: null as string | null,
+    fetchProfile,
+    isAuthenticated: false,
+  };
+}
+
+/* ---------------------------------------------------------------------------
+ * ORIGINAL AUTH0 IMPLEMENTATION (preserved, intentionally disabled)
+ * ---------------------------------------------------------------------------
+export function useProfile() {
   const { user } = useUser();
   const isAuthenticated = !!user;
   const [profile, setProfile] = useState<ProfileData | null>(null);
@@ -113,3 +134,4 @@ export function useProfile() {
     isAuthenticated,
   };
 }
+ * ------------------------------------------------------------------------- */

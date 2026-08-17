@@ -143,7 +143,7 @@ export function VisionSection({
               className="w-full min-h-[60px] max-h-[300px] py-[18px] px-6 pt-5 border-none bg-transparent text-gray-900 dark:text-gray-100 text-[15px] resize-none relative z-[2] overflow-y-auto focus:outline-none font-[family-name:var(--font-aspekta)]"
               value={input}
               onChange={(e) => onInputChange(e.target.value)}
-              placeholder={isFeatureDisabled ? "Please login to continue..." : "Describe what you want from the image..."}
+              placeholder="Describe what you want from the image..."
               disabled={pending || isFeatureDisabled}
               onKeyDown={handleEnterSend}
               rows={1}

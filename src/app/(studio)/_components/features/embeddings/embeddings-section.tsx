@@ -106,7 +106,7 @@ export function EmbeddingsSection({
                     }
                   }}
                   disabled={isFeatureDisabled}
-                  placeholder={isFeatureDisabled ? "Please login to continue..." : "Enter multiple texts (one per line) or press Enter to execute"}
+                  placeholder="Enter multiple texts (one per line) or press Enter to execute"
                   rows={5}
                   autoFocus
                 />

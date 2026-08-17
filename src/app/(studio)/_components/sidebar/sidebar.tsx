@@ -1,14 +1,18 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useUser } from "@auth0/nextjs-auth0/client";
-import { useProfile } from "@/hooks/useProfile";
-import { removeSigningUpFlag } from "@/lib/utils/storage";
 import { ThemeToggle } from "@/studio/_components/common/theme-toggle";
-import { ProfileModal } from "@/studio/_components/profile/profile-modal";
+
+// AUTH DISABLED: the account block (log in / sign up / avatar / plan / sign out) and
+// the profile modal are hidden. Imports and markup are preserved in comments.
+// import { useEffect } from "react";
+// import { useUser } from "@auth0/nextjs-auth0/client";
+// import { useProfile } from "@/hooks/useProfile";
+// import { removeSigningUpFlag } from "@/lib/utils/storage";
+// import { ProfileModal } from "@/studio/_components/profile/profile-modal";
 import { SimIcon, ChatIcon, VisionIcon, StructuredIcon, EmbeddingsIcon } from "@/studio/_components/common/icons";
 
 const APP_SECTIONS = [
@@ -30,15 +34,16 @@ interface SidebarProps {
   onMobileOpenChange: (open: boolean) => void;
 }
 
-function getInitials(name: string | undefined | null): string {
-  if (!name) return "?";
-  const parts = name.trim().split(/\s+/);
-  return parts.length >= 2 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
-}
-
-function getPlanLabel(profile: { memberships?: Array<{ organization?: { orgSubscription?: { subscription?: { title?: string } } } }> } | null): string {
-  return profile?.memberships?.[0]?.organization?.orgSubscription?.subscription?.title ?? "Free plan";
-}
+// AUTH DISABLED: helpers used only by the hidden account block.
+// function getInitials(name: string | undefined | null): string {
+//   if (!name) return "?";
+//   const parts = name.trim().split(/\s+/);
+//   return parts.length >= 2 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
+// }
+//
+// function getPlanLabel(profile: { memberships?: Array<{ organization?: { orgSubscription?: { subscription?: { title?: string } } } }> } | null): string {
+//   return profile?.memberships?.[0]?.organization?.orgSubscription?.subscription?.title ?? "Free plan";
+// }
 
 const btn = "w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-white/15 dark:hover:bg-black/15 transition-colors";
 
@@ -47,12 +52,13 @@ export function Sidebar({ theme, onThemeChange, expanded: controlledExpanded, on
   const activeSection =
     pathname === "/" ? "sim" : pathname === "/chat" ? "chat" : pathname.slice(1).split("/")[0] || "sim";
   const [internalExpanded, setInternalExpanded] = useState(false);
-  const [imageError, setImageError] = useState(false);
-  const [profileModalOpen, setProfileModalOpen] = useState(false);
 
-  const { user, isLoading } = useUser();
-  const isAuth = !!user;
-  const { profile, fetchProfile } = useProfile();
+  // AUTH DISABLED: account state no longer read.
+  // const [imageError, setImageError] = useState(false);
+  // const [profileModalOpen, setProfileModalOpen] = useState(false);
+  // const { user, isLoading } = useUser();
+  // const isAuth = !!user;
+  // const { profile, fetchProfile } = useProfile();
 
   const isControlled = controlledExpanded !== undefined;
   const expanded = isControlled ? controlledExpanded : internalExpanded;
@@ -66,8 +72,9 @@ export function Sidebar({ theme, onThemeChange, expanded: controlledExpanded, on
 
   const closeMobile = useCallback(() => onMobileOpenChange(false), [onMobileOpenChange]);
 
-  useEffect(() => { if (isAuth && !profile) fetchProfile(); }, [isAuth, profile, fetchProfile]);
-  useEffect(() => { setImageError(false); }, [user?.picture]);
+  // AUTH DISABLED: profile fetch + avatar reset.
+  // useEffect(() => { if (isAuth && !profile) fetchProfile(); }, [isAuth, profile, fetchProfile]);
+  // useEffect(() => { setImageError(false); }, [user?.picture]);
 
   const activeIndex = APP_SECTIONS.findIndex((s) => s.id === activeSection);
 
@@ -122,6 +129,7 @@ export function Sidebar({ theme, onThemeChange, expanded: controlledExpanded, on
     </div>
   );
 
+  /* AUTH DISABLED: account block hidden (log in / sign up / avatar / plan / sign out).
   const profileBlock = (
     <div className="flex-shrink-0 mt-3 pt-3 border-t border-gray-200/50 dark:border-gray-700/50">
       {isLoading ? (
@@ -154,10 +162,11 @@ export function Sidebar({ theme, onThemeChange, expanded: controlledExpanded, on
       )}
     </div>
   );
+  */
 
   return (
     <>
-      <ProfileModal isOpen={profileModalOpen} onClose={() => setProfileModalOpen(false)} theme={theme} />
+      {/* <ProfileModal isOpen={profileModalOpen} onClose={() => setProfileModalOpen(false)} theme={theme} /> */}
 
       <button type="button" onClick={() => onMobileOpenChange(true)} className="fixed left-4 top-4 z-40 w-10 h-10 rounded-xl flex items-center justify-center bg-white/20 dark:bg-black/20 backdrop-blur-2xl border border-gray-200/50 dark:border-gray-700/50 text-gray-600 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-400 shadow-lg md:hidden" aria-label="Open menu">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
@@ -177,7 +186,7 @@ export function Sidebar({ theme, onThemeChange, expanded: controlledExpanded, on
         {headerDesktop}
         {nav}
         {themeBlock}
-        {profileBlock}
+        {/* {profileBlock} */}
       </aside>
     </>
   );

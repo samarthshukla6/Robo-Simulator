@@ -1,11 +1,15 @@
 export const runtime = "nodejs";
 
 import { NextResponse } from "next/server";
-import { getSessionAndToken } from "@/lib/auth0-api";
 import { logger } from "@/lib/utils/logger";
 
+// AUTH DISABLED: fine-tuning is open to everyone, so no session or bearer token is
+// required. Importing the Auth0 helper here also constructed an Auth0 client at
+// module load, which logged missing-config warnings on every build and request.
+// import { getSessionAndToken } from "@/lib/auth0-api";
+
 const FINETUNE_API_BASE_URL = process.env.NEXT_PUBLIC_FINETUNE_API_BASE_URL;
-const AUTH0_AUDIENCE = process.env.AUTH0_AUDIENCE;
+// const AUTH0_AUDIENCE = process.env.AUTH0_AUDIENCE;
 
 interface ErrorDataShape {
   message?: string;
@@ -31,18 +35,19 @@ async function evaluateHandler(
     }
     const FINETUNE_API_URL = `${FINETUNE_API_BASE_URL}/api/v1/internal/evaluate`;
 
-    const tokenRes = new NextResponse();
-    const result = await getSessionAndToken(req, tokenRes, AUTH0_AUDIENCE ?? undefined);
-    if (!result) {
-      return new Response(
-        JSON.stringify({
-          error: "Unauthorized - No access token",
-          message: "Authentication required",
-          status: 401,
-        }),
-        { status: 401, headers: { "Content-Type": "application/json" } }
-      );
-    }
+    // AUTH DISABLED: access-token gate removed.
+    // const tokenRes = new NextResponse();
+    // const result = await getSessionAndToken(req, tokenRes, AUTH0_AUDIENCE ?? undefined);
+    // if (!result) {
+    //   return new Response(
+    //     JSON.stringify({
+    //       error: "Unauthorized - No access token",
+    //       message: "Authentication required",
+    //       status: 401,
+    //     }),
+    //     { status: 401, headers: { "Content-Type": "application/json" } }
+    //   );
+    // }
 
     let body: unknown;
     try {
@@ -63,7 +68,7 @@ async function evaluateHandler(
     const evaluateResponse = await fetch(FINETUNE_API_URL, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${result.token}`,
+        // Authorization: `Bearer ${result.token}`,
         "Content-Type": "application/json",
         accept: "application/json",
       },
@@ -227,9 +232,7 @@ async function evaluateHandler(
       );
     }
 
-    const out = NextResponse.json(responseData);
-    tokenRes.headers.forEach((value, key) => out.headers.set(key, value));
-    return out;
+    return NextResponse.json(responseData);
   } catch (error) {
     logger.error("Error in fine-tune evaluate API route:", error);
     return NextResponse.json(

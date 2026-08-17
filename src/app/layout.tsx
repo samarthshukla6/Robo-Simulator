@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Auth0Provider } from "@auth0/nextjs-auth0/client";
 import { ThemeProvider } from "@/contexts/ThemeContext";
-import { auth0 } from "@/lib/auth0";
+
+// AUTH DISABLED: Auth0Provider/session lookup removed so the app renders without
+// any Auth0 configuration. Original wiring preserved in comments below.
+// import { Auth0Provider } from "@auth0/nextjs-auth0/client";
+// import { auth0 } from "@/lib/auth0";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,22 +23,22 @@ export const metadata: Metadata = {
   description: "Sim Studio: your sleek local-first AI copilot for chat, planning, and media.",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await auth0.getSession();
-  const user = session?.user ?? undefined;
+  // const session = await auth0.getSession();
+  // const user = session?.user ?? undefined;
 
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        <Auth0Provider user={user}>
-          <ThemeProvider>
-            {children}
-          </ThemeProvider>
-        </Auth0Provider>
+        {/* <Auth0Provider user={user}> */}
+        <ThemeProvider>
+          {children}
+        </ThemeProvider>
+        {/* </Auth0Provider> */}
       </body>
     </html>
   );

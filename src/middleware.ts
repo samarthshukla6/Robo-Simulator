@@ -1,8 +1,16 @@
-import type { NextRequest } from "next/server";
-import { auth0 } from "./lib/auth0";
+import { NextResponse } from "next/server";
 
-export async function middleware(request: NextRequest) {
-  return await auth0.middleware(request);
+/**
+ * AUTH DISABLED: the Auth0 middleware is bypassed so every route is public.
+ * It also threw "Invalid URL" on every request whenever the AUTH0_* env vars were
+ * absent. The original wiring is preserved below.
+ */
+
+// import { auth0 } from "./lib/auth0";
+
+export async function middleware() {
+  return NextResponse.next();
+  // return await auth0.middleware(request);
 }
 
 export const config = {

@@ -26,7 +26,6 @@ export function useChatSection(activeSection: string) {
     effectiveSystemPrompt,
     webLLMSupported: model.webLLMSupported,
     transformersJSSupported: model.transformersJSSupported,
-    webLLMWorkerRef: model.webLLMWorkerRef,
     transformersJSWorkerRef: model.transformersJSWorkerRef,
     visionModelRef: model.visionModelRef,
     visionImage: vision.visionImage,
