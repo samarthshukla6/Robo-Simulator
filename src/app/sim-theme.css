@@ -1,4 +1,4 @@
-/* Scoped tokens for embedded SO-101 sim (Tailwind arbitrary [var(--color-*)] classes). */
+/* Scoped tokens for SO-101 sim (Tailwind arbitrary [var(--color-*)] classes). */
 [data-so101-sim-root] {
   --color-background: oklch(0.09 0 0);
   --color-foreground: oklch(0.97 0 0);

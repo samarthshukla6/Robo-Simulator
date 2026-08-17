@@ -1,12 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "@/contexts/ThemeContext";
-
-// AUTH DISABLED: Auth0Provider/session lookup removed so the app renders without
-// any Auth0 configuration. Original wiring preserved in comments below.
-// import { Auth0Provider } from "@auth0/nextjs-auth0/client";
-// import { auth0 } from "@/lib/auth0";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sim Studio - Physical AI Playground",
-  description: "Sim Studio: your sleek local-first AI copilot for chat, planning, and media.",
+  title: "Sim Studio — SO-101 MuJoCo Simulator",
+  description: "Browser-based MuJoCo WASM simulator for the SO-101 robot arm.",
 };
 
 export default function RootLayout({
@@ -28,17 +22,10 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // const session = await auth0.getSession();
-  // const user = session?.user ?? undefined;
-
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        {/* <Auth0Provider user={user}> */}
-        <ThemeProvider>
-          {children}
-        </ThemeProvider>
-        {/* </Auth0Provider> */}
+      <body className={`${geistSans.variable} ${geistMono.variable} h-screen overflow-hidden`}>
+        {children}
       </body>
     </html>
   );

@@ -18,11 +18,8 @@ import { Slider } from "@so101/components/ui/slider";
 import { Switch } from "@so101/components/ui/switch";
 import { useMotion } from "@so101/hooks/use-motion";
 import { useRobotStore } from "@so101/store/robot-store";
-import { useSidebar } from "@/contexts/SidebarContext";
 
 export function ReplayDock() {
-  const sidebar = useSidebar();
-  const lhsNavOpen = sidebar?.isLhsNavOpen ?? false;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [episodeName, setEpisodeName] = useState("");
   const {
@@ -84,16 +81,10 @@ export function ReplayDock() {
 
   return (
     <div
-      className={`pointer-events-none absolute inset-x-0 bottom-0 z-30 flex pb-3 pt-2 transition-[padding,justify-content] duration-200 ease-out ${
-        lhsNavOpen
-          ? "justify-end pl-14 pr-3 md:pl-4 md:pr-4"
-          : "justify-center px-3 md:px-4"
-      }`}
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center px-3 pb-3 pt-2 md:px-4"
     >
       <div
-        className={`pointer-events-auto max-w-5xl overflow-hidden rounded-2xl border border-white/12 bg-black/45 shadow-[0_-8px_40px_rgba(0,0,0,0.45)] backdrop-blur-2xl ${
-          lhsNavOpen ? "ml-auto w-[min(100%,64rem)]" : "w-full"
-        }`}
+        className="pointer-events-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-white/12 bg-black/45 shadow-[0_-8px_40px_rgba(0,0,0,0.45)] backdrop-blur-2xl"
       >
         {/* Transport — always visible */}
         <div className="flex flex-wrap items-center gap-3 border-b border-white/10 px-4 py-3">
